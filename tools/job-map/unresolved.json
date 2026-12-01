@@ -40,16 +40,6 @@
   "blurb": "We're making ecommerce simple connecting brands with sales channels"
  },
  {
-  "name": "Quartzy",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://www.quartzy.com",
-  "size": 100,
-  "blurb": "Marketplace for life science supplies."
- },
- {
   "name": "Streak",
   "tier": 0,
   "category": "startup",
@@ -298,16 +288,6 @@
   "website": "https://pocketsuite.io",
   "size": 30,
   "blurb": "All-In-One Business Operating System by PocketSuite"
- },
- {
-  "name": "New Story",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "http://newstoryhomes.org",
-  "size": 20,
-  "blurb": "We pioneer solutions to end the global housing crisis by empowering…"
  },
  {
   "name": "Podium",
@@ -680,16 +660,6 @@
   "blurb": "Rev is a biotechnology company creating better plants."
  },
  {
-  "name": "CoinTracker",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://cointracker.com",
-  "size": 70,
-  "blurb": "The gold standard in cryptocurrency portfolio tracking and taxes"
- },
- {
   "name": "Bloom Institute of Technology",
   "tier": 0,
   "category": "startup",
@@ -828,16 +798,6 @@
   "website": "http://www.jitx.com",
   "size": 18,
   "blurb": "Automatic circuit board design."
- },
- {
-  "name": "Weekend (fmr. Volley)",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://weekend.com",
-  "size": 80,
-  "blurb": "AI games and entertainment on TV"
  },
  {
   "name": "Proven Group",
@@ -1016,8 +976,8 @@
   "hq": "es",
   "src": "yc",
   "website": "https://okteto.com",
-  "size": 30,
-  "blurb": "Cloud Development Environments with one click"
+  "size": null,
+  "blurb": "Ephemeral environments on Kubernetes"
  },
  {
   "name": "Oxygen",
@@ -1066,7 +1026,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.deel.com/",
-  "size": 5000,
+  "size": 7000,
   "blurb": "The all-in-one HR and payroll platform for global teams"
  },
  {
@@ -1476,8 +1436,8 @@
   "hq": "us",
   "src": "yc",
   "website": "http://www.turingsaas.com",
-  "size": 5,
-  "blurb": "AI for R&D of consumer brands like P&G to develop better products"
+  "size": 13,
+  "blurb": "AI platform built for CPGs like Kraft and Unilever to optimize…"
  },
  {
   "name": "BeGo",
@@ -1583,7 +1543,7 @@
   "name": "Safepay",
   "tier": 0,
   "category": "startup",
-  "hq": "us",
+  "hq": "ae",
   "src": "yc",
   "website": "https://getsafepay.pk/",
   "size": 4,
@@ -1756,7 +1716,7 @@
   "hq": "gb",
   "src": "yc",
   "website": "https://seal.run",
-  "size": 22,
+  "size": 40,
   "blurb": "All-in-one workspace for companies making regulated products"
  },
  {
@@ -2436,7 +2396,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.warpbuild.com",
-  "size": 8,
+  "size": 14,
   "blurb": "Accelerate software development with WarpBuild's 10x faster CI infra."
  },
  {
@@ -2467,7 +2427,7 @@
   "src": "yc",
   "website": "https://coinrule.com/",
   "size": 7,
-  "blurb": "Coinrule Automates Your Crypto and Stock Investments"
+  "blurb": "Multi-Asset Agentic AI Investing"
  },
  {
   "name": "Strive Math",
@@ -2810,16 +2770,6 @@
   "blurb": "Open source feature flagging and A/B testing"
  },
  {
-  "name": "Craniometrix",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://craniometrix.com",
-  "size": 64,
-  "blurb": "Using AI to help dementia patients age at home"
- },
- {
   "name": "Peakflo",
   "tier": 0,
   "category": "startup",
@@ -2953,7 +2903,7 @@
   "name": "Reforged Labs",
   "tier": 0,
   "category": "startup",
-  "hq": "vn",
+  "hq": "us",
   "src": "yc",
   "website": "https://reforgedlabs.com/",
   "size": 19,
@@ -3155,7 +3105,7 @@
   "category": "startup",
   "hq": "in",
   "src": "yc",
-  "website": "https://materialdepot.in/",
+  "website": "https://materialdepot.com",
   "size": 50,
   "blurb": "India's Fastest Growing Home Decor destination for Floor & Wall Decor"
  },
@@ -3226,7 +3176,7 @@
   "hq": "in",
   "src": "yc",
   "website": "https://gosats.io",
-  "size": 8,
+  "size": 26,
   "blurb": "GoSats helps you earn free bitcoin when you shop in India."
  },
  {
@@ -3358,16 +3308,6 @@
   "website": "https://buildwithstar.com",
   "size": 1,
   "blurb": "Make games with AI - no coding required"
- },
- {
-  "name": "Pasito",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://pasito.ai",
-  "size": 20,
-  "blurb": "AI agents for insurance and benefits"
  },
  {
   "name": "Cerrion",
@@ -3655,7 +3595,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.getsolum.com/",
-  "size": 3,
+  "size": 6,
   "blurb": "AI Automation for Therapy Practices"
  },
  {
@@ -3832,7 +3772,7 @@
   "name": "ShortLoop",
   "tier": 0,
   "category": "startup",
-  "hq": "us",
+  "hq": "in",
   "src": "yc",
   "website": "https://shortloop.dev/",
   "size": 8,
@@ -3867,16 +3807,6 @@
   "website": "https://222.place",
   "size": 28,
   "blurb": "the AI social facilitator for offline human to human interactions"
- },
- {
-  "name": "Variance",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://www.variance.com/",
-  "size": 12,
-  "blurb": "AI Agents for Fraud Review and Investigations"
  },
  {
   "name": "ClickPe",
@@ -4006,7 +3936,7 @@
   "src": "yc",
   "website": "https://withclad.com/",
   "size": 7,
-  "blurb": "Project management software for building infrastructure."
+  "blurb": "Billing and project management for utility construction"
  },
  {
   "name": "Dill",
@@ -4016,7 +3946,7 @@
   "src": "yc",
   "website": "https://usedill.com/",
   "size": null,
-  "blurb": "Dill helps construction suppliers automate accounts receivable,…"
+  "blurb": "Dill is the leading credit-to-cash platform for construction…"
  },
  {
   "name": "Boundary",
@@ -4137,26 +4067,6 @@
   "website": "https://speedylabs.ai/",
   "size": 8,
   "blurb": "Maximize profits with AI-powered rebate management."
- },
- {
-  "name": "Y/n",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://yn.app",
-  "size": 4,
-  "blurb": "Play your story"
- },
- {
-  "name": "Nectar",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://nectarclimate.com",
-  "size": 7,
-  "blurb": "Manage energy cost & usage with AI for facility & sustainability teams"
  },
  {
   "name": "Readily",
@@ -4286,7 +4196,7 @@
   "src": "yc",
   "website": "https://kino.ai",
   "size": 4,
-  "blurb": "Kino is an AI media manager and video editor for humans and agents."
+  "blurb": "A video editor your team and coding agents work in together"
  },
  {
   "name": "Skyvern",
@@ -4426,7 +4336,7 @@
   "src": "yc",
   "website": "https://www.shasta.health",
   "size": 5,
-  "blurb": "The last healthcare admin hire"
+  "blurb": "Helping rehab practices book more patients"
  },
  {
   "name": "Surface Labs",
@@ -4435,8 +4345,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://withsurface.com",
-  "size": 6,
-  "blurb": "Building the AI-powered marketing ops platform that turns website…"
+  "size": 10,
+  "blurb": "We deploy agent teams that run critical business operations on your…"
  },
  {
   "name": "VectorShift",
@@ -4465,7 +4375,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.kobaltlabs.com/",
-  "size": 13,
+  "size": 15,
   "blurb": "AI-powered risk and compliance for financial institutions"
  },
  {
@@ -4496,7 +4406,7 @@
   "src": "yc",
   "website": "https://www.syntheticfi.com/",
   "size": 25,
-  "blurb": "The cheapest way to borrow money"
+  "blurb": "Financing platform for anyone with a brokerage account"
  },
  {
   "name": "HappyRobot",
@@ -4755,8 +4665,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.pokalabs.com/",
-  "size": 5,
-  "blurb": "Helping industrial manufacturers win deals fast, at the right price."
+  "size": 6,
+  "blurb": "Helping industrial manufacturers win more business at the best price."
  },
  {
   "name": "Meticulate",
@@ -4785,7 +4695,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://cloudcruise.com",
-  "size": 7,
+  "size": 8,
   "blurb": "The developer platform for fast and reliable browser agents"
  },
  {
@@ -4805,7 +4715,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://respan.ai",
-  "size": 20,
+  "size": 17,
   "blurb": "Open-source, extensible AI gateway with observability and evals"
  },
  {
@@ -4856,7 +4766,7 @@
   "src": "yc",
   "website": "https://gloglo.com",
   "size": 3,
-  "blurb": "Curing and preventing type 1 diabetes"
+  "blurb": "Solving autoimmune diseases with AI, starting with type 1 diabetes."
  },
  {
   "name": "Firebender",
@@ -4886,7 +4796,7 @@
   "src": "yc",
   "website": "https://ellipsis.dev",
   "size": 2,
-  "blurb": "Managed Agent platform "
+  "blurb": "Model Agnostic Managed Agent Platform"
  },
  {
   "name": "Open",
@@ -4895,7 +4805,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://open.cx",
-  "size": 21,
+  "size": 22,
   "blurb": "Enterprise AI customer support"
  },
  {
@@ -4975,7 +4885,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://getjust.ai",
-  "size": 4,
+  "size": 15,
   "blurb": "Agentic Marketing Platform"
  },
  {
@@ -5135,7 +5045,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.healiahealth.com/",
-  "size": 15,
+  "size": 50,
   "blurb": "Modern health insurance for dual income families"
  },
  {
@@ -5175,7 +5085,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://coval.dev",
-  "size": 10,
+  "size": 25,
   "blurb": "Simulation & Evaluation that scales voice and chat AI agents"
  },
  {
@@ -5355,8 +5265,8 @@
   "hq": "gb",
   "src": "yc",
   "website": "https://www.leeroo.com/",
-  "size": 3,
-  "blurb": "Organizational Superintelligence"
+  "size": 2,
+  "blurb": "AI Building AI For Enterprise"
  },
  {
   "name": "VideoGen",
@@ -5845,7 +5755,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://tryhelium.com",
-  "size": 9,
+  "size": 2,
   "blurb": "Self Improving Software"
  },
  {
@@ -5905,7 +5815,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.overlap.ai",
-  "size": 6,
+  "size": 9,
   "blurb": "Multimodal AI agents for video"
  },
  {
@@ -5989,16 +5899,6 @@
   "blurb": "AI powered ERP for Construction"
  },
  {
-  "name": "Diode Computers, Inc.",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://diode.computer",
-  "size": 10,
-  "blurb": "Automate circuit board design using AI"
- },
- {
   "name": "Rulebase",
   "tier": 0,
   "category": "startup",
@@ -6036,7 +5936,7 @@
   "src": "yc",
   "website": "https://www.revyl.com",
   "size": 16,
-  "blurb": "The Mobile Development Platform"
+  "blurb": "Verification infrastructure for cloud agents"
  },
  {
   "name": "Smooth",
@@ -6135,7 +6035,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://freebuff.com",
-  "size": 4,
+  "size": 12,
   "blurb": "The free coding agent"
  },
  {
@@ -6222,11 +6122,11 @@
   "name": "Loombotic",
   "tier": 0,
   "category": "startup",
-  "hq": "ca",
+  "hq": "us",
   "src": "yc",
   "website": "https://www.loombotic.com",
-  "size": 25,
-  "blurb": "Wire Harnesses in as little as 7 days"
+  "size": 10,
+  "blurb": "Automating Wire Harness Manufacturing"
  },
  {
   "name": "HumanLayer",
@@ -6309,7 +6209,7 @@
   "blurb": "The legal backoffice for every company. For founders and AI agents."
  },
  {
-  "name": "SubImage",
+  "name": "Subimage",
   "tier": 0,
   "category": "startup",
   "hq": "us",
@@ -6502,7 +6402,7 @@
   "name": "Macadamia",
   "tier": 0,
   "category": "startup",
-  "hq": "be",
+  "hq": "nl",
   "src": "yc",
   "website": "https://macadamialabs.com",
   "size": 2,
@@ -6666,7 +6566,7 @@
   "src": "yc",
   "website": "https://rebolt.ai",
   "size": 3,
-  "blurb": "AI-Powered Company OS"
+  "blurb": "Agentic AI for aircraft maintenance"
  },
  {
   "name": "Woz",
@@ -6735,8 +6635,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://wayline.com",
-  "size": 5,
-  "blurb": "AI voice for property managers"
+  "size": 4,
+  "blurb": "AI operating system for multifamily leasing, maintenance, and…"
  },
  {
   "name": "Mentra",
@@ -6752,7 +6652,7 @@
   "name": "QFEX",
   "tier": 0,
   "category": "startup",
-  "hq": "gb",
+  "hq": "us",
   "src": "yc",
   "website": "https://qfex.com",
   "size": 14,
@@ -6792,7 +6692,7 @@
   "name": "Aravolta",
   "tier": 0,
   "category": "startup",
-  "hq": "us",
+  "hq": "in",
   "src": "yc",
   "website": "https://www.aravolta.com/",
   "size": 4,
@@ -6806,7 +6706,7 @@
   "src": "yc",
   "website": "https://www.artifact.engineer/",
   "size": 4,
-  "blurb": "An Collaborative, AI-native IDE for Hardware Engineers"
+  "blurb": "A Collaborative, AI-native IDE for Hardware Engineers"
  },
  {
   "name": "SAMMY Labs",
@@ -6825,8 +6725,8 @@
   "hq": "in",
   "src": "yc",
   "website": "https://www.optifye.ai",
-  "size": 8,
-  "blurb": "AI performance monitoring for factory workers"
+  "size": 12,
+  "blurb": "AI cameras for workforce monitoring "
  },
  {
   "name": "CopyCat AI",
@@ -6885,7 +6785,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://pgdog.dev",
-  "size": 3,
+  "size": 4,
   "blurb": "Scaling engine for PostgreSQL"
  },
  {
@@ -6935,7 +6835,7 @@
   "hq": "gb",
   "src": "yc",
   "website": "https://parsewise.ai",
-  "size": 6,
+  "size": 5,
   "blurb": "Multi-document processing for your risk teams, AI agents, pipelines"
  },
  {
@@ -7015,7 +6915,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.photoniumoptics.com/",
-  "size": 5,
+  "size": 6,
   "blurb": "AI-Powered Optical Consulting & Software"
  },
  {
@@ -7096,7 +6996,7 @@
   "src": "yc",
   "website": "https://mindfort.ai/?utm_source=ycombinator&utm_medium=referral&utm_campaign=yc",
   "size": 6,
-  "blurb": "Autonomous Security Agents"
+  "blurb": "Autonomous Security Swarms"
  },
  {
   "name": "Mesmer",
@@ -7165,8 +7065,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://usethirdchair.com",
-  "size": 8,
-  "blurb": "AI-Native IP Enforcement Agent"
+  "size": 19,
+  "blurb": "AI-Native IP Enforcement"
  },
  {
   "name": "Scalar Field",
@@ -7294,9 +7194,9 @@
   "category": "startup",
   "hq": "us",
   "src": "yc",
-  "website": "",
+  "website": "https://useprox.com",
   "size": 3,
-  "blurb": "..."
+  "blurb": "defense robotics"
  },
  {
   "name": "Klavis AI",
@@ -7305,8 +7205,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.klavis.ai/",
-  "size": 3,
-  "blurb": "High Quality Coding & Agentic Data for AI labs"
+  "size": 5,
+  "blurb": "RL environments and training data for frontier AI labs"
  },
  {
   "name": "truthsystems",
@@ -7325,7 +7225,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.lanesurf.com/",
-  "size": 11,
+  "size": 14,
   "blurb": "Book any load in 10 minutes"
  },
  {
@@ -7336,7 +7236,7 @@
   "src": "yc",
   "website": "https://effigov.com",
   "size": 3,
-  "blurb": "The AI OS for Cities"
+  "blurb": "AI Phone Agents for Local Government"
  },
  {
   "name": "Humwork",
@@ -7445,7 +7345,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.wedge.health",
-  "size": 2,
+  "size": 5,
   "blurb": "AI Employees for Healthcare"
  },
  {
@@ -7545,8 +7445,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://procindex.com/",
-  "size": 4,
-  "blurb": "AI-powered accounting automation for construction and manufacturing"
+  "size": 5,
+  "blurb": "AI accounting team for construction and manufacturing, in any ERP"
  },
  {
   "name": "Perseus Defense",
@@ -7584,9 +7484,9 @@
   "category": "startup",
   "hq": "us",
   "src": "yc",
-  "website": "https://www.askonestop.com",
+  "website": "https://www.onestop.so",
   "size": 2,
-  "blurb": "The local internet for NYC."
+  "blurb": "The local social network: what's going on a few blocks from you."
  },
  {
   "name": "Floot",
@@ -7605,7 +7505,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://nautilus.co",
-  "size": 4,
+  "size": 7,
   "blurb": "AI platform to grow and to optimize car washes"
  },
  {
@@ -7659,16 +7559,6 @@
   "blurb": "AI Referral Automation for Primary Care Clinics"
  },
  {
-  "name": "Luminal",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://luminal.com",
-  "size": 7,
-  "blurb": "Making AI run fast on any hardware."
- },
- {
   "name": "Juxta",
   "tier": 0,
   "category": "startup",
@@ -7686,7 +7576,7 @@
   "src": "yc",
   "website": "https://www.digipals.app/",
   "size": 3,
-  "blurb": "The future of Social in the age of AI"
+  "blurb": "AI to enhance human creativity"
  },
  {
   "name": "Freya",
@@ -7825,7 +7715,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://flick.art",
-  "size": 2,
+  "size": 5,
   "blurb": "We Handle AI. You Direct Films."
  },
  {
@@ -7846,7 +7736,7 @@
   "src": "yc",
   "website": "https://nessielabs.com/",
   "size": 2,
-  "blurb": "The shared context layer for recursive companies."
+  "blurb": "Shared context across ChatGPT, Claude, Codex, Cursor and more"
  },
  {
   "name": "Socratix AI",
@@ -7966,7 +7856,7 @@
   "src": "yc",
   "website": "https://meetalder.com/",
   "size": 2,
-  "blurb": "AI employees for finance, starting with accounts receivable. "
+  "blurb": "AI employees for finance and accounting"
  },
  {
   "name": "Metorial",
@@ -7976,7 +7866,7 @@
   "src": "yc",
   "website": "https://metorial.com",
   "size": 4,
-  "blurb": "Agentic infrastructure to power AI-native companies."
+  "blurb": "Open-source MCP gateway for AI enablement: MCP servers and Skills for…"
  },
  {
   "name": "Galactic Resource Utilization Space, Inc. (GRU Space)",
@@ -7995,7 +7885,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.karumi.ai/",
-  "size": 6,
+  "size": 16,
   "blurb": "The Waymo of Personalized demos"
  },
  {
@@ -8025,7 +7915,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.unsiloed.ai/",
-  "size": 2,
+  "size": 7,
   "blurb": "API for parsing multimodal unstructured data"
  },
  {
@@ -8056,7 +7946,7 @@
   "src": "yc",
   "website": "https://convictiontrade.ai",
   "size": 3,
-  "blurb": "Anyone Can Trade"
+  "blurb": "Agentic Trading Desk in Your Pocket"
  },
  {
   "name": "Lemma",
@@ -8075,7 +7965,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://madethis.com",
-  "size": 3,
+  "size": 6,
   "blurb": "The autonomous business platform"
  },
  {
@@ -8174,8 +8064,8 @@
   "category": "startup",
   "hq": "us",
   "src": "yc",
-  "website": "https://www.goclicks.ai/",
-  "size": 8,
+  "website": "https://clickshealth.com/",
+  "size": 11,
   "blurb": "AI agents for your healthcare back-office operations."
  },
  {
@@ -8285,7 +8175,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.shortkit.dev",
-  "size": 2,
+  "size": 3,
   "blurb": "Media infra for consumer apps"
  },
  {
@@ -8415,8 +8305,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://laurence.com",
-  "size": 2,
-  "blurb": "Quantitative research for autonomous e-commerce growth"
+  "size": 12,
+  "blurb": "The frontier operating system for marketers"
  },
  {
   "name": "Proximitty",
@@ -8457,16 +8347,6 @@
   "website": "https://www.usesalus.ai/",
   "size": 2,
   "blurb": "Guardrails to validate your agent's actions before they execute"
- },
- {
-  "name": "Revion",
-  "tier": 0,
-  "category": "startup",
-  "hq": "us",
-  "src": "yc",
-  "website": "https://revion.inc",
-  "size": 10,
-  "blurb": "Intelligence for Automotive Operations"
  },
  {
   "name": "Opalite Health",
@@ -8775,8 +8655,8 @@
   "hq": "in",
   "src": "yc",
   "website": "https://lab0.ai",
-  "size": 7,
-  "blurb": "AI FDEs to make your B2B SaaS Go Live in Days, not Months"
+  "size": 10,
+  "blurb": "Agent harness for ERP implementations"
  },
  {
   "name": "Andco",
@@ -8795,7 +8675,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://taigabilling.com",
-  "size": 2,
+  "size": 5,
   "blurb": "Autonomous medical billing"
  },
  {
@@ -8815,7 +8695,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://discoveredmaterials.com",
-  "size": 2,
+  "size": 4,
   "blurb": "AI scientists to discover materials for the semiconductor industry."
  },
  {
@@ -8835,7 +8715,7 @@
   "hq": "se",
   "src": "yc",
   "website": "https://www.elyrasystems.com/",
-  "size": 5,
+  "size": 8,
   "blurb": "AI Reservation System for Restaurants "
  },
  {
@@ -8846,7 +8726,7 @@
   "src": "yc",
   "website": "https://reasonmachines.com",
   "size": 2,
-  "blurb": "Reason is the AI teammate for work and code."
+  "blurb": "Reason is world's most effective agent on cost per task"
  },
  {
   "name": "Soria",
@@ -8944,9 +8824,9 @@
   "category": "startup",
   "hq": "us",
   "src": "yc",
-  "website": "https://kelaitech.com/",
+  "website": "https://kelai.ai",
   "size": 3,
-  "blurb": "The AI Quant: Autonomous Alpha Engine for Funds and Traders."
+  "blurb": "AI For Quantitative Finance"
  },
  {
   "name": "Amboras",
@@ -8995,7 +8875,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://characterquilt.com",
-  "size": 4,
+  "size": 10,
   "blurb": "Computer use agents to deploy enterprise marketing campaigns"
  },
  {
@@ -9005,7 +8885,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://agentphone.ai/",
-  "size": null,
+  "size": 2,
   "blurb": "Phone Numbers for AI Agents"
  },
  {
@@ -9015,7 +8895,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.getbiostack.com/",
-  "size": 11,
+  "size": 13,
   "blurb": "Real world training envs for healthcare AI models"
  },
  {
@@ -9092,7 +8972,7 @@
   "name": "Huscarl",
   "tier": 0,
   "category": "startup",
-  "hq": "us",
+  "hq": "fr",
   "src": "yc",
   "website": "https://www.huscarl.io/",
   "size": 3,
@@ -9125,7 +9005,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://edgerun.com",
-  "size": 5,
+  "size": 12,
   "blurb": "Military exoskeletons"
  },
  {
@@ -9176,7 +9056,7 @@
   "src": "yc",
   "website": "https://www.lemonlime.com/",
   "size": 5,
-  "blurb": "Fully automated GTM for small business"
+  "blurb": "Fully automated growth for small business"
  },
  {
   "name": "Torus",
@@ -9185,8 +9065,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.usetorus.com",
-  "size": 6,
-  "blurb": "Legora for physical engineering firms"
+  "size": 8,
+  "blurb": "Superintelligence for Infrastructure"
  },
  {
   "name": "Parasma",
@@ -9232,7 +9112,7 @@
   "name": "Pango",
   "tier": 0,
   "category": "startup",
-  "hq": "us",
+  "hq": "se",
   "src": "yc",
   "website": "https://pango.ai/",
   "size": 5,
@@ -9245,7 +9125,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://tryastraea.com",
-  "size": 6,
+  "size": 5,
   "blurb": "AI Operating System for Clinical Development"
  },
  {
@@ -9265,7 +9145,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.tryglen.com/",
-  "size": 1,
+  "size": 4,
   "blurb": "Institutional Learning Layer for Every Agent in Your Company"
  },
  {
@@ -9305,7 +9185,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://denta.com",
-  "size": 1,
+  "size": 3,
   "blurb": "Fortune 500 Dental Benefits"
  },
  {
@@ -9385,8 +9265,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://locke.inc",
-  "size": 3,
-  "blurb": "The AI-native firm for public influence."
+  "size": 4,
+  "blurb": "The First AI Government Affairs Firm."
  },
  {
   "name": "Runtime",
@@ -9405,7 +9285,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://ooakdata.com/",
-  "size": 5,
+  "size": 27,
   "blurb": "We turn company data into training data"
  },
  {
@@ -9462,7 +9342,7 @@
   "name": "Simantic",
   "tier": 0,
   "category": "startup",
-  "hq": "ca",
+  "hq": "us",
   "src": "yc",
   "website": "https://simantic.com",
   "size": 4,
@@ -9525,7 +9405,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://www.ignitionbenefits.com/",
-  "size": 12,
+  "size": 3,
   "blurb": "The AI-Native Benefits Brokerage"
  },
  {
@@ -9536,7 +9416,7 @@
   "src": "yc",
   "website": "https://orcaaerospace.com/",
   "size": 5,
-  "blurb": "AI spacecraft operators that lives onboard the vehicle"
+  "blurb": "AI satellite operators that live onboard the vehicle"
  },
  {
   "name": "Covera",
@@ -9616,7 +9496,7 @@
   "src": "yc",
   "website": "https://rhem.ai",
   "size": 2,
-  "blurb": "Home care technology for aging parents and their families"
+  "blurb": "Robots that care for humans"
  },
  {
   "name": "The Subvocal Company",
@@ -9626,7 +9506,7 @@
   "src": "yc",
   "website": "https://subvocal.company",
   "size": 3,
-  "blurb": "Talk to your computer without talking"
+  "blurb": "Talk to your computer without making a sound"
  },
  {
   "name": "Allia Health",
@@ -9650,13 +9530,6 @@
  },
  {
   "name": "Safe Superintelligence",
-  "tier": 0,
-  "category": "unicorn",
-  "hq": "us",
-  "src": "wikipedia"
- },
- {
-  "name": "NinjaOne",
   "tier": 0,
   "category": "unicorn",
   "hq": "us",
@@ -10054,7 +9927,7 @@
   "hq": "us",
   "src": "yc",
   "website": "https://corgi.com",
-  "size": 250,
+  "size": 450,
   "blurb": "Corgi is building an AI financial infrastructure company"
  },
  {
@@ -11256,7 +11129,7 @@
   "name": "Hindalco Industries",
   "tier": 0,
   "hq": "in",
-  "website": "http://www.hindalco.com",
+  "website": "https://www.hindalco.com/",
   "size": null,
   "category": "other",
   "src": "wikidata"
@@ -12104,7 +11977,7 @@
   "hq": "in",
   "website": "https://www.adanigreenenergy.com/",
   "size": null,
-  "category": "other",
+  "category": "energy",
   "src": "wikidata"
  },
  {
@@ -13353,9 +13226,9 @@
   "name": "Synlab Group",
   "tier": 2,
   "hq": "de",
-  "website": "https://synlab.be/",
+  "website": "https://www.synlab.com/",
   "size": 27000,
-  "category": "other",
+  "category": "pharma",
   "src": "wikidata"
  },
  {
@@ -14730,7 +14603,7 @@
   "name": "Atradius",
   "tier": 3,
   "hq": "nl",
-  "website": "http://www.atradius.com/",
+  "website": "https://atradius.de/",
   "size": 3516,
   "category": "insurance",
   "src": "wikidata"
@@ -14884,7 +14757,7 @@
   "tier": 3,
   "hq": "nl",
   "website": "https://www.webfleet.com/de_de/webfleet/",
-  "size": 1000,
+  "size": 933,
   "category": "other",
   "src": "wikidata"
  },
@@ -15369,7 +15242,7 @@
   "name": "Nodient",
   "tier": 3,
   "hq": "nl",
-  "website": "https://nodient.nl",
+  "website": "https://nodient.ai",
   "size": 3,
   "category": "saas",
   "src": "wikidata"
@@ -16252,7 +16125,7 @@
   "tier": 3,
   "hq": "ch",
   "website": "https://www.barry-callebaut.com/",
-  "size": 13.138,
+  "size": 13.267,
   "category": "fmcg",
   "src": "wikidata"
  },
@@ -16754,7 +16627,7 @@
  {
   "name": "Amcor",
   "tier": 0,
-  "hq": "ch",
+  "hq": "au",
   "website": "http://www.amcor.com",
   "size": null,
   "category": "other",
@@ -19974,7 +19847,7 @@
   "src": "wikidata"
  },
  {
-  "name": "illy",
+  "name": "Illy",
   "tier": 3,
   "hq": "it",
   "website": "https://www.illy.com/",
@@ -20068,7 +19941,7 @@
   "tier": 3,
   "hq": "it",
   "website": "https://www.consip.it",
-  "size": 425,
+  "size": 444,
   "category": "other",
   "src": "wikidata"
  },
@@ -20481,7 +20354,7 @@
   "name": "Edagricole",
   "tier": 3,
   "hq": "it",
-  "website": "http://www.edagricole.it/index.html",
+  "website": "https://www.edagricole.it/",
   "size": 4,
   "category": "other",
   "src": "wikidata"
@@ -20661,7 +20534,7 @@
   "name": "Prada",
   "tier": 0,
   "hq": "it",
-  "website": "https://www.pradagroup.com/",
+  "website": "https://www.1913group.com/",
   "size": null,
   "category": "fmcg",
   "src": "wikidata"
@@ -20903,7 +20776,7 @@
  {
   "name": "Scandinavian Airlines",
   "tier": 2,
-  "hq": "dk",
+  "hq": "se",
   "website": "https://www.flysas.com",
   "size": 12329,
   "category": "travel",
@@ -20993,7 +20866,7 @@
  {
   "name": "Cloetta",
   "tier": 3,
-  "hq": "dk",
+  "hq": "se",
   "website": "https://www.cloetta.com/",
   "size": 2600,
   "category": "other",
@@ -21020,7 +20893,7 @@
  {
   "name": "Elgiganten",
   "tier": 3,
-  "hq": "dk",
+  "hq": "se",
   "website": "https://www.elgiganten.dk/",
   "size": 2469,
   "category": "retail",
@@ -21101,7 +20974,7 @@
  {
   "name": "Clas Ohlson",
   "tier": 3,
-  "hq": "no",
+  "hq": "se",
   "website": "https://clasohlson.se",
   "size": 1953,
   "category": "retail",
@@ -21191,7 +21064,7 @@
  {
   "name": "Futurice",
   "tier": 3,
-  "hq": "fi",
+  "hq": "se",
   "website": "http://www.futurice.com",
   "size": 720,
   "category": "saas",
@@ -21353,7 +21226,7 @@
  {
   "name": "Simployer",
   "tier": 3,
-  "hq": "no",
+  "hq": "se",
   "website": "https://www.simployer.no",
   "size": 300,
   "category": "other",
@@ -21426,7 +21299,7 @@
   "name": "Forex",
   "tier": 3,
   "hq": "se",
-  "website": "http://www.forex.se/en",
+  "website": "https://www.forex.se/",
   "size": 334,
   "category": "bank",
   "src": "wikidata"
@@ -21614,7 +21487,7 @@
  {
   "name": "Lea Bank",
   "tier": 3,
-  "hq": "fi",
+  "hq": "se",
   "website": "https://leabank.es/",
   "size": 50,
   "category": "bank",
@@ -22530,7 +22403,7 @@
   "src": "wikidata"
  },
  {
-  "name": "TDC NET",
+  "name": "TDC Net",
   "tier": 3,
   "hq": "dk",
   "website": "https://tdcnet.com",
@@ -22784,9 +22657,9 @@
  {
   "name": "Aller Media",
   "tier": 3,
-  "hq": "dk",
-  "website": "http://www.aller.dk/",
-  "size": 2000,
+  "hq": "no",
+  "website": "https://www.aller.no/",
+  "size": 362,
   "category": "media",
   "src": "wikidata"
  },
@@ -25501,10 +25374,10 @@
  },
  {
   "name": "Amer Sports",
-  "tier": 0,
+  "tier": 2,
   "hq": "fi",
   "website": "https://www.amersports.com/",
-  "size": null,
+  "size": 15400,
   "category": "other",
   "src": "wikidata"
  },
@@ -26230,10 +26103,10 @@
  },
  {
   "name": "Gillet",
-  "tier": 0,
+  "tier": 3,
   "hq": "be",
-  "website": "http://www.gilletvertigo.com/",
-  "size": null,
+  "website": "https://gillet-automobiles.com/",
+  "size": 3.8,
   "category": "auto",
   "src": "wikidata"
  },
@@ -26275,10 +26148,10 @@
  },
  {
   "name": "De Lijn",
-  "tier": 0,
+  "tier": 3,
   "hq": "be",
   "website": "http://www.delijn.be/",
-  "size": null,
+  "size": 7725.8,
   "category": "travel",
   "src": "wikidata"
  },
@@ -26295,7 +26168,7 @@
   "name": "Bekaert",
   "tier": 0,
   "hq": "be",
-  "website": "http://www.bekaert.com/",
+  "website": "https://www.bekaert.com/",
   "size": null,
   "category": "industrial",
   "src": "wikidata"
@@ -26320,10 +26193,10 @@
  },
  {
   "name": "Belga",
-  "tier": 0,
+  "tier": 3,
   "hq": "be",
-  "website": "http://www.belga.be",
-  "size": null,
+  "website": "https://www.belga.be/",
+  "size": 121.4,
   "category": "other",
   "src": "wikidata"
  },
@@ -26396,7 +26269,7 @@
   "hq": "be",
   "website": "https://evs.com/",
   "size": 793,
-  "category": "other",
+  "category": "industrial",
   "src": "wikidata"
  },
  {
@@ -26482,10 +26355,10 @@
  },
  {
   "name": "Colruyt Group",
-  "tier": 0,
+  "tier": 2,
   "hq": "be",
   "website": "https://www.colruytgroup.com/",
-  "size": null,
+  "size": 29956,
   "category": "retail",
   "src": "wikidata"
  },
@@ -26727,17 +26600,17 @@
   "name": "Pittsburgh Corning Europe",
   "tier": 0,
   "hq": "be",
-  "website": "http://www.foamglas.com",
+  "website": "https://www.foamglas.com/",
   "size": null,
-  "category": "other",
+  "category": "industrial",
   "src": "wikidata"
  },
  {
-  "name": "OKay",
-  "tier": 0,
+  "name": "Okay",
+  "tier": 3,
   "hq": "be",
-  "website": "https://www.okay.be/fr",
-  "size": null,
+  "website": "https://www.okay.be/",
+  "size": 2979.5,
   "category": "retail",
   "src": "wikidata"
  },
@@ -26826,9 +26699,9 @@
   "name": "OCTA+",
   "tier": 0,
   "hq": "be",
-  "website": "http://www.octaplus.be",
+  "website": "https://www.octaplus.be/",
   "size": null,
-  "category": "other",
+  "category": "energy",
   "src": "wikidata"
  },
  {
@@ -26916,7 +26789,7 @@
   "name": "Mobile Vikings",
   "tier": 0,
   "hq": "be",
-  "website": "https://mobilevikings.com/",
+  "website": "https://mobilevikings.be/",
   "size": null,
   "category": "telecom",
   "src": "wikidata"
@@ -27357,7 +27230,7 @@
   "name": "Belgian Family Brewers",
   "tier": 0,
   "hq": "be",
-  "website": "http://belgianfamilybrewers.be/",
+  "website": "https://belgianfamilybrewers.be/",
   "size": null,
   "category": "other",
   "src": "wikidata"
@@ -27522,15 +27395,6 @@
   "website": "https://www.kapsch.net/",
   "size": 5484,
   "category": "saas",
-  "src": "wikidata"
- },
- {
-  "name": "Greiner AG",
-  "tier": 2,
-  "hq": "at",
-  "website": "http://www.greiner.at",
-  "size": 11626,
-  "category": "other",
   "src": "wikidata"
  },
  {
@@ -27834,7 +27698,7 @@
   "name": "BKS Bank",
   "tier": 3,
   "hq": "at",
-  "website": "http://www.bks.at",
+  "website": "https://www.bks.at/",
   "size": 932,
   "category": "bank",
   "src": "wikidata"
@@ -28725,9 +28589,9 @@
   "name": "LITTERA Software & Consulting GmbH",
   "tier": 3,
   "hq": "at",
-  "website": "https://www.littera.eu/",
+  "website": "https://littera.eu/",
   "size": 10,
-  "category": "other",
+  "category": "saas",
   "src": "wikidata"
  },
  {
@@ -29086,7 +28950,7 @@
   "tier": 3,
   "hq": "lu",
   "website": "https://www.cfl.lu/",
-  "size": 4970,
+  "size": 5125,
   "category": "travel",
   "src": "wikidata"
  },
@@ -35276,7 +35140,7 @@
  {
   "name": "Cha Payom",
   "tier": 0,
-  "hq": "ae",
+  "hq": "sg",
   "website": "https://www.chapayom.com/",
   "size": null,
   "category": "other",
@@ -44724,16 +44588,6 @@
   "blurb": "Longevity for the 99%."
  },
  {
-  "name": "Complif",
-  "tier": 0,
-  "category": "startup",
-  "hq": "ar",
-  "src": "yc",
-  "website": "https://complif.com",
-  "size": 100,
-  "blurb": "Compliance tools & AI agents for financial entities"
- },
- {
   "name": "Array Labs",
   "tier": 0,
   "category": "startup",
@@ -44940,8 +44794,8 @@
   "hq": "us",
   "src": "yc",
   "website": "http://trainloop.ai",
-  "size": 6,
-  "blurb": "Reasoning Fine-Tuning"
+  "size": 12,
+  "blurb": "Training infrastructure for long horizon agents"
  },
  {
   "name": "Miyagi Labs",
@@ -45050,8 +44904,8 @@
   "hq": "us",
   "src": "yc",
   "website": "https://orthogonal.com",
-  "size": 2,
-  "blurb": "Agentic Payments for APIs"
+  "size": 3,
+  "blurb": "The Data Marketplace for Agents"
  },
  {
   "name": "OctaPulse",
@@ -45129,9 +44983,9 @@
   "category": "startup",
   "hq": "us",
   "src": "yc",
-  "website": "https://speko.ai/?utm_source=ycombinator&utm_medium=profile",
+  "website": "https://speko.com",
   "size": 4,
-  "blurb": "OpenRouter for Voice AI: one API, every call on the best speech model"
+  "blurb": "AI Phone Agents for Business Calls"
  },
  {
   "name": "Mochi",
@@ -45171,7 +45025,7 @@
   "src": "yc",
   "website": "https://talentpluto.com",
   "size": 5,
-  "blurb": "LinkedIn for agents"
+  "blurb": "Professional agent for your career"
  },
  {
   "name": "PRINCEPS",
@@ -45201,7 +45055,7 @@
   "src": "yc",
   "website": "https://hillstar.ai",
   "size": 2,
-  "blurb": "Agents to help utilities make better buying decisions."
+  "blurb": "HillStar helps utilities buy power."
  },
  {
   "name": "Molagri",
@@ -45251,7 +45105,7 @@
   "src": "yc",
   "website": "https://inflection-space.com/",
   "size": null,
-  "blurb": "Hyperscaling space manufacturing"
+  "blurb": "Mass Manufacturing Satellites"
  },
  {
   "name": "Volaren",
@@ -45261,7 +45115,7 @@
   "src": "yc",
   "website": "https://www.volaren.ai",
   "size": 4,
-  "blurb": "The personal investing agent that comes to you"
+  "blurb": "AI investment advisor with no minimums"
  },
  {
   "name": "Helios Intelligence",
@@ -45291,7 +45145,7 @@
   "src": "yc",
   "website": "https://www.spm.us",
   "size": 4,
-  "blurb": "The highest performance modular battery packs for mobility/vehicles"
+  "blurb": "Defense compliant modular battery packs and power systems"
  },
  {
   "name": "Runtime.si",
@@ -45344,7 +45198,7 @@
   "name": "Calidad Infotech",
   "tier": 3,
   "hq": "in",
-  "website": "https://www.calidadinfotech.com",
+  "website": "https://calidadinfotech.com",
   "size": 35,
   "category": "saas",
   "src": "wikidata"
@@ -46246,7 +46100,7 @@
   "hq": "dk",
   "website": "https://www.stibo.com/",
   "size": 1965,
-  "category": "saas",
+  "category": "other",
   "src": "wikidata"
  },
  {
@@ -46333,7 +46187,7 @@
  {
   "name": "Copenhagen Malmö Port",
   "tier": 3,
-  "hq": "dk",
+  "hq": "se",
   "website": "https://www.cmport.com/",
   "size": 375,
   "category": "other",
@@ -48020,6 +47874,1895 @@
   "website": "http://www.barangroup.com",
   "size": null,
   "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Talkable",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "http://talkable.com",
+  "size": 76,
+  "blurb": "Online store referrals."
+ },
+ {
+  "name": "Fondo",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://fondo.com",
+  "size": 80,
+  "blurb": "Bookkeeping, tax, & tax credits on autopilot for 2,000+ startups"
+ },
+ {
+  "name": "Trexo Robotics",
+  "tier": 0,
+  "category": "startup",
+  "hq": "ca",
+  "src": "yc",
+  "website": "http://trexorobotics.com",
+  "size": 30,
+  "blurb": "Exoskeletons to help people walk, starting with children"
+ },
+ {
+  "name": "Dripos",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://dripos.com",
+  "size": 35,
+  "blurb": "The only piece of software a coffee shop needs to operate."
+ },
+ {
+  "name": "FrontPage",
+  "tier": 0,
+  "category": "startup",
+  "hq": "in",
+  "src": "yc",
+  "website": "https://front.page",
+  "size": 5,
+  "blurb": "Community for 100M Indian Financial Market Traders & Investors"
+ },
+ {
+  "name": "InferEdge",
+  "tier": 0,
+  "category": "startup",
+  "hq": "in",
+  "src": "yc",
+  "website": "https://www.inferedge.com",
+  "size": 20,
+  "blurb": "AI solutions for investment firms under a forward deployed model"
+ },
+ {
+  "name": "DigiBuild Resilience",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://digibuild.com",
+  "size": 4,
+  "blurb": "Physical AI solutions that Protect What We Build."
+ },
+ {
+  "name": "Trueplace",
+  "tier": 0,
+  "category": "startup",
+  "hq": "ca",
+  "src": "yc",
+  "website": "https://trueplace.ca/",
+  "size": 4,
+  "blurb": "Supercharging humans"
+ },
+ {
+  "name": "Unravel Carbon",
+  "tier": 0,
+  "category": "startup",
+  "hq": "sg",
+  "src": "yc",
+  "website": "http://unravelcarbon.com",
+  "size": 42,
+  "blurb": "Enterprise software for companies to track & reduce their carbon…"
+ },
+ {
+  "name": "Hyperdesk",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.hyperdesk.com/",
+  "size": 3,
+  "blurb": "Improve performance marketing with your agents."
+ },
+ {
+  "name": "Trainy",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://trainy.ai/",
+  "size": 3,
+  "blurb": "Infrastructure for managing GPU clusters for training/serving."
+ },
+ {
+  "name": "Voicepanel",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://voicepanel.com",
+  "size": 5,
+  "blurb": "Customer research for the AI era"
+ },
+ {
+  "name": "Million",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://million.dev",
+  "size": 5,
+  "blurb": "Tools for agent verification"
+ },
+ {
+  "name": "NetworkOcean",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://networkocean.com/",
+  "size": 4,
+  "blurb": "We build floating solar data centers"
+ },
+ {
+  "name": "SureBright",
+  "tier": 0,
+  "category": "startup",
+  "hq": "in",
+  "src": "yc",
+  "website": "https://surebright.com/",
+  "size": 35,
+  "blurb": "Apple Care-like warranty program for every retailer "
+ },
+ {
+  "name": "Elip AI",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://tryelip.ai",
+  "size": 4,
+  "blurb": "Good matches have reasons."
+ },
+ {
+  "name": "10x Dental",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.10xdental.com/",
+  "size": 4,
+  "blurb": "AI Sales Teams for Dental Practices"
+ },
+ {
+  "name": "traceroot",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://traceroot.ai",
+  "size": 4,
+  "blurb": "The open-source platform that continuously improves your ai agents"
+ },
+ {
+  "name": "Autosana",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://autosana.ai",
+  "size": 5,
+  "blurb": "AI agents for E2E testing across mobile & web"
+ },
+ {
+  "name": "Rebulk",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.rebulk.com",
+  "size": 3,
+  "blurb": "AI-native software for managing rail and bulk operations."
+ },
+ {
+  "name": "Selfin",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://selfin.app",
+  "size": 1,
+  "blurb": "Institutional liquidity across prediction markets"
+ },
+ {
+  "name": "Bravi",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.bravi.app/",
+  "size": 8,
+  "blurb": "AI operating system for home improvement manufacturers"
+ },
+ {
+  "name": "Nucleo",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://nucleoresearch.com/",
+  "size": 2,
+  "blurb": "The first Agentic platform for Oncology"
+ },
+ {
+  "name": "Darwin Robotics",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://darwinrobotics.ai",
+  "size": 4,
+  "blurb": "Robot technicians for AI infrastructure"
+ },
+ {
+  "name": "Specific Labs",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://withspecific.com",
+  "size": 7,
+  "blurb": "Real World Environments and Data for AI"
+ },
+ {
+  "name": "LegalOS",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.legalos.ai",
+  "size": 3,
+  "blurb": "The AI-Native Immigration Law Firm"
+ },
+ {
+  "name": "OpenSpec",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "http://openspec.dev",
+  "size": null,
+  "blurb": "Plan mode for complex features"
+ },
+ {
+  "name": "GRU Space",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://gru.space",
+  "size": null,
+  "blurb": "Moon Hotel -> The Intergalactic Construction Company of Earth"
+ },
+ {
+  "name": "Netter",
+  "tier": 0,
+  "category": "startup",
+  "hq": "fr",
+  "src": "yc",
+  "website": "https://netter.ai",
+  "size": 6,
+  "blurb": "AI-powered data platform for business teams"
+ },
+ {
+  "name": "Samora AI",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://samora.ai/",
+  "size": 8,
+  "blurb": "Multilingual voice agents that outperform humans"
+ },
+ {
+  "name": "Cova",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://cova.care/",
+  "size": 2,
+  "blurb": "Financial infrastructure for family caregiving"
+ },
+ {
+  "name": "Corelayer",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.corelayer.com",
+  "size": 3,
+  "blurb": "AI production engineer for regulated industries"
+ },
+ {
+  "name": "Turnstone",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://myturnstone.ai",
+  "size": 3,
+  "blurb": "The best model-agnostic Grokbot alternative"
+ },
+ {
+  "name": "FluxCap",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.fluxcap.com/",
+  "size": 13,
+  "blurb": "FluxCap is Deep Legal Tech built to think like a lawyer"
+ },
+ {
+  "name": "Tenet Industries",
+  "tier": 0,
+  "category": "startup",
+  "hq": "de",
+  "src": "yc",
+  "website": "https://www.tenetindustries.com",
+  "size": 3,
+  "blurb": "AI-automated factory for PCBAs"
+ },
+ {
+  "name": "Sherpa",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.withsherpa.ai/",
+  "size": 2,
+  "blurb": "Make websites improve themselves."
+ },
+ {
+  "name": "Armature",
+  "tier": 0,
+  "category": "startup",
+  "hq": "fr",
+  "src": "yc",
+  "website": "https://armature.tech",
+  "size": 3,
+  "blurb": "We get your product picked by coding agents."
+ },
+ {
+  "name": "Infera",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.infera.bio",
+  "size": 2,
+  "blurb": "Control lab instruments with natural language."
+ },
+ {
+  "name": "e2e",
+  "tier": 0,
+  "category": "startup",
+  "hq": "pl",
+  "src": "yc",
+  "website": "https://e2e.com",
+  "size": 8,
+  "blurb": "the software verification layer for the agentic coding era"
+ },
+ {
+  "name": "Hub Labs",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://hub.xyz",
+  "size": 50,
+  "blurb": "Deployment and data infrastructure for Embodied AI."
+ },
+ {
+  "name": "Arden",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://ardentech.ai/",
+  "size": 3,
+  "blurb": "AI operating system for factories"
+ },
+ {
+  "name": "elbic (formerly KugelAudio)",
+  "tier": 0,
+  "category": "startup",
+  "hq": "de",
+  "src": "yc",
+  "website": "https://elbic.com/",
+  "size": 5,
+  "blurb": "elbic is an on-prem Voice AI model supporting 30+ languages "
+ },
+ {
+  "name": "Verdant",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.verdantapp.com/",
+  "size": 2,
+  "blurb": "AI Agents to Make Local Gov Efficient"
+ },
+ {
+  "name": "Agentcard",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.agentcard.com",
+  "size": 4,
+  "blurb": "let agents buy anything online"
+ },
+ {
+  "name": "Marengo",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://marengox.com",
+  "size": 3,
+  "blurb": "AI-Native Engineering Firm designing Data Centers "
+ },
+ {
+  "name": "Bayworks",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://bayworks.app",
+  "size": 2,
+  "blurb": "Intelligence that keeps America’s vehicles running"
+ },
+ {
+  "name": "Agnost AI",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://agnost.ai",
+  "size": 2,
+  "blurb": "We find where AI agents fail, then train better models to run them"
+ },
+ {
+  "name": "Hop Aero",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://hopaero.com",
+  "size": 6,
+  "blurb": "Rocket cargo delivery to contested environments"
+ },
+ {
+  "name": "horizontal.",
+  "tier": 0,
+  "category": "startup",
+  "hq": "de",
+  "src": "yc",
+  "website": "https://horizontal-tech.com",
+  "size": 5,
+  "blurb": "AI agents that run autonomous factory operations end-to-end."
+ },
+ {
+  "name": "Autoresearch, Inc.",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://autoresearch.inc",
+  "size": 5,
+  "blurb": "Scaling autoformalization to the entire world"
+ },
+ {
+  "name": "Adalat AI",
+  "tier": 0,
+  "category": "startup",
+  "hq": "in",
+  "src": "yc",
+  "website": "https://adalat.ai/",
+  "size": 80,
+  "blurb": "AI OS transforming courts, accelerating justice"
+ },
+ {
+  "name": "Dualizer",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://dualizer.com",
+  "size": 3,
+  "blurb": "Agentic physics simulation that debottleneck manufacturing"
+ },
+ {
+  "name": "Verdun",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://verdun.ai",
+  "size": 11,
+  "blurb": "The world's most advanced security monitoring service"
+ },
+ {
+  "name": "GatherHQ",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.gatherhq.com",
+  "size": 9,
+  "blurb": "Applied AI for Enterprise GTM (3x founders, 3x exits)"
+ },
+ {
+  "name": "Epsilab",
+  "tier": 0,
+  "category": "startup",
+  "hq": "us",
+  "src": "yc",
+  "website": "https://www.epsilab.com",
+  "size": 4,
+  "blurb": "Long horizon reinforcement learning environments from real-life data"
+ },
+ {
+  "name": "Fal",
+  "tier": 0,
+  "category": "unicorn",
+  "hq": "us",
+  "src": "wikipedia"
+ },
+ {
+  "name": "Bahwan CyberTek",
+  "tier": 3,
+  "hq": "in",
+  "website": "https://www.bahwancybertek.com/",
+  "size": 5400,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "SoftwareCrafting",
+  "tier": 3,
+  "hq": "in",
+  "website": "https://softwarecrafting.in",
+  "size": 7,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "EaseMyTrip",
+  "tier": 0,
+  "hq": "in",
+  "website": "https://www.easemytrip.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Indian Oil Corporation",
+  "tier": 0,
+  "hq": "in",
+  "website": "https://www.iocl.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Talanx",
+  "tier": 2,
+  "hq": "de",
+  "website": "http://www.talanx.com/",
+  "size": 21965,
+  "category": "insurance",
+  "src": "wikidata"
+ },
+ {
+  "name": "Beiersdorf",
+  "tier": 2,
+  "hq": "de",
+  "website": "https://www.beiersdorf.com",
+  "size": 21743,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "TÜV Rheinland",
+  "tier": 2,
+  "hq": "de",
+  "website": "https://www.tuv.com",
+  "size": 22093,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Azets",
+  "tier": 3,
+  "hq": "gb",
+  "website": "https://www.azets.com/",
+  "size": 9000,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Michelin",
+  "tier": 1,
+  "hq": "fr",
+  "website": "https://www.michelin.com/",
+  "size": 105700,
+  "category": "auto",
+  "src": "wikidata"
+ },
+ {
+  "name": "Vygon",
+  "tier": 3,
+  "hq": "fr",
+  "website": "http://www.vygon.co.uk",
+  "size": 2000,
+  "category": "pharma",
+  "src": "wikidata"
+ },
+ {
+  "name": "mc2i",
+  "tier": 3,
+  "hq": "fr",
+  "website": "https://www.mc2i.fr",
+  "size": 1700,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "SULO Group",
+  "tier": 3,
+  "hq": "fr",
+  "website": "https://sulogroup.com/",
+  "size": 2300,
+  "category": "industrial",
+  "src": "wikidata"
+ },
+ {
+  "name": "Cofiroute",
+  "tier": 3,
+  "hq": "fr",
+  "website": "https://corporate.vinci-autoroutes.com/fr/presentation/societes-vinci-autoroutes/cofiroute/en-bref",
+  "size": 1329,
+  "category": "travel",
+  "src": "wikidata"
+ },
+ {
+  "name": "V33",
+  "tier": 3,
+  "hq": "fr",
+  "website": "https://www.groupev33.com/",
+  "size": 650,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "VIDAL France",
+  "tier": 3,
+  "hq": "fr",
+  "website": "https://www.vidalfrance.com",
+  "size": 262,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "SPL",
+  "tier": 3,
+  "hq": "fr",
+  "website": "https://www.spl-group.eu/",
+  "size": 170,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Cmultiserv",
+  "tier": 3,
+  "hq": "fr",
+  "website": "https://www.cmultiserv.fr",
+  "size": 105,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Rougier & Plé",
+  "tier": 3,
+  "hq": "fr",
+  "website": "https://www.rougier-ple.fr/",
+  "size": 109,
+  "category": "retail",
+  "src": "wikidata"
+ },
+ {
+  "name": "Fibus",
+  "tier": 3,
+  "hq": "fr",
+  "website": "https://www.fibus.com/",
+  "size": 65,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Koninklijke DSM N.V.",
+  "tier": 2,
+  "hq": "nl",
+  "website": "http://www.dsm.com",
+  "size": 21351,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "Koninklijke Ginkel Groep",
+  "tier": 3,
+  "hq": "nl",
+  "website": "https://ginkelgroep.nl/",
+  "size": 490,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "StadsKliniek",
+  "tier": 3,
+  "hq": "nl",
+  "website": "https://www.stadskliniek.nl/",
+  "size": 11,
+  "category": "pharma",
+  "src": "wikidata"
+ },
+ {
+  "name": "Euronics",
+  "tier": 0,
+  "hq": "nl",
+  "website": "https://www.euronics.com/",
+  "size": null,
+  "category": "retail",
+  "src": "wikidata"
+ },
+ {
+  "name": "DSB Bank",
+  "tier": 0,
+  "hq": "nl",
+  "website": "http://www.dsbbank.nl",
+  "size": null,
+  "category": "bank",
+  "src": "wikidata"
+ },
+ {
+  "name": "Heineken International",
+  "tier": 0,
+  "hq": "nl",
+  "website": "https://www.heinekeninternational.com",
+  "size": null,
+  "category": "fmcg",
+  "src": "wikidata"
+ },
+ {
+  "name": "Holland Casino",
+  "tier": 0,
+  "hq": "nl",
+  "website": "https://www.hollandcasino.nl/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "BKW Group",
+  "tier": 2,
+  "hq": "ch",
+  "website": "https://www.bkw.ch/",
+  "size": 12390,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "Zentiva",
+  "tier": 0,
+  "hq": "nl",
+  "website": "http://www.zentiva.cz/",
+  "size": null,
+  "category": "pharma",
+  "src": "wikidata"
+ },
+ {
+  "name": "Schaefer AG",
+  "tier": 3,
+  "hq": "ch",
+  "website": "https://schaefer-ag.ch",
+  "size": 21,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Alpina Watches",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.alpina-watches.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Clariant",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.clariant.com",
+  "size": null,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "Sauber Motorsport",
+  "tier": 0,
+  "hq": "ch",
+  "website": "https://www.sauber-group.com/",
+  "size": null,
+  "category": "auto",
+  "src": "wikidata"
+ },
+ {
+  "name": "Serono",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.serono.com",
+  "size": null,
+  "category": "pharma",
+  "src": "wikidata"
+ },
+ {
+  "name": "Nycomed",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://nycomed.com",
+  "size": null,
+  "category": "pharma",
+  "src": "wikidata"
+ },
+ {
+  "name": "Sulzer",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.sulzer.com/",
+  "size": null,
+  "category": "industrial",
+  "src": "wikidata"
+ },
+ {
+  "name": "Mondaine",
+  "tier": 0,
+  "hq": "ch",
+  "website": "https://www.mondaine.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Bolliger & Mabillard",
+  "tier": 0,
+  "hq": "ch",
+  "website": "https://www.bolliger-mabillard.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Firmenich",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.firmenich.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Chopard",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.chopard.de/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Roger Dubuis",
+  "tier": 0,
+  "hq": "ch",
+  "website": "https://www.rogerdubuis.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Ascom",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.ascom.com",
+  "size": null,
+  "category": "telecom",
+  "src": "wikidata"
+ },
+ {
+  "name": "MSC Cruises",
+  "tier": 0,
+  "hq": "ch",
+  "website": "https://www.msccruises.com/",
+  "size": null,
+  "category": "travel",
+  "src": "wikidata"
+ },
+ {
+  "name": "Landis+Gyr",
+  "tier": 0,
+  "hq": "ch",
+  "website": "https://www.landisgyr.com/",
+  "size": null,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Banque privée Edmond de Rothschild",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.edmond-de-rothschild.ch/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Liebherr Group",
+  "tier": 0,
+  "hq": "ch",
+  "website": "https://www.liebherr.com/",
+  "size": null,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "Straumann",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.straumann.com/",
+  "size": null,
+  "category": "pharma",
+  "src": "wikidata"
+ },
+ {
+  "name": "Bank Syz",
+  "tier": 0,
+  "hq": "ch",
+  "website": "https://www.syzgroup.com",
+  "size": null,
+  "category": "bank",
+  "src": "wikidata"
+ },
+ {
+  "name": "Mercuria Energy Group",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.mercuria.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Bühler Group",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.buhlergroup.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Sputnik Engineering",
+  "tier": 0,
+  "hq": "ch",
+  "website": "http://www.solarmax.com/",
+  "size": null,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Kellogg's",
+  "tier": 2,
+  "hq": "ie",
+  "website": "https://www.kelloggcompany.com/en_US/home.html",
+  "size": 33577,
+  "category": "fmcg",
+  "src": "wikidata"
+ },
+ {
+  "name": "Dew Valley Foods",
+  "tier": 3,
+  "hq": "ie",
+  "website": "https://dewvalley.com",
+  "size": 1000,
+  "category": "fmcg",
+  "src": "wikidata"
+ },
+ {
+  "name": "Occident Group",
+  "tier": 3,
+  "hq": "es",
+  "website": "https://www.occident.com/",
+  "size": 8600,
+  "category": "insurance",
+  "src": "wikidata"
+ },
+ {
+  "name": "Raja Spain",
+  "tier": 3,
+  "hq": "es",
+  "website": "https://www.rajapack.es/",
+  "size": 91,
+  "category": "retail",
+  "src": "wikidata"
+ },
+ {
+  "name": "Tradichem Group",
+  "tier": 3,
+  "hq": "es",
+  "website": "https://tradichem.es/",
+  "size": 45,
+  "category": "pharma",
+  "src": "wikidata"
+ },
+ {
+  "name": "Cavanna Group",
+  "tier": 3,
+  "hq": "it",
+  "website": "https://www.cavanna.com",
+  "size": 340,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "Cutlite",
+  "tier": 3,
+  "hq": "it",
+  "website": "https://www.cutlitepenta.com",
+  "size": 186,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Banca Widiba",
+  "tier": 3,
+  "hq": "it",
+  "website": "https://www.widiba.it",
+  "size": 150,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Peoitaly",
+  "tier": 3,
+  "hq": "it",
+  "website": "https://peoitaly.com/",
+  "size": 11,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Sicilean",
+  "tier": 3,
+  "hq": "it",
+  "website": "https://sicilean.tech/",
+  "size": 3,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Itala",
+  "tier": 0,
+  "hq": "it",
+  "website": "https://www.itala-automobili.it/",
+  "size": null,
+  "category": "auto",
+  "src": "wikidata"
+ },
+ {
+  "name": "Benelli Armi",
+  "tier": 0,
+  "hq": "it",
+  "website": "https://benelli.it/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "White Pearl Technology Group AB",
+  "tier": 3,
+  "hq": "se",
+  "website": "https://wptg.ai/",
+  "size": 925,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Three Sweden",
+  "tier": 3,
+  "hq": "se",
+  "website": "https://www.tre.se/",
+  "size": 1066,
+  "category": "telecom",
+  "src": "wikidata"
+ },
+ {
+  "name": "Qliro",
+  "tier": 3,
+  "hq": "se",
+  "website": "https://qliro.com/",
+  "size": 218,
+  "category": "bank",
+  "src": "wikidata"
+ },
+ {
+  "name": "BabyBjörn",
+  "tier": 3,
+  "hq": "se",
+  "website": "https://www.babybjorn.com",
+  "size": 180,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "StockRepublic",
+  "tier": 3,
+  "hq": "se",
+  "website": "https://www.stockrepublic.io/",
+  "size": 10,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Unit i Sverige AB",
+  "tier": 3,
+  "hq": "se",
+  "website": "https://unitab.se",
+  "size": 36,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "Perific",
+  "tier": 3,
+  "hq": "se",
+  "website": "https://perific.com",
+  "size": 30,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "North Media",
+  "tier": 3,
+  "hq": "dk",
+  "website": "http://www.northmedia.dk/contactus.cfm",
+  "size": 1800,
+  "category": "media",
+  "src": "wikidata"
+ },
+ {
+  "name": "Aller A/S",
+  "tier": 3,
+  "hq": "dk",
+  "website": "http://www.allerholding.dk/",
+  "size": 1730,
+  "category": "media",
+  "src": "wikidata"
+ },
+ {
+  "name": "ActivCare",
+  "tier": 3,
+  "hq": "dk",
+  "website": "https://activcare.dk",
+  "size": 1303,
+  "category": "consulting",
+  "src": "wikidata"
+ },
+ {
+  "name": "Dansk Avis Omdeling",
+  "tier": 3,
+  "hq": "dk",
+  "website": "https://www.dao.as/",
+  "size": 1135,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Telenor A/S (Denmark)",
+  "tier": 3,
+  "hq": "dk",
+  "website": "http://www.telenor.dk/",
+  "size": 908,
+  "category": "telecom",
+  "src": "wikidata"
+ },
+ {
+  "name": "3 Denmark",
+  "tier": 3,
+  "hq": "dk",
+  "website": "https://www.3.dk/",
+  "size": 665,
+  "category": "telecom",
+  "src": "wikidata"
+ },
+ {
+  "name": "Psykiatri Plus",
+  "tier": 3,
+  "hq": "dk",
+  "website": "https://www.psykiatriplus.dk",
+  "size": 442,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Amedia",
+  "tier": 3,
+  "hq": "no",
+  "website": "https://amedia.no",
+  "size": 2400,
+  "category": "media",
+  "src": "wikidata"
+ },
+ {
+  "name": "Tr3e",
+  "tier": 3,
+  "hq": "fi",
+  "website": "https://www.tr3e.com/",
+  "size": 5,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Ceili Oy",
+  "tier": 3,
+  "hq": "fi",
+  "website": "https://ceili.fi/",
+  "size": 50,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Karhu",
+  "tier": 0,
+  "hq": "fi",
+  "website": "http://karhu.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Teleste",
+  "tier": 0,
+  "hq": "fi",
+  "website": "http://www.teleste.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Iittala",
+  "tier": 0,
+  "hq": "fi",
+  "website": "https://iittala.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Hartwall",
+  "tier": 0,
+  "hq": "fi",
+  "website": "https://export.hartwall.fi/",
+  "size": null,
+  "category": "fmcg",
+  "src": "wikidata"
+ },
+ {
+  "name": "Elisa",
+  "tier": 0,
+  "hq": "fi",
+  "website": "https://elisa.fi/",
+  "size": null,
+  "category": "telecom",
+  "src": "wikidata"
+ },
+ {
+  "name": "Metsä Board",
+  "tier": 0,
+  "hq": "fi",
+  "website": "http://www.metsaboard.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Rossel",
+  "tier": 3,
+  "hq": "be",
+  "website": "http://www.rossel.be/",
+  "size": 2469.2,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "RTL Belgium",
+  "tier": 3,
+  "hq": "be",
+  "website": "https://www.rtlbelgium.be/",
+  "size": 394.2,
+  "category": "media",
+  "src": "wikidata"
+ },
+ {
+  "name": "CPH Banque",
+  "tier": 0,
+  "hq": "be",
+  "website": "https://www.cph.be/",
+  "size": null,
+  "category": "bank",
+  "src": "wikidata"
+ },
+ {
+  "name": "Securex",
+  "tier": 0,
+  "hq": "be",
+  "website": "https://www.securex.be/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Delacre",
+  "tier": 0,
+  "hq": "be",
+  "website": "http://www.delacre.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Delcampe International",
+  "tier": 0,
+  "hq": "be",
+  "website": "http://www.delcampe.net",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "EBCONT",
+  "tier": 3,
+  "hq": "at",
+  "website": "https://www.ebcont.com",
+  "size": 690,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Aromea Airdesign",
+  "tier": 3,
+  "hq": "at",
+  "website": "https://aromea.eu",
+  "size": 6,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Kores",
+  "tier": 0,
+  "hq": "at",
+  "website": "https://www.kores.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Vienna Insurance Group",
+  "tier": 0,
+  "hq": "at",
+  "website": "https://www.vig.com/",
+  "size": null,
+  "category": "insurance",
+  "src": "wikidata"
+ },
+ {
+  "name": "Ternium S.A.",
+  "tier": 2,
+  "hq": "lu",
+  "website": "https://ternium.com",
+  "size": 16600,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "Augarten porcelain",
+  "tier": 0,
+  "hq": "at",
+  "website": "http://www.augarten.at/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Doka Group",
+  "tier": 0,
+  "hq": "at",
+  "website": "http://www.doka.com",
+  "size": null,
+  "category": "industrial",
+  "src": "wikidata"
+ },
+ {
+  "name": "Mateco",
+  "tier": 0,
+  "hq": "lu",
+  "website": "http://www.mateco.de/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Tavalle",
+  "tier": 0,
+  "hq": "lu",
+  "website": "https://tavalle.com/",
+  "size": null,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Clearstream Banking SA",
+  "tier": 0,
+  "hq": "lu",
+  "website": "https://www.clearstream.com/clearstream-en/",
+  "size": null,
+  "category": "bank",
+  "src": "wikidata"
+ },
+ {
+  "name": "EigenOrbit",
+  "tier": 0,
+  "hq": "lu",
+  "website": "https://eigenorbit.com/",
+  "size": null,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Alix Intelligence",
+  "tier": 0,
+  "hq": "lu",
+  "website": "https://alixintelligence.lu",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Narkis.ai",
+  "tier": 0,
+  "hq": "lu",
+  "website": "https://narkis.ai/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Librairie Ernster",
+  "tier": 0,
+  "hq": "lu",
+  "website": "https://www.ernster.com/",
+  "size": null,
+  "category": "retail",
+  "src": "wikidata"
+ },
+ {
+  "name": "Capem S.A.",
+  "tier": 0,
+  "hq": "lu",
+  "website": "https://www.agirluxembourg.com/capem",
+  "size": null,
+  "category": "bank",
+  "src": "wikidata"
+ },
+ {
+  "name": "Indisol",
+  "tier": 3,
+  "hq": "pt",
+  "website": "https://indisol.pt/",
+  "size": 150,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "ANA - Aeroportos de Portugal",
+  "tier": 0,
+  "hq": "pt",
+  "website": "http://www.ana.pt/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Telepac",
+  "tier": 0,
+  "hq": "pt",
+  "website": "http://www.telepac.pt/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Oyika",
+  "tier": 0,
+  "hq": "sg",
+  "website": "https://oyika.id/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Fave",
+  "tier": 0,
+  "hq": "sg",
+  "website": "https://myfave.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Nano Singapore",
+  "tier": 0,
+  "hq": "sg",
+  "website": "https://nanosingaporeshop.com/",
+  "size": null,
+  "category": "pharma",
+  "src": "wikidata"
+ },
+ {
+  "name": "GCL",
+  "tier": 0,
+  "hq": "sg",
+  "website": "https://www.gclglobalholdings.com/",
+  "size": null,
+  "category": "media",
+  "src": "wikidata"
+ },
+ {
+  "name": "VMG GLOBAL CURE PTE. LTD.",
+  "tier": 0,
+  "hq": "sg",
+  "website": "https://vmgglobalcure.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "81RAVENS",
+  "tier": 0,
+  "hq": "sg",
+  "website": "https://81ravens.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Arcsen",
+  "tier": 3,
+  "hq": "ae",
+  "website": "https://arcsen.com/",
+  "size": 170,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Borse Dubai",
+  "tier": 0,
+  "hq": "ae",
+  "website": "http://www.borsedubai.ae",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Network International",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://www.network.ae",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "The Brand Identity",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://the-brandidentity.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Ravinaro",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://www.ravinaro.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Gryffin Capitalist",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://www.gryffincapitalist.com/",
+  "size": null,
+  "category": "consulting",
+  "src": "wikidata"
+ },
+ {
+  "name": "HITEK AI",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://www.hitek.ai/",
+  "size": null,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "BSA Trading LLC",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://www.bsatrading.ae/",
+  "size": null,
+  "category": "pharma",
+  "src": "wikidata"
+ },
+ {
+  "name": "Green Guard Contracting L.L.C",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://ggbm.ae/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "MobiMatter",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://mobimatter.com",
+  "size": null,
+  "category": "telecom",
+  "src": "wikidata"
+ },
+ {
+  "name": "Al-Bahar Metal Enclosures & Cabinets Manufacturing",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://albahar-mfg.com/",
+  "size": null,
+  "category": "industrial",
+  "src": "wikidata"
+ },
+ {
+  "name": "Galadari Equipment Solutions",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://www.galadariequip.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "AlphaIT Engineering",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://alphaitengineering.com/",
+  "size": null,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "HKZ Interior Decoration LLC",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://www.hkzinterior.com/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Ghost Revenue",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://ghostrev.io",
+  "size": null,
+  "category": "saas",
+  "src": "wikidata"
+ },
+ {
+  "name": "Tomsher Technologies",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://www.tomsher.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Bella Entertainment",
+  "tier": 0,
+  "hq": "ae",
+  "website": "https://singapore-bella-entertainment.com/",
+  "size": null,
+  "category": "media",
+  "src": "wikidata"
+ },
+ {
+  "name": "Suncorp Group",
+  "tier": 0,
+  "hq": "au",
+  "website": "http://suncorpgroup.com.au",
+  "size": null,
+  "category": "insurance",
+  "src": "wikidata"
+ },
+ {
+  "name": "Toyota Australia",
+  "tier": 0,
+  "hq": "au",
+  "website": "http://www.toyota.com.au/",
+  "size": null,
+  "category": "auto",
+  "src": "wikidata"
+ },
+ {
+  "name": "Marfrig S.A.",
+  "tier": 2,
+  "hq": "br",
+  "website": "http://www.marfrig.com.br",
+  "size": 33318,
+  "category": "fmcg",
+  "src": "wikidata"
+ },
+ {
+  "name": "Grupo RBS",
+  "tier": 0,
+  "hq": "br",
+  "website": "http://gruporbs.com.br",
+  "size": null,
+  "category": "travel",
+  "src": "wikidata"
+ },
+ {
+  "name": "Ternium México",
+  "tier": 2,
+  "hq": "mx",
+  "website": "http://www.hylsaternium.com.mx",
+  "size": 30000,
+  "category": "energy",
+  "src": "wikidata"
+ },
+ {
+  "name": "Claro",
+  "tier": 0,
+  "hq": "mx",
+  "website": "https://www.claro.com.ar/",
+  "size": null,
+  "category": "telecom",
+  "src": "wikidata"
+ },
+ {
+  "name": "Seattle Coffee Company",
+  "tier": 0,
+  "hq": "za",
+  "website": "https://www.seattlecoffeecompany.co.za/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Red Cap",
+  "tier": 0,
+  "hq": "za",
+  "website": "https://www.red-cap.co.za/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Amdocs",
+  "tier": 0,
+  "hq": "il",
+  "website": "http://www.amdocs.com/",
+  "size": null,
+  "category": "telecom",
+  "src": "wikidata"
+ },
+ {
+  "name": "Bootlegger Coffee Company",
+  "tier": 0,
+  "hq": "za",
+  "website": "https://www.bootlegger.coffee/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Mekorot",
+  "tier": 0,
+  "hq": "il",
+  "website": "http://www.mekorot.co.il/",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Silicom",
+  "tier": 0,
+  "hq": "il",
+  "website": "https://www.silicom-usa.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "MoreVC",
+  "tier": 0,
+  "hq": "il",
+  "website": "http://www.israelcleantech.com",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Electra Ltd.",
+  "tier": 0,
+  "hq": "il",
+  "website": "https://www.electra.co.il",
+  "size": null,
+  "category": "other",
+  "src": "wikidata"
+ },
+ {
+  "name": "Fattal Hotels",
+  "tier": 0,
+  "hq": "il",
+  "website": "http://www.fattal.co.il/",
+  "size": null,
+  "category": "travel",
+  "src": "wikidata"
+ },
+ {
+  "name": "Israel Ports-development & Assets Company",
+  "tier": 0,
+  "hq": "il",
+  "website": "https://israports.co.il/he/Pages/default.aspx",
+  "size": null,
+  "category": "travel",
   "src": "wikidata"
  }
 ]
