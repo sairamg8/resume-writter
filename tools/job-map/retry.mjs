@@ -17,6 +17,8 @@ export async function fetchRetry(url, init = {}, { retries = 2, timeoutMs, sleep
   for (let attempt = 0; ; attempt++) {
     // one signal per attempt: a signal shared by all of them would already have run out
     const r = await fetchImpl(url, timeoutMs ? { ...init, signal: AbortSignal.timeout(timeoutMs) } : init);
+    // An anti-bot challenge (Cloudflare Turnstile/WAF) will not clear on retries; fail fast instead of stalling 45 s per board.
+    if (r.headers?.get?.('cf-mitigated') === 'challenge') return r;
     if (!RETRY_STATUSES.has(r.status) || attempt >= retries) return r;
     const asked = retryAfterMs(r.headers?.get('retry-after') ?? null);
     if (asked !== null && asked > cap) return r;

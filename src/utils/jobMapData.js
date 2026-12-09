@@ -3,9 +3,76 @@
 // (tests/unit/job-map.unit.mjs). The rows are written by tools/job-map/build-data.mjs.
 
 import { safeHref } from './richText.js';
+import { extractTagsFromText, isSpokenLanguage } from './jobMapTags.js';
 
-/** A row's fields, by position (build-data.mjs). */
-export const ROW = { company: 0, fn: 1, track: 2, level: 3, title: 4, location: 5, url: 6, position: 7, careers: 8 };
+/** A row's fields, by position (build-data.mjs). `skills` and `langs` are optional (rows built earlier have 9 fields). */
+export const ROW = { company: 0, fn: 1, track: 2, level: 3, title: 4, location: 5, url: 6, position: 7, careers: 8, skills: 9, langs: 10 };
+
+/** A company entry in `meta.companies` (build-data.mjs). */
+export const COMPANY = { name: 0, category: 1, tier: 2, hq: 3, ats: 4, open: 5, src: 6, careers: 7 };
+
+/** Safe http(s) URL for a company's direct careers portal (`meta.companies` entry), else null. */
+export function companyPortalHref(company) {
+  return roleHref(company?.[COMPANY.careers]);
+}
+
+/**
+ * Un-crawled company career portals (such as bot-challenged Workday boards or direct careers sites
+ * with `open === 0` and a valid portal URL) matching `q` across name, category, HQ and ATS.
+ */
+export function filterPortals(companies = [], { q = '', workdayOnly = false } = {}) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return (companies || []).filter((c) => {
+    if (!Array.isArray(c) || (Number(c[COMPANY.open]) || 0) > 0) return false;
+    if (workdayOnly && c[COMPANY.ats] !== 'workday') return false;
+    if (!companyPortalHref(c)) return false;
+    if (!words.length) return true;
+    const hay = `${c[COMPANY.name] ?? ''} ${c[COMPANY.category] ?? ''} ${c[COMPANY.hq] ?? ''} ${c[COMPANY.ats] ?? ''}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
+
+const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+
+const REMOTE_RX = /\b(remote|anywhere|worldwide|work from home|wfh)\b/i;
+
+/** True when a row's location or title marks it as remote-friendly. */
+export function isRemoteRow(r) {
+  return REMOTE_RX.test(`${r[ROW.location] ?? ''} ${r[ROW.title] ?? ''}`);
+}
+
+const tagCache = new WeakMap();
+
+/**
+ * Extracted `{ skills, langs, progLangs, spokenLangs, slug, searchText }` for a row, cached per row object.
+ * Merges pre-extracted tags (`r[ROW.skills]`, `r[ROW.langs]` from `build-data.mjs`) with live extraction
+ * from title, decoded URL slug, track and position so 9-field rows in Firestore work seamlessly too.
+ */
+export function rowTags(r) {
+  const hit = tagCache.get(r);
+  if (hit) return hit;
+
+  const url = String(r[ROW.url] ?? '');
+  const slug = safeDecode(url).replace(/[-_/+]+/g, ' ');
+  const extracted = extractTagsFromText({
+    title: r[ROW.title] ?? '',
+    slug,
+    track: r[ROW.track] ?? '',
+    position: r[ROW.position] ?? '',
+  });
+
+  const storedSkills = Array.isArray(r[ROW.skills]) ? r[ROW.skills] : [];
+  const storedLangs = Array.isArray(r[ROW.langs]) ? r[ROW.langs] : [];
+  const skills = [...new Set([...storedSkills, ...extracted.skills])];
+  const langs = [...new Set([...storedLangs, ...extracted.langs])];
+  const progLangs = langs.filter((l) => !isSpokenLanguage(l));
+  const spokenLangs = langs.filter((l) => isSpokenLanguage(l));
+  const searchText = `${r[ROW.title] ?? ''} ${r[ROW.location] ?? ''} ${slug} ${r[ROW.track] ?? ''} ${r[ROW.position] ?? ''} ${skills.join(' ')} ${langs.join(' ')}`.toLowerCase();
+
+  const result = { skills, langs, progLangs, spokenLangs, slug, searchText };
+  tagCache.set(r, result);
+  return result;
+}
 
 export const FUNCTION_LABELS = {
   compliance: 'Compliance / AML / KYC', legal: 'Legal', data: 'Data & analytics', engineering: 'Engineering', design: 'Design',
@@ -78,16 +145,40 @@ export function filtersFor(rows, f) {
   return out;
 }
 
-/** Rows that pass the filters. `q` matches the title, company and location, every word of it. */
-export function filterRows(rows, companies, { fn = '', level = '', track = '', q = '' } = {}) {
+function matchesTermList(r, tags, terms, match) {
+  if (!terms || terms.length === 0) return true;
+  const tagSet = new Set([...tags.skills, ...tags.langs].map((t) => t.toLowerCase()));
+  const check = (term) => {
+    const t = String(term).trim().toLowerCase();
+    return Boolean(t) && (tagSet.has(t) || tags.searchText.includes(t));
+  };
+  return match === 'all' ? terms.every(check) : terms.some(check);
+}
+
+/**
+ * Rows that pass the filters.
+ * `q` matches every word across title, company, location, decoded URL slug, stack, position, skills and languages.
+ * `skills` and `langs` filter by selected/custom skills and languages (`match`: `'any'` | `'all'` within each group, combined with AND).
+ */
+export function filterRows(rows, companies, { fn = '', level = '', track = '', q = '', skills = [], langs = [], remote = false, match = 'any' } = {}) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hasSkills = Array.isArray(skills) && skills.length > 0;
+  const hasLangs = Array.isArray(langs) && langs.length > 0;
+
   return rows.filter((r) => {
     if (fn && r[ROW.fn] !== fn) return false;
     if (level && r[ROW.level] !== level) return false;
     if (track && r[ROW.track] !== track) return false;
+    if (remote && !isRemoteRow(r)) return false;
+
+    const needTags = hasSkills || hasLangs || words.length > 0;
+    if (!needTags) return true;
+    const tags = rowTags(r);
+    if (hasSkills && !matchesTermList(r, tags, skills, match)) return false;
+    if (hasLangs && !matchesTermList(r, tags, langs, match)) return false;
     if (!words.length) return true;
-    const hay = `${r[ROW.title]} ${companies[r[ROW.company]]?.[0] ?? ''} ${r[ROW.location]}`.toLowerCase();
-    return words.every((w) => hay.includes(w));
+    const companyName = (companies[r[ROW.company]]?.[0] ?? '').toLowerCase();
+    return words.every((w) => tags.searchText.includes(w) || companyName.includes(w));
   });
 }
 
@@ -96,4 +187,28 @@ export function distinct(rows, field) {
   const n = new Map();
   for (const r of rows) n.set(r[field], (n.get(r[field]) ?? 0) + 1);
   return [...n].sort((a, b) => b[1] - a[1]).map(([v]) => v).filter(Boolean);
+}
+
+/**
+ * Distinct skills and languages across `rows`, sorted by role count descending (then label).
+ * Returns `{ skills: [{ value, label, count }], languages: [{ value, label, kind, count }] }`.
+ */
+export function distinctTags(rows) {
+  const skillCounts = new Map();
+  const langCounts = new Map();
+  for (const r of rows) {
+    const { skills, langs } = rowTags(r);
+    for (const s of skills) skillCounts.set(s, (skillCounts.get(s) ?? 0) + 1);
+    for (const l of langs) langCounts.set(l, (langCounts.get(l) ?? 0) + 1);
+  }
+  const sortEntries = (m) => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return {
+    skills: sortEntries(skillCounts).map(([label, count]) => ({ value: label, label, count })),
+    languages: sortEntries(langCounts).map(([label, count]) => ({
+      value: label,
+      label,
+      kind: isSpokenLanguage(label) ? 'spoken' : 'programming',
+      count,
+    })),
+  };
 }

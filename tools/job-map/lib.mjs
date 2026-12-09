@@ -19,6 +19,105 @@ const DESC_TRACKS = [
   ['node', /\b(node\.?js|express\.?js|nestjs|mern|pern)\b/gi],
   ['ui', /\b(react(\.?js)?|angular|vue|next\.?js|css3?|front[- ]?end)\b/gi],
 ];
+const TAG_LANGS = [
+  ['Python', /\bpython\b/i],
+  ['Java', /\bjava\b(?!script)/i],
+  ['TypeScript', /\btypescript\b/i],
+  ['JavaScript', /\bjavascript\b|\becmascript\b/i],
+  ['Go', /\bgolang\b|\bgo\b(?=\s*(?:developer|engineer|backend|services|microservices|lang|programming)|\s*[,/|&])|(?:java|python|rust|node(?:\.?js)?|c\+\+|typescript|c#|scala|ruby|kotlin)\s*(?:[,/|&]|\band\b|\bor\b)\s*go\b|\bgo\s+(?:and|or)\s+(?:python|java|rust|typescript|javascript|node(?:\.?js)?|c\+\+|c#|scala|ruby|kotlin)\b|\b(?:in|with|using)\s+go\b(?=$|[\s,./|&)])/i],
+  ['Rust', /\brust\b(?=\s*(?:developer|engineer|systems|backend|lang|programming)|\s*[,/|&])|(?:c\+\+|go|golang|python)\s*[,/|&]\s*rust\b/i],
+  ['C++', /(?:^|[\s,/|&(])c\+\+(?=$|[\s,/|&)])/i],
+  ['C#', /(?:^|[\s,/|&(])c#(?=$|[\s,/|&)])/i],
+  ['.NET', /(?:^|[\s,/|&(])(?:\.net|dotnet)(?:\s*core)?(?=$|[\s,/|&)])/i],
+  ['Kotlin', /\bkotlin\b/i],
+  ['Swift', /\bswift\b(?=\s*(?:ios|developer|engineer|ui|swiftui)|\s*[,/|&])|\bswiftui\b/i],
+  ['Ruby', /\bruby\b(?=\s*(?:on\s+rails|developer|engineer|rails)|\s*[,/|&])|\brails\b/i],
+  ['Scala', /\bscala\b/i],
+  ['PHP', /\bphp\b/i],
+  ['SQL', /\b(sql|pl\/sql|t-sql|postgresql|mysql)\b/i],
+  ['R', /\br\s+programming\b|\b(?:python|sql|sas|stata)\s*[,/|&]\s*r\b|\br\s*[,/|&]\s*(?:python|sql|sas|stata)\b/i],
+  ['Dart', /\bdart\b(?=\s*(?:flutter|developer|engineer)|\s*[,/|&])/i],
+  ['Elixir', /\belixir\b/i],
+  ['Solidity', /\bsolidity\b/i],
+  ['Bash / Shell', /\b(bash|shell\s+script(?:ing)?|powershell)\b/i],
+  ['German', /\bgerman\b/i],
+  ['French', /\bfrench\b/i],
+  ['Spanish', /\bspanish\b/i],
+  ['Japanese', /\bjapanese\b/i],
+  ['Mandarin', /\bmandarin\b/i],
+  ['Chinese', /\bchinese\b/i],
+  ['Portuguese', /\bportuguese\b/i],
+  ['Italian', /\bitalian\b/i],
+  ['Dutch', /\bdutch\b/i],
+  ['Korean', /\bkorean\b/i],
+  ['Arabic', /\barabic\b/i],
+  ['Hindi', /\bhindi\b/i],
+  ['Polish', /\bpolish\b/i],
+  ['Swedish', /\bswedish\b/i],
+  ['Turkish', /\bturkish\b/i],
+  ['Bilingual', /\bbilingual\b|\bmultilingual\b/i],
+];
+const TAG_SKILLS = [
+  ['React', /\breact(?:\.?js)?\b(?!\s*native)/i],
+  ['React Native', /\breact\s*native\b/i],
+  ['Angular', /\bangular\b/i],
+  ['Vue', /\bvue(?:\.?js)?\b/i],
+  ['Next.js', /\bnext\.?js\b/i],
+  ['Node.js', /\bnode(?:\.?js)?\b|\bexpress(?:\.?js)?\b|\bnestjs\b/i],
+  ['Spring Boot', /\bspring\s*boot\b|\bspring\s+framework\b|\bspring\b(?=\s*(?:java|mvc|cloud|security))/i],
+  ['Django', /\bdjango\b/i],
+  ['FastAPI', /\bfastapi\b/i],
+  ['GraphQL', /\bgraphql\b/i],
+  ['Microservices', /\bmicroservices?\b/i],
+  ['AWS', /\baws\b|\bamazon web services\b/i],
+  ['GCP', /\bgcp\b|\bgoogle cloud\b/i],
+  ['Azure', /\bazure\b/i],
+  ['Kubernetes', /\bkubernetes\b|\bk8s\b/i],
+  ['Docker', /\bdocker\b/i],
+  ['Terraform', /\bterraform\b/i],
+  ['CI/CD', /\bci\s*\/\s*cd\b|\bjenkins\b|\bgithub actions\b|\bgitlab ci\b/i],
+  ['Linux', /\blinux\b/i],
+  ['DevOps', /\bdevops\b/i],
+  ['SRE', /\bsre\b|\bsite reliability\b/i],
+  ['AI / ML', /\b(artificial intelligence|machine learning|deep learning|ai\/ml|\bai\b|\bml\b|mlops|computer vision|\bnlp\b)\b/i],
+  ['LLM / GenAI', /\b(llm|llms|large language models?|genai|generative ai|rag|langchain)\b/i],
+  ['PyTorch', /\bpytorch\b/i],
+  ['TensorFlow', /\btensorflow\b/i],
+  ['Data Engineering', /\bdata\s+engineer(?:ing)?\b|\betl\b|\belt\b/i],
+  ['Spark', /\b(?:apache\s+)?spark\b|\bpyspark\b/i],
+  ['Kafka', /\bkafka\b/i],
+  ['Snowflake', /\bsnowflake\b/i],
+  ['Databricks', /\bdatabricks\b/i],
+  ['Airflow', /\bairflow\b/i],
+  ['PostgreSQL', /\bpostgres(?:ql)?\b/i],
+  ['MongoDB', /\bmongodb\b/i],
+  ['Redis', /\bredis\b/i],
+  ['Frontend', /\bfront[- ]?end\b|\bui\s+(?:engineer|developer)\b/i],
+  ['Backend', /\bback[- ]?end\b|\bserver[- ]?side\b/i],
+  ['Full-stack', /\bfull[- ]?stack\b|\bmern\b|\bpern\b/i],
+  ['iOS', /\bios\b/i],
+  ['Android', /\bandroid\b/i],
+  ['Flutter', /\bflutter\b/i],
+  ['UI / UX', /\bui\/ux\b|\bux\/ui\b|\bproduct design(?:er)?\b|\bux\s+(?:designer|researcher|engineer)\b/i],
+  ['Figma', /\bfigma\b/i],
+  ['QA / Testing', /\bqa\b|\bsdet\b|\bquality assurance\b|\btest automation\b/i],
+  ['Playwright', /\bplaywright\b/i],
+  ['Selenium', /\bselenium\b/i],
+  ['Cybersecurity', /\bcyber\s*security\b|\binfosec\b|\bappsec\b|\bcloud security\b|\bsoc analyst\b|\bpenetration test/i],
+  ['Embedded', /\bembedded\b|\bfirmware\b|\brtos\b/i],
+  ['Salesforce', /\bsalesforce\b|\bapex\b/i],
+  ['SAP', /\bsap\b/i],
+  ['AML / KYC', /\b(aml|kyc|kyb|anti[- ]?money laundering|sanctions|financial crime)\b/i],
+  ['Analytics / BI', /\b(power\s*bi|tableau|looker|business intelligence|data analyst)\b/i],
+];
+
+/** Extracts normalized skill and language tags from title, URL slug, team and description. */
+export function extractTags(j, slug = safeDecode(j.url ?? '').replace(/[-_+]+/g, ' ')) {
+  const hay = `${j.title ?? ''} ${slug} ${j.team ?? ''} ${j.desc ?? ''}`;
+  const skills = TAG_SKILLS.filter(([, rx]) => rx.test(hay)).map(([label]) => label);
+  const langs = TAG_LANGS.filter(([, rx]) => rx.test(hay)).map(([label]) => label);
+  return { skills, langs };
+}
 const ENG = /\b(engineer|developer|sde|programmer|architect|software|swe)\b/i;
 const NOISE = /\b(intern|recruit|sales|marketing|designer|analyst|support|qa\b|sdet|data scientist|devops|sre|ios|android|manager of|director|vp\b)/i;
 const level = (t) => /\b(intern|internship|stagiaire|apprenti|apprentice|werkstudent|trainee|vie\b|graduate programme)\b/i.test(t) ? 'intern' : /\b(staff|principal|architect)\b/i.test(t) ? 'staff+' : /\b(sr|senior|lead)\b/i.test(t) ? 'senior' : /\b(sde[- ]?1|junior|associate|graduate|fresher|entry)\b/i.test(t) ? 'junior' : /\b(sde[- ]?(2|ii)|engineer ii|developer ii)\b/i.test(t) ? 'mid' : 'unspecified';
@@ -50,8 +149,9 @@ export function classify(j, region = 'any') {
   const byTitle = TRACKS.find(([, rx]) => rx.test(j.title)) ?? TRACKS.find(([, rx]) => rx.test(slug));
   const byDesc = !byTitle && fn === 'engineering' && DESC_TRACKS.map(([t, rx]) => [t, (j.desc ?? '').match(rx)?.length ?? 0]).sort((a, b) => b[1] - a[1])[0];
   const track = byTitle ? byTitle[0] : byDesc && byDesc[1] >= 2 ? byDesc[0] : 'other-eng';
+  const { skills, langs } = extractTags(j, slug);
   const { desc, ...rest } = j;
-  return { fn, track, how: byTitle ? 'title' : track === 'other-eng' ? '-' : 'jd', level: level(j.title), ...rest };
+  return { fn, track, how: byTitle ? 'title' : track === 'other-eng' ? '-' : 'jd', level: level(j.title), skills, langs, ...rest };
 }
 
 // ISO-2 country detection from a free-text job location. Order matters (specific before generic).

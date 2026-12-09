@@ -44,8 +44,9 @@ const openByAts = (companies) => {
  * [name, category, tier, hq, ats, open, src, careers]; stored companies of null skip the ATS and company checks. [] means fine.
  * Looks at the total, each big country, each big ATS (the total alone misses one board family collapsing), and the number of companies.
  * skipCountries (OTHER, REMOTE) are pseudo-countries a pattern change in lib.mjs can move: they count in the total, not in the per-country rule.
+ * skipAts (e.g. ['workday'] on automated weekly refresh) excludes best-effort/bot-challenged ATSs from the per-ATS floor check.
  */
-export function shrinkProblems({ previous, next }, { maxDrop = 0.4, countryDrop = 0.5, countryMin = 500, atsDrop = 0.3, atsMin = 500, companyDrop = 0.15, skipCountries = ['OTHER', 'REMOTE'] } = {}) {
+export function shrinkProblems({ previous, next }, { maxDrop = 0.4, countryDrop = 0.5, countryMin = 500, atsDrop = 0.3, atsMin = 500, companyDrop = 0.15, skipCountries = ['OTHER', 'REMOTE'], skipAts = [] } = {}) {
   const out = [];
   const before = total(previous?.counts), after = total(next?.counts);
   if (!(before > 0)) return out;
@@ -56,7 +57,7 @@ export function shrinkProblems({ previous, next }, { maxDrop = 0.4, countryDrop 
   }
   if (Array.isArray(previous.companies) && Array.isArray(next?.companies)) {
     const was = openByAts(previous.companies), now = openByAts(next.companies);
-    for (const [ats, n] of Object.entries(was)) if (n >= atsMin && dropped(n, now[ats] ?? 0, atsDrop)) out.push(`${ats} has ${now[ats] ?? 0} open roles against ${n} stored (more than ${pct(atsDrop)} fewer)`);
+    for (const [ats, n] of Object.entries(was)) if (!skipAts.includes(ats) && n >= atsMin && dropped(n, now[ats] ?? 0, atsDrop)) out.push(`${ats} has ${now[ats] ?? 0} open roles against ${n} stored (more than ${pct(atsDrop)} fewer)`);
     if (dropped(previous.companies.length, next.companies.length, companyDrop)) out.push(`${next.companies.length} companies against ${previous.companies.length} stored (more than ${pct(companyDrop)} fewer)`);
   }
   return out;

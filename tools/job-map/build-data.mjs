@@ -9,12 +9,25 @@ const CHUNK = 1200;
 const db = JSON.parse(readFileSync(new URL('./db.json', import.meta.url), 'utf8'));
 const idx = new Map(db.companies.map((c, i) => [c.name, i]));
 const byCountry = {};
-for (const j of db.jobs) (byCountry[j.country] ??= []).push([idx.get(j.company), j.fn, j.track, j.level, j.title, j.location, j.url, j.fn === 'engineering' ? position(j) : '', j.careers ? 1 : 0]);
+for (const j of db.jobs) {
+  const row = [idx.get(j.company), j.fn, j.track, j.level, j.title, j.location, j.url, j.fn === 'engineering' ? position(j) : '', j.careers ? 1 : 0];
+  if (j.skills?.length || j.langs?.length) row.push(j.skills ?? [], j.langs ?? []);
+  (byCountry[j.country] ??= []).push(row);
+}
 const chunks = {}, counts = {};
 for (const [cc, rows] of Object.entries(byCountry)) {
   counts[cc] = rows.length;
   for (let i = 0; i * CHUNK < rows.length; i++) chunks[`${cc}-${i}`] = rows.slice(i * CHUNK, (i + 1) * CHUNK);
 }
-const meta = { crawled: db.crawled, counts, companies: db.companies.map((c) => [c.name, c.category, c.tier, c.hq, c.ats ?? '', c.open ?? 0, c.src ?? 'curated', c.careers ?? '']) };
+function portalUrl(c) {
+  if (c.careers) return c.careers;
+  if (c.ats === 'workday' && c.slug) {
+    const [host, , site] = c.slug.split('|');
+    if (host && site) return `https://${host}/en-US/${site}`;
+  }
+  return '';
+}
+
+const meta = { crawled: db.crawled, counts, companies: db.companies.map((c) => [c.name, c.category, c.tier, c.hq, c.ats ?? '', c.open ?? 0, c.src ?? 'curated', portalUrl(c)]) };
 writeFileSync(new URL('./jobmap-data.json', import.meta.url), JSON.stringify({ meta, chunks }));
 console.log(Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${k}:${v}`).join(' '));

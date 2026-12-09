@@ -6,8 +6,12 @@ export const net = { retries: 2 };
 // deps = { fetchImpl, sleep, retries } only for tests; a busy host (429/5xx) is asked again, a 429 that lasts still throws like any bad status
 export const get = async (url, deps = {}) => {
   const r = await fetchRetry(url, { headers: { 'user-agent': UA } }, { timeoutMs: 20000, retries: net.retries, ...deps });
-  if (r.status === 404) return null;
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  if (r.status === 404 || r.status === 410) return null;
+  if (!r.ok) {
+    const err = new Error(`${r.status} ${url}`);
+    if (r.headers?.get?.('cf-mitigated') === 'challenge') err.botChallenge = true;
+    throw err;
+  }
   return r.json();
 };
 
@@ -15,8 +19,12 @@ const strip = (h = '') => h.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(
 
 export const post = async (url, body, deps = {}) => {
   const r = await fetchRetry(url, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': UA }, body: JSON.stringify(body) }, { timeoutMs: 20000, retries: net.retries, ...deps });
-  if (r.status === 404 || r.status === 422) return null;
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  if (r.status === 404 || r.status === 410 || r.status === 422) return null;
+  if (!r.ok) {
+    const err = new Error(`${r.status} ${url}`);
+    if (r.headers?.get?.('cf-mitigated') === 'challenge') err.botChallenge = true;
+    throw err;
+  }
   return r.json();
 };
 // Workday needs a search term to page deeply, so ask for the empty search plus one term per job family.

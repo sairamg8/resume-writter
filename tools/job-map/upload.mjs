@@ -6,7 +6,10 @@
 import { readFileSync } from 'node:fs';
 import { dataToDocs, staleIds, shrinkProblems, oversizedDocs, total } from './docs.mjs';
 
-const args = new Set(process.argv.slice(2));
+const argv = process.argv.slice(2);
+const args = new Set(argv);
+const skipAtsArg = argv.find((a) => a.startsWith('--skip-ats='));
+const skipAts = skipAtsArg ? skipAtsArg.slice('--skip-ats='.length).split(',').map((s) => s.trim()).filter(Boolean) : [];
 const data = JSON.parse(readFileSync(new URL('./jobmap-data.json', import.meta.url), 'utf8'));
 const docs = dataToDocs(data);
 console.log(`${docs.length} documents, ${total(data.meta.counts)} roles, ${data.meta.companies.length} companies, crawled ${data.meta.crawled}`);
@@ -45,7 +48,7 @@ if (prev.exists && !args.has('--force')) {
       }
     }
   } catch (e) { stored = null; console.error(`Stored companies not readable (${e.message}); the per-ATS check is skipped.`); }
-  const problems = shrinkProblems({ previous: { counts: prev.data().counts, companies: stored }, next: { counts: data.meta.counts, companies: data.meta.companies } });
+  const problems = shrinkProblems({ previous: { counts: prev.data().counts, companies: stored }, next: { counts: data.meta.counts, companies: data.meta.companies } }, { skipAts });
   for (const p of problems) console.error(`Refusing to upload: ${p}`);
   if (problems.length) { console.error('Check the crawl, or pass --force.'); process.exit(1); }
 }

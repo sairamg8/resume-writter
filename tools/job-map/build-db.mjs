@@ -20,6 +20,7 @@ for (const c of read('careers-results.json')) {
 
 const jobs = [], failed = [];
 let gone = 0; // boards the host says do not exist (list gave null)
+let gated = 0; // boards gated behind an anti-bot challenge (skipped best-effort, never fail the whole build)
 const SKIP_ATS = new Set(['aggregator', 'workday']);
 const list = [...companies.values()];
 const attempted = list.filter((c) => c.ats && !SKIP_ATS.has(c.ats) && ATS[c.ats]).length;
@@ -35,15 +36,35 @@ await pool(list, 12, async (c) => {
       if (j) jobs.push({ company: c.name, ...j, country: countryOf(j.location) });
     }
     c.open = raw.length;
-  } catch (e) { failed.push(`${c.name}: ${e.message}`); }
+  } catch (e) {
+    if (e?.botChallenge) gated++;
+    else failed.push(`${c.name}: ${e.message}`);
+  }
   if (jobs.length % 500 < 20) process.stderr.write(`${jobs.length} roles\r`);
+});
+// Workday boards that do not gate behind a bot challenge are read best-effort (low concurrency);
+// challenge-gated / rate-limited boards stay at open: 0 and never trip the main failed-board abort guard.
+const workdayList = list.filter((c) => c.ats === 'workday' && c.slug && ATS.workday);
+let workdayOk = 0, workdaySkipped = 0;
+await pool(workdayList, 2, async (c) => {
+  try {
+    const raw = (await ATS.workday.list(c.slug)) ?? [];
+    for (const r of raw) {
+      const j = classify(r, 'any');
+      if (j) jobs.push({ company: c.name, ...j, country: countryOf(j.location) });
+    }
+    c.open = raw.length;
+    if (raw.length > 0) workdayOk++;
+  } catch {
+    workdaySkipped++;
+  }
 });
 for (const a of read('jobs-agg.json')) {
   if (!companies.has(a.company.toLowerCase())) companies.set(a.company.toLowerCase(), { name: a.company, tier: 0, category: 'other', hq: '', src: a.src, open: 0 });
   companies.get(a.company.toLowerCase()).open += 1;
   jobs.push(a);
 }
-console.log(`${companies.size} companies, ${jobs.length} roles, ${failed.length} boards failed, ${gone} boards gone`);
+console.log(`${companies.size} companies, ${jobs.length} roles, ${failed.length} boards failed, ${gone} boards gone${gated ? `, ${gated} boards bot-gated` : ''} (workday: ${workdayOk} read, ${workdaySkipped} gated/skipped)`);
 if (failed.length) console.error(failed.slice(0, 30).join('\n'));
 // Too many boards unreadable (a host blocking us): stop before db.json is written, so the upload never sees a partial crawl.
 if (failedTooMany(failed.length, attempted)) {
