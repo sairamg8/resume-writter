@@ -25,6 +25,10 @@ const list = [...companies.values()];
 const attempted = list.filter((c) => c.ats && !SKIP_ATS.has(c.ats) && ATS[c.ats]).length;
 await pool(list, 12, async (c) => {
   c.open = 0;
+  if (c.ats === 'workday' && !c.careers && c.slug) {
+    const [host, , site] = c.slug.split('|');
+    if (host && site) c.careers = `https://${host}/${site}`;
+  }
   if (!c.ats || SKIP_ATS.has(c.ats) || !ATS[c.ats]) return;
   try {
     const listed = await ATS[c.ats].list(c.slug);

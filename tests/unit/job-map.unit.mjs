@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROW, chunkIds, checkData, filterRows, distinct } from '../../src/utils/jobMapData.js';
+import { ROW, CO, chunkIds, checkData, filterRows, distinct, careerLinks } from '../../src/utils/jobMapData.js';
 
 const row = (company, fn, level, title, location, track = 'other-eng') => [company, fn, track, level, title, location, `https://x/${title}`, '', 0];
 const companies = [['Acme'], ['Globex']];
@@ -80,4 +80,21 @@ test('the page sits on the new shell and the cv tokens: the shared bar and phone
   const routes = readFileSync(join(root, 'src/AppRoutes.jsx'), 'utf8');
   assert.match(routes, /<Route path="\/job-map"\s+element=\{<JobMap auth=\{auth\} sync=\{sync\} \/>\} \/>/, 'the route passes the sync state to the bar');
   assert.doesNotMatch(routes, /import JobMap\b/, 'the page stays a lazy chunk');
+});
+
+test('careerLinks: lists open=0 companies with safe http(s) careers URLs, filters by ats/country/search, and sorts by tier', () => {
+  const cos = [
+    ['GreenhouseCo', 'saas', 1, 'us', 'greenhouse', 12, 'curated', 'https://boards.greenhouse.io/gh'],
+    ['Adobe', 'bigtech', 1, 'us', 'workday', 0, 'curated', 'https://adobe.wd5.myworkdayjobs.com/external_experienced'],
+    ['Sprinklr', 'saas', 2, 'in', 'workday', 0, 'curated', 'https://sprinklr.wd1.myworkdayjobs.com/careers'],
+    ['OracleBank', 'bank', 0, 'in', '', 0, 'curated', 'https://oraclebank.example/jobs'],
+    ['BadScheme', 'saas', 1, 'us', 'workday', 0, 'curated', 'javascript:alert(1)'],
+    ['NoLink', 'saas', 1, 'us', 'workday', 0, 'curated', ''],
+  ];
+  assert.equal(CO.careers, 7);
+  assert.deepEqual(careerLinks(cos).map((c) => c.name), ['Sprinklr', 'Adobe', 'OracleBank']);
+  assert.deepEqual(careerLinks(cos, { ats: 'workday' }).map((c) => c.name), ['Sprinklr', 'Adobe']);
+  assert.deepEqual(careerLinks(cos, { country: 'IN' }).map((c) => c.name), ['Sprinklr', 'OracleBank']);
+  assert.deepEqual(careerLinks(cos, { q: 'adobe workday' }).map((c) => c.name), ['Adobe']);
+  assert.deepEqual(careerLinks(cos, { country: 'OTHER' }).map((c) => c.name), ['Sprinklr', 'Adobe', 'OracleBank']);
 });

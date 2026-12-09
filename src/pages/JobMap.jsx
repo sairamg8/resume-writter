@@ -6,9 +6,9 @@ import { isComponent } from '@/utils/lazyPage';
 import AppBar from '@/components/AppBar';
 import AuthBar from '@/components/AuthBar';
 import BottomTabBar from '@/components/BottomTabBar';
-import { Button, Select } from '@/components/ui';
+import { Button, Chip, Select } from '@/components/ui';
 import { controlClass } from '@/components/ui/Field.jsx';
-import { ROW, FUNCTION_LABELS, checkData, filterRows, filtersFor, distinct, roleHref, startCountry } from '@/utils/jobMapData';
+import { ROW, FUNCTION_LABELS, careerLinks, checkData, filterRows, filtersFor, distinct, roleHref, startCountry } from '@/utils/jobMapData';
 
 /**
  * The account menu's Job Map item (AuthBar loads this page's code only when the menu opens, so the page and the item
@@ -85,6 +85,10 @@ export function JobMap({ auth, sync }) {
   const [status, setStatus] = useState('');
   const [f, setF] = useState({ fn: '', level: '', track: '', q: '' });
   const [more, setMore] = useState(SHOWN);
+  const [careersOpen, setCareersOpen] = useState(false);
+  const [careersWorkday, setCareersWorkday] = useState(false);
+  const [careersAllHq, setCareersAllHq] = useState(true);
+  const [careersMore, setCareersMore] = useState(50);
   const file = useRef(null);
 
   async function refresh() {
@@ -107,6 +111,10 @@ export function JobMap({ auth, sync }) {
   const companies = meta?.companies ?? [];
   const active = useMemo(() => filtersFor(rows, f), [rows, f]); // what the selects show, and what filters
   const shown = useMemo(() => filterRows(rows, companies, active), [rows, companies, active]);
+  const careers = useMemo(
+    () => careerLinks(companies, { ats: careersWorkday ? 'workday' : '', country: careersAllHq ? '' : country, q: f.q }),
+    [companies, careersWorkday, careersAllHq, country, f.q],
+  );
   if (auth.authLoading) return <div className={LOADING}>Loading…</div>;
   if (!auth.user || allowed === false) return <Navigate to="/" replace />;
   if (allowed === null) return <div className={LOADING}>Loading…</div>;
@@ -163,6 +171,42 @@ export function JobMap({ auth, sync }) {
               </Select>
               <input value={f.q} onChange={set('q')} placeholder="Search title, company, place" className={`${controlClass({ size: 'sm' })} h-8 pointer-coarse:h-11 px-3 min-w-0 col-span-2 sm:col-span-1`} aria-label="Search" />
             </div>
+            {(careers.length > 0 || careersWorkday || !careersAllHq) && (
+              <section className="cv-card px-3 py-2 mb-4">
+                <button type="button" onClick={() => setCareersOpen((o) => !o)} className="flex w-full items-center gap-2 text-left text-sm font-semibold text-cv-ink">
+                  <span className="flex-1">Direct career pages (Workday &amp; link-only · {careers.length})</span>
+                  <span className="text-xs font-normal text-cv-muted">{careersOpen ? 'Hide' : 'Show'}</span>
+                </button>
+                {careersOpen && (
+                  <div className="mt-3">
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      <Chip size="sm" pressed={careersWorkday} onClick={() => { setCareersWorkday((v) => !v); setCareersMore(50); }}>Workday only</Chip>
+                      <Chip size="sm" pressed={!careersAllHq} onClick={() => { setCareersAllHq((v) => !v); setCareersMore(50); }}>{country} HQ only</Chip>
+                    </div>
+                    {careers.length === 0 ? (
+                      <p className="text-xs text-cv-muted">No matching career pages.</p>
+                    ) : (
+                      <>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
+                          {careers.slice(0, careersMore).map((c) => (
+                            <li key={`${c.name}-${c.href}`}>
+                              <a href={c.href} target="_blank" rel="noopener noreferrer" className="cv-card flex items-start gap-2 px-3 py-2 hover:border-cv-brand">
+                                <span className="flex-1 min-w-0">
+                                  <span className="block text-sm font-medium text-cv-ink truncate">{c.name}</span>
+                                  <span className="block text-xs text-cv-muted truncate">{[c.ats || 'careers', c.hq, c.category].filter(Boolean).join(' · ')}</span>
+                                </span>
+                                <ExternalLink size={13} className="mt-1 text-cv-faint shrink-0" />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                        {careers.length > careersMore && <Button variant="ghost" size="sm" className="mt-3" onClick={() => setCareersMore((m) => m + 50)}>Show more</Button>}
+                      </>
+                    )}
+                  </div>
+                )}
+              </section>
+            )}
             <p className="text-xs text-cv-muted mb-2">{shown.length} roles</p>
             <ul className="space-y-1.5">
               {shown.slice(0, more).map((r, i) => (

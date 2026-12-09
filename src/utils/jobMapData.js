@@ -7,6 +7,9 @@ import { safeHref } from './richText.js';
 /** A row's fields, by position (build-data.mjs). */
 export const ROW = { company: 0, fn: 1, track: 2, level: 3, title: 4, location: 5, url: 6, position: 7, careers: 8 };
 
+/** A company row's fields in meta.companies (build-data.mjs). */
+export const CO = { name: 0, category: 1, tier: 2, hq: 3, ats: 4, open: 5, src: 6, careers: 7 };
+
 export const FUNCTION_LABELS = {
   compliance: 'Compliance / AML / KYC', legal: 'Legal', data: 'Data & analytics', engineering: 'Engineering', design: 'Design',
   product: 'Product & projects', risk: 'Risk, audit & insurance', finance: 'Finance & banking', hr: 'HR & recruiting',
@@ -96,4 +99,34 @@ export function distinct(rows, field) {
   const n = new Map();
   for (const r of rows) n.set(r[field], (n.get(r[field]) ?? 0) + 1);
   return [...n].sort((a, b) => b[1] - a[1]).map(([v]) => v).filter(Boolean);
+}
+
+/**
+ * Companies without crawled job rows (e.g. Workday and careers-link-only boards) that carry a safe
+ * http(s) careers URL, filtered by optional `ats`, `country` (2-letter HQ code), and search `q`.
+ */
+export function careerLinks(companies = [], { country = '', ats = '', q = '' } = {}) {
+  const cc = country && !['ALL', 'OTHER', 'REMOTE'].includes(country) ? country.toLowerCase() : '';
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const out = [];
+  for (const c of companies) {
+    if (!Array.isArray(c) || (Number(c[CO.open]) || 0) > 0) continue;
+    const href = roleHref(c[CO.careers]);
+    if (!href) continue;
+    if (ats && c[CO.ats] !== ats) continue;
+    if (cc && String(c[CO.hq] ?? '').toLowerCase() !== cc) continue;
+    if (words.length) {
+      const hay = `${c[CO.name] ?? ''} ${c[CO.category] ?? ''} ${c[CO.hq] ?? ''} ${c[CO.ats] ?? ''}`.toLowerCase();
+      if (!words.every((w) => hay.includes(w))) continue;
+    }
+    out.push({
+      name: c[CO.name] ?? '',
+      category: c[CO.category] ?? '',
+      tier: Number(c[CO.tier]) || 0,
+      hq: String(c[CO.hq] ?? '').toUpperCase(),
+      ats: c[CO.ats] ?? '',
+      href,
+    });
+  }
+  return out.sort((a, b) => (b.tier || 0) - (a.tier || 0) || a.name.localeCompare(b.name));
 }

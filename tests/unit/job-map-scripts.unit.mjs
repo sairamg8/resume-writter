@@ -130,12 +130,14 @@ for (const kind of ['none', 'nosuchats', 'aggregator', 'workday']) {
 }
 
 test('build-db: aggregator entries, Workday boards, and companies without a board are kept with 0 open roles and cost no failure', () => {
-  const dir = buildDir({ companies: boards(3), discovered: [...idle(4, 'aggregator'), ...idle(2, 'none'), ...idle(2, 'nosuchats'), ...idle(2, 'workday')] });
+  const wdWithSlug = { name: 'WdSlug', tier: 2, category: 'saas', hq: 'in', ats: 'workday', slug: 'wd.wd1.myworkdayjobs.com|wd|careers' };
+  const dir = buildDir({ companies: boards(3), discovered: [...idle(4, 'aggregator'), ...idle(2, 'none'), ...idle(2, 'nosuchats'), ...idle(2, 'workday'), wdWithSlug] });
   const r = run(dir, 'build-db.mjs');
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(r.stdout.startsWith('13 companies, 3 roles, 0 boards failed, 0 boards gone'), r.stdout);
+  assert.ok(r.stdout.startsWith('14 companies, 3 roles, 0 boards failed, 0 boards gone'), r.stdout);
   const db = JSON.parse(readFileSync(path.join(dir, 'db.json'), 'utf8'));
   assert.deepEqual(db.companies.filter((c) => c.name.startsWith('Idle')).map((c) => c.open), Array(10).fill(0));
+  assert.equal(db.companies.find((c) => c.name === 'WdSlug').careers, 'https://wd.wd1.myworkdayjobs.com/careers');
 });
 
 test('build-db: job-API rows are added after the boards and their companies counted', () => {
