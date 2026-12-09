@@ -38,7 +38,7 @@ const FAKE_ATS = [
   "  if (slug.startsWith('fail')) throw new Error('429 https://x.example/' + slug);",
   "  if (slug.startsWith('gone')) return null;",
   "  return [{ title: 'Software Engineer', location: 'London, United Kingdom', url: 'https://x.example/' + slug, team: '' }];",
-  "} } };",
+  "} }, workday: { async list() { throw new Error('429 https://w.example/jobs'); } } };",
 ].join('\n');
 
 const board = (name, slug) => ({ name, tier: 1, category: 'tech', hq: 'London', ats: 'greenhouse', slug });
@@ -118,8 +118,8 @@ test('build-db: a refused crawl leaves an older db.json alone (it is neither rep
   assert.equal(readFileSync(path.join(dir, 'db.json'), 'utf8'), '{"old":true}');
 });
 
-for (const kind of ['none', 'nosuchats', 'aggregator']) {
-  test(`build-db: companies with ${kind === 'none' ? 'no board' : kind === 'aggregator' ? 'an aggregator entry' : 'a board kind nobody reads'} are not boards tried: 11 of 100 still stops the crawl`, () => {
+for (const kind of ['none', 'nosuchats', 'aggregator', 'workday']) {
+  test(`build-db: companies with ${kind === 'none' ? 'no board' : kind === 'aggregator' ? 'an aggregator entry' : kind === 'workday' ? 'a bot-blocked Workday board' : 'a board kind nobody reads'} are not boards tried: 11 of 100 still stops the crawl`, () => {
     // counted over all 1600 companies the limit would be 2% = 32 and these 11 would pass
     const dir = buildDir({ companies: boards(100, { fail: 11 }), discovered: idle(1500, kind) });
     const r = run(dir, 'build-db.mjs');
@@ -129,13 +129,13 @@ for (const kind of ['none', 'nosuchats', 'aggregator']) {
   });
 }
 
-test('build-db: aggregator entries and companies without a board are kept with 0 open roles and cost no failure', () => {
-  const dir = buildDir({ companies: boards(3), discovered: [...idle(4, 'aggregator'), ...idle(2, 'none'), ...idle(2, 'nosuchats')] });
+test('build-db: aggregator entries, Workday boards, and companies without a board are kept with 0 open roles and cost no failure', () => {
+  const dir = buildDir({ companies: boards(3), discovered: [...idle(4, 'aggregator'), ...idle(2, 'none'), ...idle(2, 'nosuchats'), ...idle(2, 'workday')] });
   const r = run(dir, 'build-db.mjs');
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(r.stdout.startsWith('11 companies, 3 roles, 0 boards failed, 0 boards gone'), r.stdout);
+  assert.ok(r.stdout.startsWith('13 companies, 3 roles, 0 boards failed, 0 boards gone'), r.stdout);
   const db = JSON.parse(readFileSync(path.join(dir, 'db.json'), 'utf8'));
-  assert.deepEqual(db.companies.filter((c) => c.name.startsWith('Idle')).map((c) => c.open), Array(8).fill(0));
+  assert.deepEqual(db.companies.filter((c) => c.name.startsWith('Idle')).map((c) => c.open), Array(10).fill(0));
 });
 
 test('build-db: job-API rows are added after the boards and their companies counted', () => {

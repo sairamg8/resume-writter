@@ -25,16 +25,26 @@ const QUERIES = ['', 'engineer', 'developer', 'aml kyc compliance', 'risk audit'
 export const ATS = {
   // slug = "host|tenant|site", e.g. "adobe.wd5.myworkdayjobs.com|adobe|external_experienced"
   workday: {
-    async list(slug) {
+    async list(slug, deps = {}) {
       const [host, tenant, site] = slug.split('|');
       const seen = new Map();
+      const pacing = net.retries > 0;
+      const postOpts = pacing ? { retries: Math.max(net.retries, 4), base: 3000, ...deps } : deps;
+      const pause = deps.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+      let first = true;
       for (const q of QUERIES) {
+        let queryTotal = 0;
         for (let off = 0; off < 200; off += 20) {
-          const d = await post(`https://${host}/wday/cxs/${tenant}/${site}/jobs`, { appliedFacets: {}, limit: 20, offset: off, searchText: q });
+          if (pacing && !first) await pause(250);
+          first = false;
+          const d = await post(`https://${host}/wday/cxs/${tenant}/${site}/jobs`, { appliedFacets: {}, limit: 20, offset: off, searchText: q }, postOpts);
           if (!d) return null;
+          queryTotal = d.total;
           for (const j of d.jobPostings) seen.set(j.externalPath, { title: j.title, location: j.locationsText ?? '', url: `https://${host}/en-US/${site}${j.externalPath}`, team: '' });
           if (off + 20 >= d.total) break;
         }
+        // Unfiltered search already returned the entire board when total <= 200; skip the 15 fallback queries.
+        if (q === '' && queryTotal <= 200) break;
       }
       return [...seen.values()];
     },

@@ -20,11 +20,12 @@ for (const c of read('careers-results.json')) {
 
 const jobs = [], failed = [];
 let gone = 0; // boards the host says do not exist (list gave null)
+const SKIP_ATS = new Set(['aggregator', 'workday']);
 const list = [...companies.values()];
-const attempted = list.filter((c) => c.ats && c.ats !== 'aggregator' && ATS[c.ats]).length;
+const attempted = list.filter((c) => c.ats && !SKIP_ATS.has(c.ats) && ATS[c.ats]).length;
 await pool(list, 12, async (c) => {
   c.open = 0;
-  if (!c.ats || c.ats === 'aggregator' || !ATS[c.ats]) return;
+  if (!c.ats || SKIP_ATS.has(c.ats) || !ATS[c.ats]) return;
   try {
     const listed = await ATS[c.ats].list(c.slug);
     if (listed == null) gone++;

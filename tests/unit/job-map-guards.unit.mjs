@@ -133,6 +133,47 @@ test('get: the caller\'s own retries still win over net.retries', async () => {
   assert.equal(calls.length, 2);
 });
 
+test('workday: when the empty search fits in <= 200 jobs, the 15 fallback queries are skipped', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push({ url, body });
+    const jobPostings = body.offset === 0
+      ? Array.from({ length: 20 }, (_, i) => ({ title: `Role ${i}`, locationsText: 'London', externalPath: `/job/${i}` }))
+      : [{ title: 'Role 20', locationsText: 'London', externalPath: '/job/20' }];
+    return json(200, { total: 21, jobPostings });
+  };
+  const { sleeps, sleep } = recorder();
+  const out = await ats.ATS.workday.list('co.wd3.myworkdayjobs.com|co|External', { fetchImpl, sleep });
+  assert.equal(out.length, 21);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls.map((c) => [c.body.searchText, c.body.offset]), [['', 0], ['', 20]]);
+  assert.deepEqual(sleeps, [250]);
+});
+
+test('workday: when the empty search exceeds 200 jobs, fallback queries still run and pace 429 retries', async () => {
+  const calls = [];
+  let retried = false;
+  const fetchImpl = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push(body);
+    if (body.searchText === 'engineer' && !retried) {
+      retried = true;
+      return json(429, {});
+    }
+    return json(200, {
+      total: body.searchText === '' ? 250 : 1,
+      jobPostings: [{ title: `Role ${body.searchText}-${body.offset}`, locationsText: 'US', externalPath: `/job/${body.searchText === '' ? body.offset : 'extra'}` }],
+    });
+  };
+  const { sleeps, sleep } = recorder();
+  const out = await ats.ATS.workday.list('co.wd3.myworkdayjobs.com|co|External', { fetchImpl, sleep });
+  assert.equal(calls.filter((c) => c.searchText === '').length, 10);
+  assert.ok(calls.some((c) => c.searchText === 'engineer'));
+  assert.ok(sleeps.includes(3000));
+  assert.equal(out.length, 11);
+});
+
 // ---- wikidata.mjs -------------------------------------------------------------------------------------
 
 // every country wikidata.mjs asks for, so a fake request is always logged under its own code
