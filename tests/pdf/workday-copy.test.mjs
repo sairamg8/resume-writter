@@ -4,6 +4,8 @@ import { setup, teardown, resume, experience, section, loadModule, render, read,
 import { pdfLines, docxLines } from '../../src/utils/importFile.js';
 import { resumeFromText } from '../../src/utils/importText.js';
 import { generateAtsPlainText } from '../../src/utils/atsPlainText.js';
+import { parseMonthYear } from '../../src/utils/dates.js';
+import { pdftotext } from './extractors.mjs';
 
 before(setup);
 after(teardown);
@@ -78,5 +80,45 @@ it('avoids guesses and respects field visibility, links, encoded quotes and lega
     assert.doesNotMatch(text, /Never print|Private major|Job Title:|Major:|"/);
     assert.match(text, /See “Launch”/);
     assert.match(text, /Ran “Demo”/);
+  }
+});
+
+it('six jobs across pages retain both months, promotions and every description under its own employer', async () => {
+  const { pdfjs } = await setup();
+  const { applicationCopy } = await loadModule('/src/utils/applicationCopy.js');
+  const { renderResumeDocx } = await loadModule('/src/utils/wordExport.js');
+  const roles = ['Lead Developer', 'Software Developer', 'ZX - Engineer', 'Analyst', 'Support Specialist', 'Intern'];
+  const jobs = roles.map((role, i) => ({
+    role, company: i < 2 ? 'Fabrikam' : 'Northwind Group ' + i, location: 'Portland, OR',
+    startDate: 'Apr ' + (2024 - i), current: i === 0, endDate: i === 0 ? '' : 'Mar ' + (2025 - i),
+    description: '<ul>' + Array.from({ length: 9 }, (_, k) =>
+      `<li>Delivered release R${i}B${k} for the service team.</li>`).join('') + '</ul>',
+  }));
+  const cv = resume({ template: 'sidebar', settings: { dateFormat: 'YYYY' },
+    sections: [experience(jobs, { alignment: 'center', groupRoles: true })] });
+  const copy = applicationCopy(cv, { workday: true });
+  const pdf = await render(copy);
+  const word = new Uint8Array(await (await renderResumeDocx(copy)).arrayBuffer());
+  assert.ok((await read(pdf)).length > 1);
+  // An independent PDF reader, without using our importer to interpret labels.
+  const readers = pdftotext(pdf);
+  assert.equal(readers.length, 3);
+  for (const [reader, raw] of readers) {
+    const records = raw.replace(/\s+/g, ' ').split('Job Title: ').slice(1);
+    assert.equal(records.length, jobs.length, reader);
+    records.forEach((record, i) => {
+      assert.ok(record.startsWith(jobs[i].role), reader + ' ' + record);
+      assert.ok(record.includes('Employer: ' + jobs[i].company), reader + ' ' + record);
+      assert.deepEqual(record.match(/R\dB\d/g), Array.from({ length: 9 }, (_, k) => `R${i}B${k}`), reader);
+    });
+  }
+  for (const [format, lines] of [['PDF', await pdfLines(pdf.slice(), pdfjs)], ['Word', await docxLines(word)], ['Text', generateAtsPlainText(copy)]]) {
+    const got = resumeFromText(lines).sections.filter(s => s.type === 'experience').flatMap(s => s.items);
+    assert.equal(got.length, jobs.length, format);
+    got.forEach((item, i) => {
+      const fields = j => [j.role, j.company, j.location, parseMonthYear(j.startDate), parseMonthYear(j.endDate), j.current];
+      assert.deepEqual(fields(item), fields(jobs[i]), format + ' job ' + i);
+      assert.deepEqual(item.description.match(/R\dB\d/g), jobs[i].description.match(/R\dB\d/g), format + ' job ' + i);
+    });
   }
 });

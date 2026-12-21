@@ -8,6 +8,17 @@ To customize the look, choose **Design → Template → Professional → ATS Pro
 
 The CI checks in [ats-professional.test.mjs](../../tests/pdf/ats-professional.test.mjs) exercise the actual export transforms, original dates, employer associations and hidden fields. The [audit](../../tools/ats-audit.mjs) accepts `--professional` to measure the application copies. Without the flag it measures the regular layouts. A clean application copy does not imply the original multi-column layout or a third-party portal will produce the same result.
 
+### Workday format (beta)
+
+In **Export → ATS Professional**, check **Workday format (beta)** before choosing PDF, Word or Text. Leave it unchecked for the standard application copy. The beta download has a `_Workday` filename suffix. Neither option uploads a file or edits the saved résumé.
+
+- Both application PDF variants try to keep a short job on one page. Long descriptions can continue onto another page. Word requests that short description paragraphs stay together. Its final pagination depends on the reader.
+- The beta uses the headings Work Experience, Education and Skills. It adds explicit labels for job title, employer, degree and major. An unusual prefix stays in the title. Enter degree and field of study separately if applicable. The exporter does not infer a missing major from a degree name.
+- The beta changes straight double quotes in job descriptions to curly quotes. Check quotes in measurements and code samples. It removes common separators from a simple international phone number beginning with `+`. A masked number, extension or optional trunk prefix needs review. The app cannot recover missing digits.
+- Check the country code, phone, job descriptions and all education and skills selections after autofill. Use the Text download for manual corrections. If a form rejects punctuation, edit that field before submitting.
+
+The [pagination checks](../../tests/pdf/workday-pagination.test.mjs) inspect PDF pages and Word paragraph settings. The [Workday copy checks](../../tests/pdf/workday-copy.test.mjs) use fictional data, independent PDF text extraction and the app's readers. They cannot predict how an employer will interpret labels or validate text. Compare the standard copy and beta in [authorized trials](#workday-verification-plan) before preferring either.
+
 ## Original baseline before Phase 3
 
 **Recommendation** — Use Classic with stacked entries, a separate employer on every role, one contact per line and month-level dates. In this audit that combination preserved all checked fields in PDF, Word and ATS text across a one-page résumé, a three-page résumé and an international example. The existing Classic defaults also passed those three examples. No template or saved résumé has been changed.
