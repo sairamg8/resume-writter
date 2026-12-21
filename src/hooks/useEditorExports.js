@@ -62,10 +62,10 @@ export function useEditorExports({ resume, letterTab: letterOpen, activeTab, aut
     }
   }
 
-  function handleApplicationExport(kind) {
-    const base = buildExportFilename(resume) + '_ATS_Professional';
+  function handleApplicationExport(kind, workday = false) {
+    const base = buildExportFilename(resume) + (workday ? '_Workday' : '_ATS_Professional');
     return runExport(kind, 'ATS Professional export', async () => {
-      const copy = applicationCopy(resume);
+      const copy = applicationCopy(resume, { workday });
       if (kind === 'pdf') {
         const { exportResumePdf } = await import('@/utils/pdfBuild');
         await exportResumePdf(copy, base + '.pdf');

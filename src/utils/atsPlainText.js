@@ -86,6 +86,9 @@ function entryLines(type, item, f, hidden, settings, opts) {
       // own "Company - Role" line, the form an ATS parser reads a job in — a role under an employer
       // heading would read as a job without a company.
       const org = f('company') || f('org');
+      if (type === 'experience' && settings.workday) return [
+        joined([f('role'), range()], '\t'), joined([org, place()], '\t'), ...body(), '',
+      ];
       return [
         type === 'experience' && opts.titleOrder !== 'role' ? joined([org, f('role')], ' - ') : joined([f('role'), org], ' - '),
         joined([range(), place()], ' | '),
@@ -93,6 +96,11 @@ function entryLines(type, item, f, hidden, settings, opts) {
       ];
     }
     case 'education':
+      if (settings.workday) return [
+        joined([f('institution'), range()], '\t'),
+        joined([joined([f('degree'), f('fieldOfStudy')], ', '), place(), f('gpa') ? `GPA: ${f('gpa')}` : ''], '\t'),
+        ...body(), '',
+      ];
       return [
         // "BSc, Computer Science - MIT", the PDF's and the Markdown's form; with no degree, "Computer
         // Science - MIT". It printed "BSc - in Computer Science - MIT".

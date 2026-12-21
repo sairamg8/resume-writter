@@ -60,6 +60,27 @@ describe('the Export menu names what each item exports (R2-131)', () => {
     assert.deepEqual(await menuLabels({ letter: true, onApplicationExport: noop }), await menuLabels({ letter: true }));
   });
 
+  it('opts into Workday formatting only for the selected application downloads', async () => {
+    const { ExportDropdown } = await loadModule('/src/components/ExportDropdown.jsx');
+    const { mount, elements, reactProps } = await import('./fake-dom.mjs');
+    const picked = [];
+    const view = mount(ExportDropdown, { ...HANDLERS, onApplicationExport: (...args) => picked.push(args) });
+    const find = predicate => [...elements(view.container)].find(predicate);
+    const click = label => view.act(() => reactProps(find(el => el.tagName === 'BUTTON' && el.textContent.trim() === label)).onClick());
+    try {
+      click('Export');
+      click('PDF');
+      click('Export');
+      const option = find(el => el.tagName === 'INPUT' && reactProps(el).type === 'checkbox');
+      assert.equal(reactProps(option).checked, false);
+      view.act(() => reactProps(option).onChange({ target: { checked: true } }));
+      click('Word');
+      assert.deepEqual(picked, [['pdf', false], ['word', true]]);
+    } finally {
+      await view.unmount();
+    }
+  });
+
   it('useEditorExports tells the menu which tab it exports from', async () => {
     const { useEditorExports } = await loadModule('/src/hooks/useEditorExports.js');
     const { mount } = await import('./fake-dom.mjs');

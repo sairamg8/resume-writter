@@ -18,6 +18,7 @@ import { useOutsideClose } from '@/hooks/useOutsideClose';
  */
 export function ExportDropdown({ exporting, importing = false, keeps = false, letter = false, onApplicationExport, onExportPDF, onExportWord, onExportJSON, onExportMarkdown, onExportAtsText, onExportJsonResume, onExportLetterText, onImportJSON, onImportFile, onImportError, onShare }) {
   const [open, setOpen] = useState(false);
+  const [workday, setWorkday] = useState(false);
   const ref = useRef(null);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
@@ -80,11 +81,16 @@ export function ExportDropdown({ exporting, importing = false, keeps = false, le
           {!letter && onApplicationExport && (
             <div className="my-1 border-y border-cv-hairline px-3 py-2">
               <div className="text-xs font-semibold text-cv-ink">ATS Professional</div>
-              <p className="mt-1 text-[11px] leading-4 text-cv-muted">Single-column copy for Workday and other portals. Keeps your design unchanged. Omits photos and uses stored months.</p>
+              <p className="mt-1 text-[11px] leading-4 text-cv-muted">Single column with stored months and no photo. Your design stays unchanged.</p>
+              <label className="mt-2 flex items-center gap-1.5 text-xs text-cv-ink">
+                <input type="checkbox" checked={workday} onChange={e => setWorkday(e.target.checked)} />
+                Workday format (beta)
+              </label>
+              {workday && <p className="mt-1 text-[11px] leading-4 text-cv-muted">Adds job and education labels, formats international numbers and uses curly quotes in job descriptions. Check each role, phone, degree and skills after upload.</p>}
               <div className="mt-2 flex gap-1">
                 {[['pdf', 'PDF'], ['word', 'Word'], ['atstext', 'Text']].map(([kind, label]) => (
                   <button key={kind} type="button" disabled={!!exporting} aria-label={`ATS Professional ${label}`}
-                    onClick={() => { onApplicationExport(kind); setOpen(false); }}
+                    onClick={() => { onApplicationExport(kind, workday); setOpen(false); }}
                     className="flex-1 rounded-cv-control bg-cv-brand-soft py-1.5 text-xs font-semibold text-cv-brand-text hover:bg-cv-sunken">
                     {label}
                   </button>

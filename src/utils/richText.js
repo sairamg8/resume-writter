@@ -722,9 +722,10 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ESCAPES[c]);
 /**
  * Canonical, safe HTML for the editor: only p, ul/ol/li, strong/em/u/s, a[href] (http, https,
  * mailto, tel), br and text-align. Everything else — scripts, event handlers, styles, colours,
- * classes — is gone. Idempotent: sanitizing its own output returns it unchanged.
+ * classes — is gone. Optional mapText transforms decoded text, never attributes, before escaping.
+ * Idempotent: sanitizing its own output returns it unchanged.
  */
-export function sanitizeRichText(html) {
+export function sanitizeRichText(html, mapText) {
   const blocks = parseRichText(html);
   let out = '';
   const open = []; // list stack: [{ tag, depth }]
@@ -742,7 +743,7 @@ export function sanitizeRichText(html) {
     let cur = ''; // the address of the anchor that is open
     let was; // the run's address as typed, before it is checked and escaped
     for (const r of runs) {
-      let t = esc(r.text).replace(/\n/g, '<br>');
+      let t = esc(typeof mapText === 'function' ? mapText(r.text, r === runs[0]) : r.text).replace(/\n/g, '<br>');
       if (r.strike) t = `<s>${t}</s>`;
       if (r.underline) t = `<u>${t}</u>`;
       if (r.italic) t = `<em>${t}</em>`;

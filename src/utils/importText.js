@@ -1243,6 +1243,13 @@ function readHeader(type, header) {
       // role and company. Not any place under two fields: the Sidebar's school stacks its degree, school,
       // field of study and place a line each, and that place is read by the education's own rule (entryOf).
       if (at < 0 && k > 0 && ps.length === 1 && (line.hint === 'end' || (JOB.has(type) && above >= 2 && PLACE.test(p) && !ROLE.test(p))) && place(p)) return;
+      // A labelled value may itself contain a spaced dash (a team or grade
+      // before the job title). Keep the entire value until we read its label.
+      if ((type === 'experience' && /^(?:Job Title|Employer): .+/i.test(p))
+        || (type === 'education' && /^(?:Degree|Major): .+/i.test(p))) {
+        out.parts.push(p);
+        return;
+      }
       out.parts.push(...(p === whole ? line.fields : type === 'certifications' ? certFields(p) : fieldsOf(p)));
     });
     const gave = out.parts.slice(titled);
@@ -1339,6 +1346,15 @@ function sectionLeads(type, entries) {
 /** An entry's header lines read as entryOf reads them: readHeader's, with a job's place taken out of its title fields. */
 function headerOf(type, header) {
   const h = readHeader(type, header);
+  if (type === 'experience' && !header[0]?.group) {
+    const [first = '', second = ''] = h.parts;
+    const role = /^Job Title: (.+)$/i.exec(first);
+    const employer = /^Employer: (.+)$/i.exec(role ? second : first);
+    if ((role && employer) || (h.parts.length === 1 && (role || employer))) {
+      h.parts = Object.assign([role?.[1] || '', employer?.[1] || '', ...h.parts.slice(2)], { roleLeads: true });
+      return h;
+    }
+  }
   // "Google — Mountain View, CA" over "Software Engineer": a place after the company on its line is
   // the job's location, not its role; the title under it is. Only when neither names a role and a
   // field is left for the role: "Senior Engineer — Acme, Inc." keeps its company, and so does a title
@@ -1407,6 +1423,16 @@ function entryOf(type, header, body, aside = () => {}, roleLeads = type === 'vol
       const left = [];
       const honours = [];
       for (let part of h.parts) {
+        if (/^Degree: .+/i.test(part) && !fields.degree) {
+          const [degree, ...major] = part.slice(8).split(/, Major: /i);
+          fields.degree = degree;
+          if (major.length) fields.fieldOfStudy = major.join(', Major: ');
+          continue;
+        }
+        if (/^Major: .+/i.test(part) && !fields.fieldOfStudy) {
+          fields.fieldOfStudy = part.slice(7);
+          continue;
+        }
         const gpa = /^(?:c?gpa|grade)\s*:?\s*(.+)$/i.exec(part);
         // "B.S. Computer Science, GPA 3.8", "…; GPA: 3.9/4.0, Cum Laude", "… (GPA 3.9)": a GPA after the
         // degree or the school on its line is the GPA, an honour right after it the description's. Before,
@@ -1751,6 +1777,14 @@ function entriesOf(type, lines, aside) {
 
   for (let i = 0; i < info.length;) {
     const L = info[i];
+    // Explicitly paired headings need no date or vocabulary clues. The employer
+    // can end in "Inc." and a hidden date still starts a new job.
+    if (type === 'experience' && /^Job Title: .+/i.test(L.text) && /^Employer: .+/i.test(info[i + 1]?.text || '')) {
+      start([L, info[i + 1]]);
+      group = null;
+      i += 2;
+      continue;
+    }
     if (undatedEntry(L)) {
       // Its named fields under it ("Link: …", "Expires: … | ID: …") its own, as a dated entry's are:
       // they went into its description, which a certificate never shows.
