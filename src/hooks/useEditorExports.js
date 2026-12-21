@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { downloadBlob } from '@/utils/download';
-import { applicationCopy } from '@/utils/templateSwitch';
+import { applicationCopy } from '@/utils/applicationCopy';
 import { buildExportFilename } from '@/utils/exportFilename';
 import { isDemoAccount } from '@/utils/demoSeed';
 import { DEMO_ACCOUNTS } from '@/utils/demoAccounts';

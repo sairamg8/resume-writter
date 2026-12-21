@@ -10,7 +10,8 @@ before(setup);
 after(teardown);
 
 it('the template is selectable and the application copy preserves content, visibility and paper', async () => {
-  const { withTemplate, applicationCopy } = await loadModule('/src/utils/templateSwitch.js');
+  const { withTemplate } = await loadModule('/src/utils/templateSwitch.js');
+  const { applicationCopy } = await loadModule('/src/utils/applicationCopy.js');
   const { pickerCards } = await loadModule('/src/utils/templatePicker.js');
   const cv = resume({ template: 'sidebar', settings: { pageSize: 'LETTER', dateFormat: 'YYYY' },
     personal: { email: 'hidden@example.com', hiddenFields: ['email'], photo: 'hidden-photo' },

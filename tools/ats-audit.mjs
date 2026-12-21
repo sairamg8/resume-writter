@@ -141,7 +141,7 @@ export async function auditCases(professional = false, names) {
     'classic-single-long': fixture({ ...single, long: true }),
     'classic-single-international': fixture({ ...single, international: true }),
   };
-  const { applicationCopy } = professional ? await loadModule('/src/utils/templateSwitch.js') : {};
+  const { applicationCopy } = professional ? await loadModule('/src/utils/applicationCopy.js') : {};
   const results = {};
   for (const [name, cv] of Object.entries(cases)) {
     if (names && !names.includes(name)) continue;
