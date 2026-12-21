@@ -2,8 +2,8 @@
 // engine — with a bundle of design settings (font, colours, heading style, header, spacing). Plain data and
 // functions only, like ./templates.js: the editor, the store, the importers and the tests all read it.
 //
-// A design writes only résumé settings, never a section's own (an entry layout the user chose stays
-// theirs), and records its id in `settings.templatePreset` so the picker marks it; picking a plain template
+// A design sets résumé settings. ATS Professional also stacks entries and sets single-column sections.
+// Its id in `settings.templatePreset` lets the picker mark it; picking a plain template
 // clears it. Every design goes through the ATS battery on every reader (tests/pdf/42-ats-fields.test.mjs),
 // its name and job title must read on its header (tests/pdf/93-template-presets.test.mjs), and its badge is
 // atsRating over its engine and settings — so a design cannot claim what its page does not print.
@@ -14,13 +14,14 @@ import { withFontChoices } from './designFonts.js';
 import { withLayoutSettings } from './layoutOptions.js';
 import { withNormalizedColors } from '../utils/colors.js';
 
+export const ATS_PROFESSIONAL = 'ats-professional';
+
 /**
  * Every design, in the order the picker lists them:
  *   label, desc   its name and one line saying what it looks like
  *   engine        the template that draws it (TEMPLATES in ./templateTable.js)
  *   settings      the design settings it sets when picked, over the engine's own style (styleOnSwitch)
  */
-export const ATS_PROFESSIONAL = 'ats-professional';
 export const TEMPLATE_PRESETS = {
   [ATS_PROFESSIONAL]: {
     label: 'ATS Professional', engine: 'classic', category: 'professional',

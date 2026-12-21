@@ -1,5 +1,15 @@
 # Résumé export audit for Workday and other career portals
 
+## ATS Professional
+
+For Workday or another portal, open **Export → ATS Professional** in the résumé editor. Choose the file type the employer accepts. PDF and Word create a separate application copy. Text is for pasting into a form. The copy retains the paper size, visible entries, hidden fields and section order. It uses standard headings for recognized sections, repeats each employer and omits photos. If you chose year-only display, the copy includes the months stored in the editor. Missing months stay missing.
+
+To customize the look, choose **Design → Template → Professional → ATS Professional**. This editable design uses the Classic renderer. Selecting it adjusts the section layouts. Regular exports reflect your later edits, including any photo. The dedicated application downloads always apply the single-column settings without changing your design.
+
+The CI checks in [ats-professional.test.mjs](../../tests/pdf/ats-professional.test.mjs) exercise the actual export transforms, original dates, employer associations and hidden fields. The [audit](../../tools/ats-audit.mjs) accepts `--professional` to measure the application copies. Without the flag it measures the regular layouts. A clean application copy does not imply the original multi-column layout or a third-party portal will produce the same result.
+
+## Original baseline before Phase 3
+
 **Recommendation** — Use Classic with stacked entries, a separate employer on every role, one contact per line and month-level dates. In this audit that combination preserved all checked fields in PDF, Word and ATS text across a one-page résumé, a three-page résumé and an international example. The existing Classic defaults also passed those three examples. No template or saved résumé has been changed.
 
 **Scope** — CPWT-CV at `975dc51`. All records were fictional. This measures how reliably the files carry information and how CPWT-CV reads them back. No employer system received a file. Workday and the other portals below remain unverified.

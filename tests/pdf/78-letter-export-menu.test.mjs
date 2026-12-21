@@ -54,6 +54,12 @@ describe('the Export menu names what each item exports (R2-131)', () => {
     assert.ok(!labels.some((l) => l.includes('Cover Letter')), labels.join(' / '));
   });
 
+  it('offers application copies only in the résumé menu and keeps the original downloads', async () => {
+    const labels = await menuLabels({ onApplicationExport: noop });
+    assert.deepEqual(labels.slice(0, 5), ['Export PDF', 'Export Word', 'PDF', 'Word', 'Text']);
+    assert.deepEqual(await menuLabels({ letter: true, onApplicationExport: noop }), await menuLabels({ letter: true }));
+  });
+
   it('useEditorExports tells the menu which tab it exports from', async () => {
     const { useEditorExports } = await loadModule('/src/hooks/useEditorExports.js');
     const { mount } = await import('./fake-dom.mjs');
