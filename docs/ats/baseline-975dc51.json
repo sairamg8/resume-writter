@@ -1,0 +1,1800 @@
+{
+  "classic": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 15614,
+    "wordBytes": 10719,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "modern": {
+    "appScore": 90,
+    "pages": 1,
+    "pdfBytes": 16144,
+    "wordBytes": 10923,
+    "tables": 1,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "minimal": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 15697,
+    "wordBytes": 10723,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "executive": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 19479,
+    "wordBytes": 10709,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "joined",
+        "company": "joined",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "joined",
+        "company": "joined",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "joined",
+        "company": "joined",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [
+      {
+        "field": "education[0].institution",
+        "expected": "Evergreen University",
+        "actual": "Evergreen University, M.S., Data Science"
+      },
+      {
+        "field": "education[0].degree",
+        "expected": "M.S.",
+        "actual": ""
+      },
+      {
+        "field": "education[0].fieldOfStudy",
+        "expected": "Data Science",
+        "actual": ""
+      },
+      {
+        "field": "education[1].institution",
+        "expected": "Harbor College",
+        "actual": "Harbor College, B.S., Computer Science"
+      },
+      {
+        "field": "education[1].degree",
+        "expected": "B.S.",
+        "actual": ""
+      },
+      {
+        "field": "education[1].fieldOfStudy",
+        "expected": "Computer Science",
+        "actual": ""
+      }
+    ],
+    "docx": [
+      {
+        "field": "education[0].institution",
+        "expected": "Evergreen University",
+        "actual": "Evergreen University, M.S., Data Science"
+      },
+      {
+        "field": "education[0].degree",
+        "expected": "M.S.",
+        "actual": ""
+      },
+      {
+        "field": "education[0].fieldOfStudy",
+        "expected": "Data Science",
+        "actual": ""
+      },
+      {
+        "field": "education[1].institution",
+        "expected": "Harbor College",
+        "actual": "Harbor College, B.S., Computer Science"
+      },
+      {
+        "field": "education[1].degree",
+        "expected": "B.S.",
+        "actual": ""
+      },
+      {
+        "field": "education[1].fieldOfStudy",
+        "expected": "Computer Science",
+        "actual": ""
+      }
+    ],
+    "text": []
+  },
+  "sidebar": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 16597,
+    "wordBytes": 10968,
+    "tables": 1,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [
+      "pdftotext (reading order): 3/3 job(s) not recovered as title+company+date — \"Senior Platform Engineer @ Northwind Sys\", \"Software Developer @ Northwind Systems\", \"Data Analyst @ Lakeside Analytics\"",
+      "pdftotext (reading order): 3/3 job(s) with the date detached from the title",
+      "pdftotext -layout: 1/4 section header(s) undetected"
+    ],
+    "rawText": [],
+    "pdf": [
+      {
+        "field": "education[0].fieldOfStudy",
+        "expected": "Data Science",
+        "actual": ""
+      },
+      {
+        "field": "education[1].fieldOfStudy",
+        "expected": "Computer Science",
+        "actual": ""
+      }
+    ],
+    "docx": [],
+    "text": []
+  },
+  "timeline": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 18892,
+    "wordBytes": 10687,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [
+      {
+        "field": "experience[0].role",
+        "expected": "Senior Platform Engineer",
+        "actual": "Senior Platform Engineer Northwind Systems"
+      },
+      {
+        "field": "experience[0].company",
+        "expected": "Northwind Systems",
+        "actual": ""
+      },
+      {
+        "field": "experience[1].role",
+        "expected": "Software Developer",
+        "actual": "Software Developer Northwind Systems"
+      },
+      {
+        "field": "experience[1].company",
+        "expected": "Northwind Systems",
+        "actual": ""
+      },
+      {
+        "field": "experience[2].role",
+        "expected": "Data Analyst",
+        "actual": "Data Analyst Lakeside Analytics"
+      },
+      {
+        "field": "experience[2].company",
+        "expected": "Lakeside Analytics",
+        "actual": ""
+      }
+    ],
+    "text": []
+  },
+  "banner": {
+    "appScore": 93,
+    "pages": 1,
+    "pdfBytes": 17997,
+    "wordBytes": 10708,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "academic": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 23356,
+    "wordBytes": 10744,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "compact": {
+    "appScore": 93,
+    "pages": 1,
+    "pdfBytes": 17965,
+    "wordBytes": 10922,
+    "tables": 2,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [
+      "pdftotext (reading order): 4/8 skill(s) not in the Skills section"
+    ],
+    "rawText": [],
+    "pdf": [
+      {
+        "field": "certifications[0].name",
+        "expected": "Cloud Developer",
+        "actual": "· ID: DEV-0142"
+      },
+      {
+        "field": "certifications[0].issuer",
+        "expected": "Example Academy",
+        "actual": ""
+      },
+      {
+        "field": "certifications[0].credentialId",
+        "expected": "DEV-0142",
+        "actual": ""
+      }
+    ],
+    "docx": [
+      {
+        "field": "personal.name",
+        "expected": "Avery Quinn",
+        "actual": "Avery Quinn Platform Engineer"
+      },
+      {
+        "field": "personal.title",
+        "expected": "Platform Engineer",
+        "actual": ""
+      }
+    ],
+    "text": []
+  },
+  "gridline": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 18085,
+    "wordBytes": 10730,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "registry": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 17943,
+    "wordBytes": 10709,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "bookend": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 18370,
+    "wordBytes": 10719,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "lectern": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 18490,
+    "wordBytes": 10741,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "chronicle": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 19634,
+    "wordBytes": 10716,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "keystone": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 18204,
+    "wordBytes": 10747,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "banded": {
+    "appScore": 90,
+    "pages": 1,
+    "pdfBytes": 18115,
+    "wordBytes": 10709,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "keel": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 18068,
+    "wordBytes": 10718,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "linen": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 17674,
+    "wordBytes": 10701,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "broadsheet": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 17822,
+    "wordBytes": 10710,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "harbor": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 15144,
+    "wordBytes": 10764,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "ledger": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 19386,
+    "wordBytes": 10728,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "nordic": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 17602,
+    "wordBytes": 10677,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "crimson": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 27717,
+    "wordBytes": 10721,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "joined",
+        "company": "joined",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "joined",
+        "company": "joined",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "joined",
+        "company": "joined",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [
+      {
+        "field": "education[0].institution",
+        "expected": "Evergreen University",
+        "actual": "Evergreen University, M.S., Data Science"
+      },
+      {
+        "field": "education[0].degree",
+        "expected": "M.S.",
+        "actual": ""
+      },
+      {
+        "field": "education[0].fieldOfStudy",
+        "expected": "Data Science",
+        "actual": ""
+      },
+      {
+        "field": "education[1].institution",
+        "expected": "Harbor College",
+        "actual": "Harbor College, B.S., Computer Science"
+      },
+      {
+        "field": "education[1].degree",
+        "expected": "B.S.",
+        "actual": ""
+      },
+      {
+        "field": "education[1].fieldOfStudy",
+        "expected": "Computer Science",
+        "actual": ""
+      }
+    ],
+    "docx": [
+      {
+        "field": "education[0].institution",
+        "expected": "Evergreen University",
+        "actual": "Evergreen University, M.S., Data Science"
+      },
+      {
+        "field": "education[0].degree",
+        "expected": "M.S.",
+        "actual": ""
+      },
+      {
+        "field": "education[0].fieldOfStudy",
+        "expected": "Data Science",
+        "actual": ""
+      },
+      {
+        "field": "education[1].institution",
+        "expected": "Harbor College",
+        "actual": "Harbor College, B.S., Computer Science"
+      },
+      {
+        "field": "education[1].degree",
+        "expected": "B.S.",
+        "actual": ""
+      },
+      {
+        "field": "education[1].fieldOfStudy",
+        "expected": "Computer Science",
+        "actual": ""
+      }
+    ],
+    "text": []
+  },
+  "midnight": {
+    "appScore": 90,
+    "pages": 1,
+    "pdfBytes": 17880,
+    "wordBytes": 10921,
+    "tables": 1,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "sunrise": {
+    "appScore": 93,
+    "pages": 1,
+    "pdfBytes": 17401,
+    "wordBytes": 10705,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "grove": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 19073,
+    "wordBytes": 10727,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [
+      {
+        "field": "experience[0].role",
+        "expected": "Senior Platform Engineer",
+        "actual": "Senior Platform Engineer Northwind Systems"
+      },
+      {
+        "field": "experience[0].company",
+        "expected": "Northwind Systems",
+        "actual": ""
+      },
+      {
+        "field": "experience[1].role",
+        "expected": "Software Developer",
+        "actual": "Software Developer Northwind Systems"
+      },
+      {
+        "field": "experience[1].company",
+        "expected": "Northwind Systems",
+        "actual": ""
+      },
+      {
+        "field": "experience[2].role",
+        "expected": "Data Analyst",
+        "actual": "Data Analyst Lakeside Analytics"
+      },
+      {
+        "field": "experience[2].company",
+        "expected": "Lakeside Analytics",
+        "actual": ""
+      }
+    ],
+    "text": []
+  },
+  "inkwell": {
+    "appScore": 93,
+    "pages": 1,
+    "pdfBytes": 20307,
+    "wordBytes": 10920,
+    "tables": 2,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [
+      {
+        "field": "certifications[0].name",
+        "expected": "Cloud Developer",
+        "actual": "Academy"
+      },
+      {
+        "field": "certifications[0].issuer",
+        "expected": "Example Academy",
+        "actual": ""
+      }
+    ],
+    "docx": [
+      {
+        "field": "personal.name",
+        "expected": "Avery Quinn",
+        "actual": "Avery Quinn Platform Engineer"
+      },
+      {
+        "field": "personal.title",
+        "expected": "Platform Engineer",
+        "actual": ""
+      }
+    ],
+    "text": []
+  },
+  "sidebar-single": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 15462,
+    "wordBytes": 10700,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "sidebar-mixed": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 15984,
+    "wordBytes": 11015,
+    "tables": 3,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [
+      "pdftotext (reading order): 4/8 skill(s) not in the Skills section",
+      "pdftotext -layout: 2/4 section header(s) undetected"
+    ],
+    "rawText": [],
+    "pdf": [
+      {
+        "field": "experience.count",
+        "expected": 3,
+        "actual": 6
+      },
+      {
+        "field": "education.count",
+        "expected": 2,
+        "actual": 0
+      },
+      {
+        "field": "education[0].institution",
+        "expected": "Evergreen University",
+        "actual": null
+      },
+      {
+        "field": "education[0].degree",
+        "expected": "M.S.",
+        "actual": null
+      },
+      {
+        "field": "education[0].fieldOfStudy",
+        "expected": "Data Science",
+        "actual": null
+      },
+      {
+        "field": "education[0].startDate",
+        "expected": "Sep 2016",
+        "actual": null
+      },
+      {
+        "field": "education[0].endDate",
+        "expected": "Jun 2018",
+        "actual": null
+      },
+      {
+        "field": "education[1].institution",
+        "expected": "Harbor College",
+        "actual": null
+      },
+      {
+        "field": "education[1].degree",
+        "expected": "B.S.",
+        "actual": null
+      },
+      {
+        "field": "education[1].fieldOfStudy",
+        "expected": "Computer Science",
+        "actual": null
+      },
+      {
+        "field": "education[1].startDate",
+        "expected": "Aug 2012",
+        "actual": null
+      },
+      {
+        "field": "education[1].endDate",
+        "expected": "May 2016",
+        "actual": null
+      },
+      {
+        "field": "certifications[0].issuer",
+        "expected": "Example Academy",
+        "actual": "Example"
+      },
+      {
+        "field": "skills",
+        "expected": [
+          ".net",
+          "aws",
+          "c#",
+          "c++",
+          "docker",
+          "git",
+          "python",
+          "sql"
+        ],
+        "actual": []
+      }
+    ],
+    "docx": [],
+    "text": []
+  },
+  "classic-grouped": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 15584,
+    "wordBytes": 10720,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [
+      "pdftotext -layout: 1/3 job(s) not recovered as title+company+date — \"Software Developer @ Northwind Systems\""
+    ],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "classic-long": {
+    "appScore": 94,
+    "pages": 3,
+    "pdfBytes": 18486,
+    "wordBytes": 10962,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "classic-international": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 15888,
+    "wordBytes": 10764,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "classic-numeric": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 15570,
+    "wordBytes": 10703,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "classic-year-only": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 15425,
+    "wordBytes": 10684,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [
+      {
+        "field": "experience[0].startDate",
+        "expected": "Apr 2023",
+        "actual": "2023"
+      },
+      {
+        "field": "experience[1].startDate",
+        "expected": "Feb 2020",
+        "actual": "2020"
+      },
+      {
+        "field": "experience[1].endDate",
+        "expected": "Mar 2023",
+        "actual": "2023"
+      },
+      {
+        "field": "experience[2].startDate",
+        "expected": "Jul 2018",
+        "actual": "2018"
+      },
+      {
+        "field": "experience[2].endDate",
+        "expected": "Jan 2020",
+        "actual": "2020"
+      },
+      {
+        "field": "education[0].startDate",
+        "expected": "Sep 2016",
+        "actual": "2016"
+      },
+      {
+        "field": "education[0].endDate",
+        "expected": "Jun 2018",
+        "actual": "2018"
+      },
+      {
+        "field": "education[1].startDate",
+        "expected": "Aug 2012",
+        "actual": "2012"
+      },
+      {
+        "field": "education[1].endDate",
+        "expected": "May 2016",
+        "actual": "2016"
+      },
+      {
+        "field": "certifications[0].date",
+        "expected": "Jun 2024",
+        "actual": "2024"
+      },
+      {
+        "field": "certifications[0].expiry",
+        "expected": "Jun 2027",
+        "actual": "2027"
+      }
+    ],
+    "docx": [
+      {
+        "field": "experience[0].startDate",
+        "expected": "Apr 2023",
+        "actual": "2023"
+      },
+      {
+        "field": "experience[1].startDate",
+        "expected": "Feb 2020",
+        "actual": "2020"
+      },
+      {
+        "field": "experience[1].endDate",
+        "expected": "Mar 2023",
+        "actual": "2023"
+      },
+      {
+        "field": "experience[2].startDate",
+        "expected": "Jul 2018",
+        "actual": "2018"
+      },
+      {
+        "field": "experience[2].endDate",
+        "expected": "Jan 2020",
+        "actual": "2020"
+      },
+      {
+        "field": "education[0].startDate",
+        "expected": "Sep 2016",
+        "actual": "2016"
+      },
+      {
+        "field": "education[0].endDate",
+        "expected": "Jun 2018",
+        "actual": "2018"
+      },
+      {
+        "field": "education[1].startDate",
+        "expected": "Aug 2012",
+        "actual": "2012"
+      },
+      {
+        "field": "education[1].endDate",
+        "expected": "May 2016",
+        "actual": "2016"
+      },
+      {
+        "field": "certifications[0].date",
+        "expected": "Jun 2024",
+        "actual": "2024"
+      },
+      {
+        "field": "certifications[0].expiry",
+        "expected": "Jun 2027",
+        "actual": "2027"
+      }
+    ],
+    "text": [
+      {
+        "field": "experience[0].startDate",
+        "expected": "Apr 2023",
+        "actual": "2023"
+      },
+      {
+        "field": "experience[1].startDate",
+        "expected": "Feb 2020",
+        "actual": "2020"
+      },
+      {
+        "field": "experience[1].endDate",
+        "expected": "Mar 2023",
+        "actual": "2023"
+      },
+      {
+        "field": "experience[2].startDate",
+        "expected": "Jul 2018",
+        "actual": "2018"
+      },
+      {
+        "field": "experience[2].endDate",
+        "expected": "Jan 2020",
+        "actual": "2020"
+      },
+      {
+        "field": "education[0].startDate",
+        "expected": "Sep 2016",
+        "actual": "2016"
+      },
+      {
+        "field": "education[0].endDate",
+        "expected": "Jun 2018",
+        "actual": "2018"
+      },
+      {
+        "field": "education[1].startDate",
+        "expected": "Aug 2012",
+        "actual": "2012"
+      },
+      {
+        "field": "education[1].endDate",
+        "expected": "May 2016",
+        "actual": "2016"
+      },
+      {
+        "field": "certifications[0].date",
+        "expected": "Jun 2024",
+        "actual": "2024"
+      },
+      {
+        "field": "certifications[0].expiry",
+        "expected": "Jun 2027",
+        "actual": "2027"
+      }
+    ]
+  },
+  "classic-role-first": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 15481,
+    "wordBytes": 10718,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "classic-bar": {
+    "appScore": 91,
+    "pages": 1,
+    "pdfBytes": 14892,
+    "wordBytes": 10720,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [
+      {
+        "field": "personal.location",
+        "expected": "Portland, OR",
+        "actual": ""
+      }
+    ],
+    "docx": [],
+    "text": []
+  },
+  "classic-single": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 14693,
+    "wordBytes": 10706,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "classic-single-long": {
+    "appScore": 97,
+    "pages": 3,
+    "pdfBytes": 17566,
+    "wordBytes": 10950,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  },
+  "classic-single-international": {
+    "appScore": 94,
+    "pages": 1,
+    "pdfBytes": 14924,
+    "wordBytes": 10752,
+    "tables": 0,
+    "drawings": 0,
+    "preview": [
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      },
+      {
+        "title": "own",
+        "company": "own",
+        "dates": "own",
+        "location": "own"
+      }
+    ],
+    "poppler": [],
+    "rawText": [],
+    "pdf": [],
+    "docx": [],
+    "text": []
+  }
+}

@@ -1425,7 +1425,8 @@ function entryOf(type, header, body, aside = () => {}, roleLeads = type === 'vol
           // "Massachusetts Institute of Technology, BSc Computer Science": the school, then its degree.
           const pair = /^([^,]+),\s*(.+)$/.exec(part);
           // Not "Harvard University, Cambridge, MA": a place after the school, its state no degree ("MA", "MD").
-          if (pair && !fields.degree && SCHOOL.test(pair[1]) && DEGREE.test(pair[2]) && !SCHOOL.test(pair[2]) && !PLACE.test(pair[2])) [fields.institution, fields.degree] = [pair[1].trim(), pair[2].trim()];
+          if (pair && !fields.degree && SCHOOL.test(pair[1]) && DEGREE.test(pair[2]) && !SCHOOL.test(pair[2])
+            && (!PLACE.test(pair[2]) || (DEGREE.test(pair[2].split(',')[0]) && SUBJECT.test(pair[2].split(',')[1] || '')))) [fields.institution, fields.degree] = [pair[1].trim(), pair[2].trim()];
           else fields.institution = part;
         }
         else if (!fields.degree && DEGREE.test(part)) fields.degree = part;

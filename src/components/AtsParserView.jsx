@@ -147,6 +147,9 @@ export function AtsParserView({ resume, columnsWarned = false }) {
             them. Text the page sets apart on one line, such as a date at the line&apos;s end, shows three spaces apart:
             a parser reads it as a field of its own.
           </p>
+          {resume?.settings?.dateFormat === 'YYYY' && (
+            <p className="text-xs text-cv-warn">Year-only dates omit stored months. Use a month and year for application forms.</p>
+          )}
           {columnsWarned && (
             <p className="text-[11px] text-cv-warn bg-cv-warn-soft border border-cv-warn rounded-cv-control px-2.5 py-1.5">
               pdf.js reads text set side by side in the order it is drawn. A parser that reads the page by position, as

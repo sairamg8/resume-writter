@@ -58,6 +58,7 @@ export const EditorExportMenu = memo(function EditorExportMenu({ exportMenu, onS
       importing={exportMenu.importing}
       keeps={exportMenu.keeps}
       letter={exportMenu.letterTab}
+      onApplicationExport={exportMenu.handleApplicationExport}
       onExportPDF={exportMenu.handleExportPDF}
       onExportWord={exportMenu.handleExportWord}
       onExportJSON={exportMenu.handleExportJSON}

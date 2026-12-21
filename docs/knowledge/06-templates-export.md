@@ -1,5 +1,8 @@
 # 06 — Templates and Export
 
+See the [Workday and career portal audit](../ats/README.md) for recommended export settings,
+field comparisons across PDF, DOCX and ATS text, and the remaining portal verification work.
+
 ## Templates
 
 There is no separate HTML preview any more: the editor's preview is the exported PDF itself,

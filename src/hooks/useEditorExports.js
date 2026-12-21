@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { downloadBlob } from '@/utils/download';
+import { applicationCopy } from '@/utils/templateSwitch';
 import { buildExportFilename } from '@/utils/exportFilename';
 import { isDemoAccount } from '@/utils/demoSeed';
 import { DEMO_ACCOUNTS } from '@/utils/demoAccounts';
@@ -59,6 +60,22 @@ export function useEditorExports({ resume, letterTab: letterOpen, activeTab, aut
     } finally {
       setExporting(null);
     }
+  }
+
+  function handleApplicationExport(kind) {
+    const base = buildExportFilename(resume) + '_ATS_Professional';
+    return runExport(kind, 'ATS Professional export', async () => {
+      const copy = applicationCopy(resume);
+      if (kind === 'pdf') {
+        const { exportResumePdf } = await import('@/utils/pdfBuild');
+        await exportResumePdf(copy, base + '.pdf');
+      } else if (kind === 'word') {
+        const { exportToWord } = await import('@/utils/wordExport');
+        await exportToWord(copy, base + '.docx');
+      } else {
+        downloadBlob(new Blob([generateAtsPlainText(copy)], { type: 'text/plain;charset=utf-8' }), base + '.txt');
+      }
+    });
   }
 
   function handleExportPDF() {
@@ -172,6 +189,6 @@ export function useEditorExports({ resume, letterTab: letterOpen, activeTab, aut
 
   return {
     exporting, importing, exportError, setExportError, keeps, letterTab,
-    handleExportPDF, handleExportWord, handleExportJSON, handleExportMarkdown, handleExportAtsText, handleExportJsonResume, handleExportLetterText, handleImportJSON, handleImportFile,
+    handleApplicationExport, handleExportPDF, handleExportWord, handleExportJSON, handleExportMarkdown, handleExportAtsText, handleExportJsonResume, handleExportLetterText, handleImportJSON, handleImportFile,
   };
 }

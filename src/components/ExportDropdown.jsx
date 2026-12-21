@@ -16,7 +16,7 @@ import { useOutsideClose } from '@/hooks/useOutsideClose';
  * link (R2-148), given only to a signed-in account on a site with a cloud. `importing`: a document is
  * being read, so the menu says "Reading…" and stays shut until it is done (R4-IMP-12).
  */
-export function ExportDropdown({ exporting, importing = false, keeps = false, letter = false, onExportPDF, onExportWord, onExportJSON, onExportMarkdown, onExportAtsText, onExportJsonResume, onExportLetterText, onImportJSON, onImportFile, onImportError, onShare }) {
+export function ExportDropdown({ exporting, importing = false, keeps = false, letter = false, onApplicationExport, onExportPDF, onExportWord, onExportJSON, onExportMarkdown, onExportAtsText, onExportJsonResume, onExportLetterText, onImportJSON, onImportFile, onImportError, onShare }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const buttonRef = useRef(null);
@@ -77,6 +77,21 @@ export function ExportDropdown({ exporting, importing = false, keeps = false, le
           >
             <FileText size={12} className="text-cv-good" /> {letter ? 'Export Cover Letter Word' : 'Export Word'}
           </button>
+          {!letter && onApplicationExport && (
+            <div className="my-1 border-y border-cv-hairline px-3 py-2">
+              <div className="text-xs font-semibold text-cv-ink">ATS Professional</div>
+              <p className="mt-1 text-[11px] leading-4 text-cv-muted">Single-column copy for Workday and other portals. Keeps your design unchanged. Omits photos and uses stored months.</p>
+              <div className="mt-2 flex gap-1">
+                {[['pdf', 'PDF'], ['word', 'Word'], ['atstext', 'Text']].map(([kind, label]) => (
+                  <button key={kind} type="button" disabled={!!exporting} aria-label={`ATS Professional ${label}`}
+                    onClick={() => { onApplicationExport(kind); setOpen(false); }}
+                    className="flex-1 rounded-cv-control bg-cv-brand-soft py-1.5 text-xs font-semibold text-cv-brand-text hover:bg-cv-sunken">
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {letter && (
             <button
               onClick={() => { onExportLetterText?.(); setOpen(false); }}

@@ -20,7 +20,19 @@ import { withNormalizedColors } from '../utils/colors.js';
  *   engine        the template that draws it (TEMPLATES in ./templateTable.js)
  *   settings      the design settings it sets when picked, over the engine's own style (styleOnSwitch)
  */
+export const ATS_PROFESSIONAL = 'ats-professional';
 export const TEMPLATE_PRESETS = {
+  [ATS_PROFESSIONAL]: {
+    label: 'ATS Professional', engine: 'classic', category: 'professional',
+    desc: 'One column · Separate contacts · Stacked roles and employers · Month and year',
+    settings: {
+      font: 'opensans', nameFont: '', headingFont: '', fontSizeBase: 11,
+      accentColor: '#173754', textColor: '#17212b', nameColor: '', jobTitleColor: '',
+      headingStyle: 'ruled', sectionTitleCase: 'upper', sectionLetterSpacing: 0, sectionIcons: false,
+      headerLayout: 'stack', headerAlign: 'left', contactLayout: 'single', contactStyle: 'bar',
+      dateFormat: 'MMM YYYY', pageNumbers: false,
+    },
+  },
   harbor: {
     label: 'Harbor', engine: 'classic', desc: 'Classic in IBM Plex Sans · Navy left-bar headings under a heavy rule',
     settings: {

@@ -1,3 +1,5 @@
+import { parseMonthYear } from './dates.js';
+
 /**
  * What a résumé parser reads from the PDF — the ATS tab's "What a parser reads" (R2-141): pdf.js's
  * text items, in the order it reads them, as lines of runs. The same two rules the ATS battery holds
@@ -9,7 +11,7 @@
  *      the one before it merges into it: one run, which a parser reads as one field. Text set further
  *      apart (a date at the line's right end) is a run of its own.
  *
- * Plain data in and out, and no imports: node's unit tests load it as it is.
+ * Plain data in and out, and no browser dependencies: node's unit tests load it as it is.
  */
 
 /** A baseline move beyond this starts a new line, pt. */
@@ -133,13 +135,29 @@ function fieldIn(lines, value) {
   return joined ? 'joined' : 'missing';
 }
 
-/** How a job's dates come out: its start year's run holds nothing but dates ('own'), or other text too. */
-function datesIn(lines, years) {
-  if (!years.length) return null;
+// Compare the *stored* endpoints in order. A year in an adjacent role cannot stand in
+// for a missing month, end date or Present. Accept equivalent numeric and written months.
+const DATE_PART = /\b(?:\d{4}[./-]\d{1,2}|\d{1,2}[./-]\d{4}|[a-z]{3,9}\.?,?\s+\d{4}|\d{4}|present|current|now|today)\b/gi;
+function dateKey(value) {
+  const part = parseMonthYear(value);
+  if (part) return part.y + '/' + (part.m ?? '');
+  return /^(present|current|now|today)$/i.test(value) ? 'present' : norm(value);
+}
+
+function datesIn(lines, job) {
+  const want = [job?.startDate, job?.current ? 'Present' : job?.endDate]
+    .filter(v => YEAR.test(v) || v === 'Present').map(dateKey);
+  if (!want.length) return null;
   let joined = false;
   for (const runs of lines) {
     for (const run of runs) {
-      if (!years.some((y) => run.includes(y))) continue;
+      const found = (run.match(DATE_PART) || []).map(value => {
+        // A word beside a standalone year can be a city or a title.
+        const year = value.match(YEAR)?.[0];
+        return year && !parseMonthYear(value) && !/^(spring|summer|fall|autumn|winter)\b/i.test(value)
+          ? dateKey(year) : dateKey(value);
+      });
+      if (found.length !== want.length || !want.every((v, i) => v === found[i])) continue;
       if (!run.replace(DATE_WORDS, '').trim()) return 'own';
       joined = true;
     }
@@ -178,13 +196,11 @@ export function jobFields(pages, jobs) {
     // A grouped role that prints no title is read just after the role before it, not over every line.
     const header = at >= 0 ? around(at) : lead >= 0 ? all.slice(from, from + 4) : all;
     if (at >= 0) from = at + 1;
-    const years = [job?.startDate, job?.current ? '' : job?.endDate]
-      .map((d) => String(d ?? '').match(YEAR)?.[0]).filter(Boolean);
     const sharesPlace = lead >= 0 && norm(job?.location) === norm(list[lead]?.location);
     out.push({
       title: fieldIn(header, job?.role),
       company: lead >= 0 ? out[lead].company : fieldIn(header, job?.company),
-      dates: datesIn(header, years),
+      dates: datesIn(header, job),
       location: sharesPlace ? out[lead].location : fieldIn(header, job?.location),
     });
   }

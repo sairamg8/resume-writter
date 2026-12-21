@@ -311,7 +311,10 @@ function joinedRows(xml, listed) {
  * in styles.xml and not in its own <w:numPr>, is a list item at its style's level (R4-SW-I-02).
  */
 export function docxXmlLines(xml, links = {}, styles = NO_STYLES) {
-  const source = wellFormedXml(String(xml));
+  // A single widened space run separates fields in Word's side-by-side job and
+  // inline name headers (inlineGap). Preserve the boundary like a tab on readback.
+  const source = wellFormedXml(String(xml)).replace(/<w:rPr>(?:<w:[^<>]{1,256}\/>){1,24}<\/w:rPr><w:t(?:\s[^>]*)?> <\/w:t>/g,
+    run => Number(/<w:spacing w:val="(\d+)"/.exec(run)?.[1]) >= 40 ? '<w:tab/>' : run);
   const levelOf = (props, style = styleOf(props)) => listLevel(props, style, styles.get(style));
   const body = joinedRows(withoutFallbacks(source.split(/<w:body\b[^>]*>/)[1] ?? source), (props) => levelOf(props) >= 0);
   const lines = [];
