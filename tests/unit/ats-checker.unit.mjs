@@ -189,7 +189,7 @@ test('analyzeAtsScore: computes top-tier score for well-structured resume', () =
   const report = analyzeAtsScore(sampleAtsResume);
   assert.ok(report.totalScore >= 90, `Expected totalScore >= 90, got ${report.totalScore}`);
   assert.equal(report.grade, 'A+');
-  assert.equal(report.gradeLabel, 'Workday & ATS Ready');
+  assert.equal(report.gradeLabel, 'Strong ATS score');
 
   // Verify categories
   assert.ok(report.categories.contact.score >= 18);
@@ -826,4 +826,33 @@ test('extractBulletsFromItem: a nested list item is a bullet of its own', async 
   const items = analyzeAtsScore(r).categories.experience.items;
   assert.match(items.find((i) => i.id === 'action_verbs').detail, /of 3 bullets/);
   assert.ok(!items.some((i) => i.id === 'bullets_count'), 'three bullets is not "few"');
+});
+
+test('a visible phone mask cannot pass by digit count, and hidden phone text stays private', () => {
+  const report = (phone, hiddenFields = []) => analyzeAtsScore({
+    ...sampleAtsResume, personal: { ...sampleAtsResume.personal, phone, hiddenFields },
+  }).categories.contact.items.find(i => i.id === 'phone');
+  for (const number of ['+1 503 *** 555 0142', '+1 XXX 503 555 0142', '••• 555 0142']) {
+    const item = report(number);
+    assert.equal(item.status, 'fail');
+    assert.match(item.text, /masked/i);
+    assert.match(report(number, ['phone']).text, /hidden/i);
+  }
+  assert.equal(report('+1 503 555 0142 x23').status, 'pass');
+});
+
+test('the ATS check distinguishes a visible degree and major from a combined or hidden field', () => {
+  for (const [overrides, status] of [
+    [{}, 'pass'], [{ fieldOfStudy: '  ' }, 'warn'], [{ degree: '' }, 'warn'],
+    [{ degree: 'BSc in Robotics', fieldOfStudy: '' }, 'warn'], [{ hiddenFields: ['fieldOfStudy'] }, 'warn'],
+  ]) {
+    const cv = structuredClone(sampleAtsResume);
+    Object.assign(cv.sections.find(s => s.type === 'education').items[0], overrides);
+    const report = analyzeAtsScore(cv);
+    const degree = report.categories.education.items.find(i => i.id === 'degree');
+    assert.equal(degree.status, status);
+    if (status === 'warn') assert.match(degree.detail, /separate fields/);
+    const skills = report.categories.skills.items.find(i => i.id === 'skills_count');
+    if (skills.status === 'pass') assert.match(skills.detail, /select/i);
+  }
 });

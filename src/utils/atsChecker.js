@@ -912,12 +912,18 @@ export function analyzeAtsScore(resume, jobDescriptionText = '') {
   }
 
   // Phone check (4 pts)
-  const phoneDigits = String(shown('phone') || '').replace(/\D/g, '');
-  if (phoneDigits.length >= 10 && phoneDigits.length <= 15) {
+  const phone = String(shown('phone') || '');
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (/[*•●]{2,}|(?:^|[^a-z])xx+(?![a-z])/i.test(phone)) {
+    results.categories.contact.items.push({
+      id: 'phone', status: 'fail', text: 'Phone number appears masked',
+      detail: 'Use a complete number for applications. Check the country code and phone field after autofill.',
+    });
+  } else if (phoneDigits.length >= 10 && phoneDigits.length <= 15) {
     contactPts += 4;
     results.categories.contact.items.push({
-      id: 'phone', status: 'pass', text: 'Valid phone number format',
-      detail: `Phone "${p.phone}" contains sufficient digits for phone screen routing.`,
+      id: 'phone', status: 'pass', text: 'Phone number has a typical length',
+      detail: 'The number has 10 to 15 digits. Check the country code and number after autofill.',
     });
   } else if (phoneDigits.length > 15) {
     // Longer than any one number (E.164 caps it at 15): two numbers or an extension, not a short one
@@ -957,7 +963,7 @@ export function analyzeAtsScore(resume, jobDescriptionText = '') {
     contactPts += 1.5;
     results.categories.contact.items.push({
       id: 'location', status: 'warn', text: 'Vague location format',
-      detail: 'Use "City, State" (e.g. "Austin, TX") or "City, Country" for 100% Workday parsing.',
+      detail: 'Use a city and state or country, for example Austin, TX.',
     });
   } else if (hiddenByUser(p, 'location')) {
     results.categories.contact.items.push({
@@ -1090,7 +1096,7 @@ export function analyzeAtsScore(resume, jobDescriptionText = '') {
     headingsPts += 4;
     results.categories.headings.items.push({
       id: 'std_headings', status: 'pass', text: '100% Standard ATS Headings',
-      detail: 'All section titles match standard Workday and Taleo taxonomy dictionaries.',
+      detail: 'The section headings match the names recognized by this checker.',
     });
   } else {
     const listStr = nonStandard.map(n => `${atsHeadingLabel(n)} → "${n.canonical}"`).join(', ');
@@ -1155,19 +1161,19 @@ export function analyzeAtsScore(resume, jobDescriptionText = '') {
       });
     }
 
-    // 3. Title Order check (Job Title leads Role / Co. for 100% ATS indexing) (3 pts)
+    // 3. Title Order check (Job Title leads Role / Co.) (3 pts)
     const hasCompanyLeading = expSections.some(s => leadsWithCompany(s, currentTemplate));
 
     if (!hasCompanyLeading) {
       expPts += 3;
       results.categories.experience.items.push({
         id: 'exp_title_order', status: 'pass', text: 'Job Title leads Experience entries (Role / Co.)',
-        detail: 'Leading with Job Title ensures Workday, Taleo, and Greenhouse parse your seniority and title accurately.',
+        detail: 'Check each title against its employer and description after autofill, especially around page breaks.',
       });
     } else {
       results.categories.experience.items.push({
         id: 'exp_title_order', status: 'warn', text: 'Company Name leads Experience entries instead of Job Title',
-        detail: 'Workday and Taleo parse the primary bold heading as the job title. Leading with Company causes parsers to mistake the company name for your job title.',
+        detail: 'Try putting the job title first to help distinguish it from the employer.',
         fixable: true,
         action: 'set_title_order_role',
       });
@@ -1288,18 +1294,18 @@ export function analyzeAtsScore(resume, jobDescriptionText = '') {
     }
 
     // Has degree / field of study (5 pts)
-    const withDegree = allEduItems.filter(i => i.degree || i.fieldOfStudy);
+    const withDegree = allEduItems.filter(i => String(i.degree || '').trim() && String(i.fieldOfStudy || '').trim());
     if (withDegree.length === allEduItems.length) {
       eduPts += 5;
       results.categories.education.items.push({
         id: 'degree', status: 'pass', text: 'Degree and Major / Field of Study present',
-        detail: 'Degree qualifications clearly specified.',
+        detail: 'Check the selected degree and field of study after autofill.',
       });
     } else {
       eduPts += 2.5;
       results.categories.education.items.push({
-        id: 'degree', status: 'warn', text: 'Degree not specified on some entries',
-        detail: 'Include degree type (e.g. B.S., M.S., B.A.) and major.',
+        id: 'degree', status: 'warn', text: 'Degree or major missing from a separate field',
+        detail: 'If applicable, enter the degree and major in separate fields. Check both selections after autofill.',
       });
     }
 
@@ -1343,7 +1349,7 @@ export function analyzeAtsScore(resume, jobDescriptionText = '') {
     skillsPts += 7;
     results.categories.skills.items.push({
       id: 'skills_count', status: 'pass', text: `Strong Skill Depth (${skillsSet.size} skills listed)`,
-      detail: 'Rich skill inventory provides high keyword indexing in ATS matching algorithms.',
+      detail: 'Check the imported skills. You may need to select individual skills from the application form.',
     });
   } else if (skillsSet.size >= 4) {
     skillsPts += 4;
@@ -1451,7 +1457,7 @@ export function analyzeAtsScore(resume, jobDescriptionText = '') {
     layoutPts += 2;
     results.categories.layout.items.push({
       id: 'contact_layout', status: 'pass', text: 'Linear contact formatting',
-      detail: 'Standard contact arrangement guarantees reliable phone and email extraction.',
+      detail: 'Review the phone and email fields after autofill.',
     });
   } else {
     layoutPts += 1;
@@ -1491,7 +1497,7 @@ export function analyzeAtsScore(resume, jobDescriptionText = '') {
 
   if (results.totalScore >= 90) {
     results.grade = 'A+';
-    results.gradeLabel = 'Workday & ATS Ready';
+    results.gradeLabel = 'Strong ATS score';
   } else if (results.totalScore >= 80) {
     results.grade = 'A';
     results.gradeLabel = 'Highly Compatible';
