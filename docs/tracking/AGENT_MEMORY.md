@@ -6,7 +6,7 @@ Short-form project memory for AI/human continuity. Details live in numbered docs
 
 ## Identity
 
-- **Repo path:** `/home/sairam/Documents/flowcv` · branch `master` (React-PDF fidelity merged)
+- **Repository** — Use `git rev-parse --show-toplevel` and `git status -sb` for the active path and branch. Follow the current checkpoint in [HANDOFF.md](HANDOFF.md).
 - **Product name:** CPWT-CV (UI + README). Folder/package name: `flowcv`.
 - **Inspiration:** Free FlowCV-style online resume builder.
 - **Owner/author:** Sairam Gudiputi (`sairamgudiputi8@gmail.com`)
