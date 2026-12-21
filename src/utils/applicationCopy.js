@@ -1,6 +1,5 @@
-import { ATS_PROFESSIONAL } from '@/constants/templatePresets';
+import { ATS_PROFESSIONAL, applicationSection } from '@/constants/atsProfessional';
 import { defaultSettings } from '@/utils/defaultData';
-import { applicationSections } from '@/utils/templateSwitch';
 import { standardizeSectionsForAts } from '@/utils/atsChecker';
 
 /** A temporary download from any design. Keep the original photo, paper, content and preferences in the editor. */
@@ -11,6 +10,6 @@ export function applicationCopy(r) {
   return {
     ...r, template: 'classic', settings,
     personal: { ...r.personal, photo: null },
-    sections: standardizeSectionsForAts(applicationSections(r.sections)),
+    sections: standardizeSectionsForAts((r.sections || []).map(applicationSection)),
   };
 }

@@ -49,7 +49,7 @@ export function createSectionActions(patchActive) {
     if (initialItem) {
       section.items = [initialItem];
     }
-    patchActive(r => ({ ...r, sections: [...r.sections, newSectionGrid(section, r.template)] }));
+    patchActive(r => ({ ...r, sections: [...r.sections, newSectionGrid(section, r.template, r.settings?.templatePreset)] }));
     return id;
   }
 

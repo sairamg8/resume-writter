@@ -8,13 +8,12 @@
 // its name and job title must read on its header (tests/pdf/93-template-presets.test.mjs), and its badge is
 // atsRating over its engine and settings — so a design cannot claim what its page does not print.
 
+import { ATS_PROFESSIONAL } from './atsProfessional.js';
 import { offersTemplate, templateId, templateStyleDefaults } from './templates.js';
 import { withDesignNumbers } from './designNumbers.js';
 import { withFontChoices } from './designFonts.js';
 import { withLayoutSettings } from './layoutOptions.js';
 import { withNormalizedColors } from '../utils/colors.js';
-
-export const ATS_PROFESSIONAL = 'ats-professional';
 
 /**
  * Every design, in the order the picker lists them:

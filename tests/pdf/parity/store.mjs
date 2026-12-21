@@ -5,7 +5,7 @@
 // after that click.
 import { loadModule, resume, section } from '../harness.mjs';
 import { inSidebarColumn } from '../../../src/constants/templates.js';
-import { sectionsOnSwitch } from '../../../src/templates/pdf/shared/templateSectionDefaults.js';
+import { newSectionGrid } from '../../../src/templates/pdf/shared/templateSectionDefaults.js';
 import { PNG_2X2 } from '../extractors.mjs';
 
 export const PERSONAL = {
@@ -139,7 +139,7 @@ export function baseResume(template, settings = {}, { compact = false, types: on
   // Stable ids: an action's section write names its section by type. Each section as the app creates it
   // on `template` — in its own Grids where it has one (Compact's grid, T9: newSectionGrid), as a résumé
   // started there prints and a switch to it leaves (sectionsOnSwitch).
-  r.sections = sectionsOnSwitch(r.sections.map((s) => ({ ...s, id: `sec_${s.type}` })), null, template);
+  r.sections = r.sections.map(s => newSectionGrid({ ...s, id: `sec_${s.type}` }, template, settings.templatePreset));
   r.settings = { ...r.settings, ...settings };
   return r;
 }

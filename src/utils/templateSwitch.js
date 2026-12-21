@@ -1,7 +1,7 @@
 // Design → a template or a design (R2-138): the résumé after it is picked. One function for the store
 // (useResumeStore.setTemplate) and the tests that walk the panels, so both switch the same way.
 import { templateId } from '@/constants/templates';
-import { ATS_PROFESSIONAL, presetOf, withOwnDesign } from '@/constants/templatePresets';
+import { presetOf, withOwnDesign } from '@/constants/templatePresets';
 import { styleOnSwitch } from '@/utils/defaultData';
 import { HEADER_READS, headerColorsOnSwitch, withHeaderColorsBack } from '@/templates/pdf/shared/headerColors';
 import { sectionsOnSwitch } from '@/templates/pdf/shared/templateSectionDefaults';
@@ -24,7 +24,7 @@ export function withTemplate(r, template, preset = '') {
     ...r,
     template,
     settings: to ? withHeaderColorsBack(styled, template, { below: HEADER_READS }) : headerColorsOnSwitch(styled, r.template, template),
-    sections: to === ATS_PROFESSIONAL ? applicationSections(r.sections) : sectionsOnSwitch(r.sections, r.template, template),
+    sections: sectionsOnSwitch(r.sections, r.template, template, to),
   };
 }
 
@@ -81,15 +81,4 @@ export function withDesignSnapshot(r, snap) {
     else delete settings[k];
   }
   return { ...r, template: snap.template, settings, sections };
-}
-
-// A layout change only. In particular, keep Show dates, Show location, hidden fields and hidden entries.
-export function applicationSections(sections = []) {
-  return sections.map(section => {
-    const settings = { ...section.settings, columns: 1 };
-    if (['experience', 'education', 'volunteering', 'custom'].includes(section.type)) settings.titleStyle = 'stacked';
-    if (section.type === 'experience') Object.assign(settings, { titleOrder: 'role', groupRoles: false });
-    if (section.type === 'skills') Object.assign(settings, { skillsStyle: 'inline', separator: 'colon' });
-    return { ...section, settings };
-  });
 }

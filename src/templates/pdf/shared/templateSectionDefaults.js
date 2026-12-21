@@ -1,3 +1,4 @@
+import { ATS_PROFESSIONAL, applicationSection } from '../../../constants/atsProfessional.js';
 import { SECTION_TYPE_DEFAULTS } from '../../../utils/defaultDataSectionTypes.js';
 
 /**
@@ -137,11 +138,14 @@ export function sectionGridOnSwitch(section, from, to) {
 }
 
 /** `sections` on a switch from `from` to `to` (useResumeStore.setTemplate): sectionGridOnSwitch on each; the same array when none changes. */
-export function sectionsOnSwitch(sections, from, to) {
+export function sectionsOnSwitch(sections, from, to, preset) {
   if (!Array.isArray(sections)) return sections;
+  if (to === 'classic' && preset === ATS_PROFESSIONAL) return sections.map(applicationSection);
   const out = sections.map((s) => sectionGridOnSwitch(s, from, to));
   return out.some((s, i) => s !== sections[i]) ? out : sections;
 }
 
 /** A section as it is created (SECTION_TYPE_DEFAULTS) on `template`: in the template's own Grids where it has one. */
-export const newSectionGrid = (section, template) => sectionGridOnSwitch(section, null, template);
+export const newSectionGrid = (section, template, preset) => (
+  template === 'classic' && preset === ATS_PROFESSIONAL ? applicationSection(section) : sectionGridOnSwitch(section, null, template)
+);

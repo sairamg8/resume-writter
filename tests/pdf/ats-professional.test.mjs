@@ -73,3 +73,16 @@ it('styled files retain separate education, identity and employer fields on reim
   }
   assert.deepEqual(differences, []);
 });
+
+it('new sections use the chosen design and keep their single-column layout on reset', async () => {
+  const { createSectionActions } = await loadModule('/src/hooks/useResumeSectionActions.js');
+  const { newSectionGrid } = await loadModule('/src/templates/pdf/shared/templateSectionDefaults.js');
+  let cv = resume({ settings: { templatePreset: 'ats-professional' } });
+  const actions = createSectionActions(update => { cv = update(cv); });
+  actions.addSection('languages');
+  actions.addSection('experience');
+  assert.equal(cv.sections[0].settings.columns, 1);
+  assert.equal(cv.sections[1].settings.titleOrder, 'role');
+  assert.equal(newSectionGrid(section('languages'), 'classic', 'ats-professional').settings.columns, 1);
+  assert.equal(newSectionGrid(section('languages'), 'classic').settings.columns, 2);
+});

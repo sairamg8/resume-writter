@@ -126,7 +126,7 @@ export const SortableSection = memo(function SortableSection({
   function resetStyle() {
     const factory = Object.hasOwn(SECTION_TYPE_DEFAULTS, section.type) ? SECTION_TYPE_DEFAULTS[section.type] : SECTION_TYPE_DEFAULTS.custom;
     // In its template's own Grids where it has one (Compact's grid, T9), as a new section is.
-    const fresh = newSectionGrid(factory(section.id), templateId(template));
+    const fresh = newSectionGrid(factory(section.id), templateId(template), settings?.templatePreset);
     // Grids, title style, order and spacing all go at once, without asking: a notice with
     // Undo puts the section's own settings back (R4-DUX-16). Only while the section still
     // holds the very settings the reset wrote: ids repeat across résumés ('experience' in
