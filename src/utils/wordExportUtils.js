@@ -286,11 +286,18 @@ function runsToDocx(runs, base) {
  */
 export function descriptionToParagraphs(html, base = { size: 20, color: '374151' }, align = null, frame = {}, lastAfter = 20, lastFrame = {}) {
   const blocks = parseRichText(html);
+  // Word paginates when the file opens. Link only short job descriptions,
+  // stopping at the last paragraph so a second role can start on a new page.
+  const shortJob = base.keepJobTogether && blocks.length <= 10 && html.length <= 1000;
   return blocks.map((block, i) => {
     const children = runsToDocx(block.runs, base);
     const spacing = { before: 20, after: i === blocks.length - 1 ? lastAfter : 20, ...lineSpacing(base.lineHeight, base.size) };
     // `lastFrame`: further formatting of the last paragraph only (the letter's body keeps it with its closing).
     const options = { spacing, alignment: ALIGN[block.align || align], ...frame, ...(i === blocks.length - 1 ? lastFrame : null) };
+    if (shortJob) {
+      options.keepLines = true;
+      if (i < blocks.length - 1) options.keepNext = true;
+    }
     if (block.marker) {
       const level = Math.max(0, block.indent - 1);
       if (block.marker.length === 1) {

@@ -158,10 +158,10 @@ function header(primary, secondary, date, dateHex, centered, look, where) {
  * at the PDF's size for them (`look.body`, R2-118), in the Text colour's body shade (`color`: an
  * award's, which the PDF prints in its sub shade), behind Design → Lists' glyph (`look.bullet`, R2-147).
  */
-function body(item, centered, look, color = look.ink.body) {
+function body(item, centered, look, color = look.ink.body, keepJobTogether = false) {
   const paras = [];
   const description = field(item, 'description');
-  if (hasRichText(description)) paras.push(...descriptionToParagraphs(description, { size: look.body, color, lineHeight: look.line, bullet: look.bullet, links: look.links }, centered ? 'center' : null));
+  if (hasRichText(description)) paras.push(...descriptionToParagraphs(description, { keepJobTogether, size: look.body, color, lineHeight: look.line, bullet: look.bullet, links: look.links }, centered ? 'center' : null));
   for (const b of item.bullets || []) if (b) paras.push(bulletPoint(b, centered, { size: look.body, color }, look.line, look.bullet));
   return paras;
 }
@@ -180,7 +180,7 @@ export function buildExperience(section, accentHex, settings, centered, dateHex,
     // An empty leading field: the next one leads, bold, as the PDF prints it (R2-111).
     const [lead, next] = s.titleOrder === 'role' ? [role, company] : [company, role];
     const [primary, secondary] = lead ? [lead, next] : [next, ''];
-    return [header(primary, secondary, datesOf(item), dateHex, centered, look, place(locationOf(item), look)), ...body(item, centered, look)];
+    return [header(primary, secondary, datesOf(item), dateHex, centered, look, place(locationOf(item), look)), ...body(item, centered, look, look.ink.body, settings.keepJobTogether)];
   };
   // Section Options → "Group roles by company" (R2-147), as the PDF groups them (roleGroups): the
   // employer and the first role's location once, then each role bold with its dates, a location only

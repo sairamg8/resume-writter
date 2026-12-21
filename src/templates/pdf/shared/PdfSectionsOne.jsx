@@ -19,6 +19,7 @@ import {
   belowDescription,
 } from './PdfSections';
 import { EmployerHeader, headPresence, itemHeadPresence } from './PdfItemHeader';
+import { columnRoom } from './keepTogether';
 import { lineBox, textWidth, wrappedLines } from './pdfMeasure';
 import { employerOf, groupPlaces, groupsRoles, roleGroups } from '@/utils/roleGroups';
 
@@ -64,10 +65,18 @@ export function ExperienceSection({ section, settings, marginBottom, spaceBefore
   const presence = !visibleItems.length ? 0
     : groups?.[0].length > 1 ? itemHeadPresence({ primary: employerOf(groups[0][0]), sub: roleOf(groups[0][0]) || undefined, settings, centered, width: entryTextWidth(settings, cols), below: head(groups[0][0]).below })
     : itemHeadPresence({ ...head(visibleItems[0]), settings, titleStyle, centered, width: entryTextWidth(settings, cols) });
-  const one = (item) => {
+  // A zero-height sibling asks react-pdf for the actual remaining height of this
+  // entry, capped at 45% of the page so a long job can still flow. Include the
+  // section title in the first entry so it moves with the job at a page break.
+  const keepJob = settings?.keepJobTogether && !grouped && cols === 1 && visibleItems.length > 0;
+  const room = keepJob ? columnRoom(settings, entryTextWidth(settings)).height * 0.45 : 0;
+  const title = <SectionTitleOf section={section} settings={settings} centered={centered} presence={presence} />;
+  const one = (item, index) => {
     const desc = descOf(item);
     return (
       <View>
+        {keepJob && <View minPresenceAhead={room} />}
+        {keepJob && index === 0 && title}
         <ItemHeader
           {...head(item)}
           settings={settings}
@@ -118,7 +127,7 @@ export function ExperienceSection({ section, settings, marginBottom, spaceBefore
     <View style={{ marginBottom, marginTop: spaceBefore }}>
       {SPACER}
       <RenderColGrid
-        title={<SectionTitleOf section={section} settings={settings} centered={centered} presence={presence} />}
+        title={keepJob ? null : title}
         settings={settings}
         items={groups || visibleItems}
         cols={cols}
