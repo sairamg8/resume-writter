@@ -113,7 +113,14 @@ export const ATS = {
   lever: {
     async list(slug) {
       const d = await get(`https://api.lever.co/v0/postings/${slug}?mode=json`);
-      return d && d.map((j) => ({ title: j.text, location: j.categories?.location ?? '', url: j.hostedUrl, team: j.categories?.team ?? '', desc: j.descriptionPlain ?? '' }));
+      if (!d) return d;
+      const employer = d.length ? await boardName(`https://jobs.lever.co/${slug}`) : '';
+      return d.map((j) => {
+        const c = j.categories ?? {};
+        // the requirements ("What you bring") are in `lists`, not in the description
+        const desc = [j.descriptionPlain, ...(j.lists ?? []).map((l) => `${l.text ?? ''} ${strip(l.content)}`), j.additionalPlain].filter(Boolean).join('\n');
+        return { title: j.text, location: markRemote(joined([c.location, ...(c.allLocations ?? [])]), j.workplaceType === 'remote'), url: j.hostedUrl, team: c.team ?? '', desc, ...facts({ country: j.country, employer, posted: j.createdAt }) };
+      });
     },
   },
   ashby: {

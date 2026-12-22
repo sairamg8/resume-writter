@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ATS } from '../../tools/job-map/ats.mjs';
 import { countryOf } from '../../tools/job-map/places.mjs';
+import { classify } from '../../tools/job-map/lib.mjs';
 
 /** Runs `fn` with a global fetch that answers from `route(url, body)`: an object is JSON, a string a page, a number a bare status. */
 async function withBoard(route, fn) {
@@ -110,4 +111,33 @@ test('Ashby: the company page is a best effort, and is not asked for a board wit
   assert.deepEqual(none.rows, []);
   assert.equal(none.calls.length, 1);
   assert.equal((await withBoard(() => 404, () => ATS.ashby.list('nobody'))).rows, null);
+});
+
+// ---- Lever ----------------------------------------------------------------------------------------------------
+
+const leverJob = (id, over = {}) => ({ id: String(id), text: `Role ${id}`, hostedUrl: `https://jobs.lever.co/acme/${id}`, categories: { location: 'Boston, MA', team: 'Core', allLocations: ['Boston, MA'] }, country: 'US', workplaceType: 'onsite', createdAt: Date.parse('2026-01-02T10:00:00Z'), descriptionPlain: 'About the role.', ...over });
+const leverBoard = (jobs, page) => (url) => (url.startsWith('https://api.lever.co/') ? jobs : page);
+
+test('Lever: the requirement lists and the closing text are read with the description', async () => {
+  const jobs = [leverJob(1, { lists: [{ text: 'What you bring', content: '<li>Kubernetes and <b>Terraform</b></li>' }, { text: 'Nice to have', content: '<li>Kafka</li>' }], additionalPlain: 'Fluent German is a plus.' }), leverJob(2)];
+  const { rows } = await withBoard(leverBoard(jobs, '<title>Acme</title>'), () => ATS.lever.list('acme'));
+  for (const word of ['About the role.', 'What you bring', 'Kubernetes', 'Terraform', 'Kafka', 'German']) assert.ok(rows[0].desc.includes(word), word);
+  assert.ok(!/<\w/.test(rows[0].desc));
+  assert.equal(rows[1].desc, 'About the role.');
+  const { skills, langs } = classify(rows[0]);
+  assert.ok(['Kubernetes', 'Terraform', 'Kafka'].every((s) => skills.includes(s)) && langs.includes('German'));
+});
+
+test('Lever: every place, the country, remote, the employer and the day', async () => {
+  const jobs = [
+    leverJob(1, { categories: { location: 'Boston, MA', team: 'Core', allLocations: ['Boston, MA', 'Allston, MA'] } }),
+    leverJob(2, { workplaceType: 'remote', country: null }),
+    leverJob(3, { workplaceType: 'hybrid', categories: { location: 'Paris' }, country: 'FR' }),
+  ];
+  const { rows } = await withBoard(leverBoard(jobs, '<title>Acme</title>'), () => ATS.lever.list('acme'));
+  assert.deepEqual(rows.map((r) => r.location), ['Boston, MA; Allston, MA', 'Boston, MA (remote)', 'Paris']);
+  assert.deepEqual(rows.map((r) => r.country), ['US', undefined, 'FR']);
+  assert.ok(rows.every((r) => r.employer === 'Acme' && r.posted === '2026-01-02'));
+  const unnamed = await withBoard(leverBoard(jobs, '<title>Not found – 404 error</title>'), () => ATS.lever.list('acme'));
+  assert.ok(unnamed.rows.length === 3 && unnamed.rows.every((r) => !('employer' in r)));
 });
