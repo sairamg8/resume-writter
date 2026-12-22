@@ -49,7 +49,8 @@ let classified = 0;
 const keep = (b, raw) => {
   for (const r of raw) {
     const j = classify(r, 'any');
-    if (j) b.jobs.push({ ...j, country: countryOf(j.location) });
+    // the board's own country field where ats.mjs has one ("Padur, in" is India, not Indiana), else what the place says
+    if (j) b.jobs.push({ ...j, country: j.country || countryOf(j.location) });
   }
   b.employer = boardEmployer(raw);
   b.open = raw.length;

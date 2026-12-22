@@ -128,3 +128,11 @@ test('build-data never writes a row without a company, and says how many it left
   assert.deepEqual(data.meta.counts, { GB: 1 }, 'nor counts it');
   assert.match(data.stderr, /1 roles left out/);
 });
+
+test('the country a board states for a role wins over what its place reads like, on Workday too', () => {
+  const { db } = build({
+    companies: [co('Acme', 'acme'), co('Workly', 'w.example|w|Ext', { ats: 'workday' })],
+    boards: { acme: [role(1, { location: 'Padur, in', country: 'IN' }), role(2, { country: '' }), role(3)], 'w.example|w|Ext': [role(4, { location: '2 Locations', country: 'PL' })] },
+  });
+  assert.deepEqual(db.jobs.map((j) => [j.url.at(-1), j.country]), [['1', 'IN'], ['2', 'GB'], ['3', 'GB'], ['4', 'PL']]);
+});
