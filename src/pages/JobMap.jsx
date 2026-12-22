@@ -7,7 +7,8 @@ import { isComponent } from '@/utils/lazyPage';
 import AppBar from '@/components/AppBar';
 import AuthBar from '@/components/AuthBar';
 import BottomTabBar from '@/components/BottomTabBar';
-import { Button, Chip, EmptyState, MultiSelectPopover, SearchInput } from '@/components/ui';
+import { Button, Chip, EmptyState, MultiSelectPopover, SearchInput, ToastProvider } from '@/components/ui';
+import { JobsNotSavedAlert } from '@/components/job/JobsNotSavedAlert';
 import { ActiveFilters } from '@/components/jobmap/ActiveFilters';
 import { FilterSelects } from '@/components/jobmap/FilterSelects';
 import { FilterTrigger } from '@/components/jobmap/FilterTrigger';
@@ -15,6 +16,8 @@ import { LoadFailed } from '@/components/jobmap/LoadFailed';
 import { PopularTags } from '@/components/jobmap/PopularTags';
 import { PortalList } from '@/components/jobmap/PortalList';
 import { RoleBadges } from '@/components/jobmap/RoleBadges';
+import { SaveRole } from '@/components/jobmap/SaveRole';
+import { useTrackRoles } from '@/components/jobmap/useTrackRoles';
 import { hasFilters, mergeOptions, useRoleFilters } from '@/components/jobmap/useRoleFilters';
 import { ROW, distinctTags, filterPortals, filterRows, filtersFor, roleHref } from '@/utils/jobMapData';
 
@@ -109,6 +112,7 @@ export function JobMapBody({ children, load }) {
     [companies, active.q, workdayOnly],
   );
   const filtered = hasFilters(active);
+  const { trackedJob, save, persistError } = useTrackRoles(companies);
 
   function onFile(e) {
     const chosen = e.target.files?.[0];
@@ -124,6 +128,7 @@ export function JobMapBody({ children, load }) {
         <input ref={file} type="file" accept="application/json,.json" className="hidden" onChange={onFile} />
       </div>
       {children}
+      <JobsNotSavedAlert error={persistError} className="mb-3" />
       {notice && <p className="text-xs text-cv-muted mb-3">{notice}</p>}
       {phase === 'loading' && <p aria-live="polite" className="py-14 text-center text-sm text-cv-faint">Loading the Job Map…</p>}
       {phase === 'failed' && <LoadFailed title="Could not load the Job Map" onRetry={retry} />}
@@ -196,14 +201,20 @@ export function JobMapBody({ children, load }) {
             <>
               <ul className="space-y-1.5">
                 {shown.slice(0, more).map((r, i) => (
-                  <li key={`${r[ROW.url]}-${i}`}>
-                    <RoleRow href={roleHref(r[ROW.url])}>
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-sm font-medium text-cv-ink">{r[ROW.title]}</span>
-                        <span className="block text-xs text-cv-muted">{companies[r[ROW.company]]?.[0]} · {r[ROW.location] || 'Location not stated'} · {r[ROW.level]}{r[ROW.position] ? ` · ${r[ROW.position]}` : ''}</span>
-                        <RoleBadges row={r} activeLangs={active.langs} activeSkills={active.skills} />
-                      </span>
-                    </RoleRow>
+                  <li key={`${r[ROW.url]}-${i}`} className="flex items-start gap-2">
+                    <div className="flex-1 min-w-0">
+                      <RoleRow href={roleHref(r[ROW.url])}>
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-sm font-medium text-cv-ink">{r[ROW.title]}</span>
+                          <span className="block text-xs text-cv-muted">{companies[r[ROW.company]]?.[0]} · {r[ROW.location] || 'Location not stated'} · {r[ROW.level]}{r[ROW.position] ? ` · ${r[ROW.position]}` : ''}</span>
+                          <RoleBadges row={r} activeLangs={active.langs} activeSkills={active.skills} />
+                        </span>
+                      </RoleRow>
+                    </div>
+                    {/* A role with no usable address could not be told from the saved ones, and would be saved again and again. */}
+                    <div className="flex w-24 shrink-0 justify-end pt-2">
+                      {roleHref(r[ROW.url]) && <SaveRole job={trackedJob(r[ROW.url])} title={r[ROW.title]} onSave={() => save(r)} />}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -239,9 +250,11 @@ export function JobMap({ auth, sync }) {
     <div className="min-h-screen bg-cv-ground text-cv-body pb-20 md:pb-0">
       <AppBar active={null} account={<AuthBar {...auth} {...sync} compact />} />
       <main className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
-        <JobMapBody>
-          <AccessPanelSlot email={auth.user.email} />
-        </JobMapBody>
+        <ToastProvider>
+          <JobMapBody>
+            <AccessPanelSlot email={auth.user.email} />
+          </JobMapBody>
+        </ToastProvider>
       </main>
       <BottomTabBar />
     </div>
