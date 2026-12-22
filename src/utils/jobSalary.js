@@ -38,18 +38,39 @@ function amount(text, scaled) {
   return Number.parseFloat(grouping ? whole : `${whole}.${digits.slice(point + 1)}`);
 }
 
+const PER = '(?:\\/|\\bper\\b|\\ban?\\b)\\s*';
+// Pay by the hour, day, week or month and how many of those a working year has: the words right after the amount ('/hr',
+// 'an hour', 'ph'), or an adverb on either side of it ('Hourly: $45').
+const PAY_PERIODS = [
+  [2080, `${PER}(?:h|hrs?|hours?)\\b|^\\s*(?:hrs?|p\\.?h)\\b`, 'hourly'],
+  [260, `${PER}days?\\b|^\\s*p\\.?d\\b`, 'daily'],
+  [52, `${PER}(?:wk|week)\\b|^\\s*p\\.?w\\b`, 'weekly'],
+  [12, `${PER}(?:mo|mth|month)\\b|^\\s*(?:p\\.?m|pcm)\\b`, 'monthly'],
+].map(([perYear, after, adverb]) => [perYear, new RegExp(`${after}|\\b${adverb}\\b`, 'i'), new RegExp(`\\b${adverb}\\b`, 'i')]);
+
+/** How many times a year the amount `match` found in `text` is paid; 1 when the text beside it does not say. */
+function timesAYear(text, match) {
+  // Only the words of this amount: '$120,000 + $500 per month' is a yearly salary.
+  const beside = /[\d+,;()]/;
+  const after = text.slice(match.index + match[0].length).split(beside)[0];
+  const before = text.slice(0, match.index).split(beside).at(-1);
+  return PAY_PERIODS.find(([, says, adverb]) => says.test(after) || adverb.test(before))?.[0] ?? 1;
+}
+
 /**
- * The first amount in a salary as the user wrote it — '$150k – $200k' → 150000, '$120,000' →
- * 120000, '₹30 LPA' → 3000000, '$120-150k' → 120000 (a range's one unit) — or null when it names none ('Competitive'). Currencies are not
+ * The first amount in a salary as the user wrote it, for a year — '$150k – $200k' → 150000, '$120,000' →
+ * 120000, '₹30 LPA' → 3000000, '$120-150k' → 120000 (a range's one unit), '$45/hr' → 93600 — or null when it names
+ * none ('Competitive'). Pay by the hour or month sorted below every yearly salary. Currencies are not
  * converted: it orders a list, it does not compare offers.
  */
 export function salaryValue(text) {
-  const m = SALARY.exec(String(text ?? ''));
+  const words = String(text ?? '');
+  const m = SALARY.exec(words);
   if (!m) return null;
   const scale = SALARY_UNIT[(m[2] || m[4] || '').toLowerCase()];
   const n = amount(m[1], Boolean(scale));
   if (!Number.isFinite(n)) return null;
-  return scale ? n * scale : n * sharedGrouping(m[1], m[3]);
+  return (scale ? n * scale : n * sharedGrouping(m[1], m[3])) * timesAYear(words, m);
 }
 
 /**
