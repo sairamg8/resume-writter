@@ -13,12 +13,15 @@ import { ActiveFilters } from '@/components/jobmap/ActiveFilters';
 import { FilterSelects } from '@/components/jobmap/FilterSelects';
 import { FilterTrigger } from '@/components/jobmap/FilterTrigger';
 import { LoadFailed } from '@/components/jobmap/LoadFailed';
+import { MatchNote } from '@/components/jobmap/MatchNote';
 import { PopularTags } from '@/components/jobmap/PopularTags';
 import { PortalList } from '@/components/jobmap/PortalList';
+import { ResultsBar } from '@/components/jobmap/ResultsBar';
 import { RoleBadges } from '@/components/jobmap/RoleBadges';
 import { SaveRole } from '@/components/jobmap/SaveRole';
 import { useTrackRoles } from '@/components/jobmap/useTrackRoles';
 import { hasFilters, mergeOptions, useRoleFilters } from '@/components/jobmap/useRoleFilters';
+import { useRoleOrder } from '@/components/jobmap/useRoleOrder';
 import { ROW, distinctTags, filterPortals, filterRows, filtersFor, roleHref } from '@/utils/jobMapData';
 
 /**
@@ -88,9 +91,10 @@ export function JobMapAccessFailed({ auth, sync, onRetry }) {
 
 /**
  * The page's content for an account that may use the Job Map: the data, its filters and the list of roles.
- * `children` sit under the title; `load` gives the data's io module (useJobMapData; a test hands in another).
+ * `store` is the résumé store (a résumé orders the roles by how well they fit it). `children` sit under the title;
+ * `load` gives the data's io module (useJobMapData; a test hands in another).
  */
-export function JobMapBody({ children, load }) {
+export function JobMapBody({ store, children, load }) {
   const { phase, meta, country, pickCountry, rows, rowsPhase, notice, retry, takeFile } = useJobMapData(load);
   const [showPortals, setShowPortals] = useState(false);
   const [workdayOnly, setWorkdayOnly] = useState(false);
@@ -98,20 +102,22 @@ export function JobMapBody({ children, load }) {
   const [morePortals, setMorePortals] = useState(SHOWN);
   const { f, setVal, toggle, addCustom, clear } = useRoleFilters(() => setMore(SHOWN));
   const file = useRef(null);
-  useEffect(() => { setMore(SHOWN); }, [rows]);
 
   const companies = meta?.companies ?? NONE;
   const active = useMemo(() => filtersFor(rows, f), [rows, f]); // what the selects show, and what filters
   const tags = useMemo(() => distinctTags(rows), [rows]);
   const langOptions = useMemo(() => mergeOptions(tags.languages, active.langs), [tags, active.langs]);
   const skillOptions = useMemo(() => mergeOptions(tags.skills, active.skills), [tags, active.skills]);
-  const shown = useMemo(() => filterRows(rows, companies, active), [rows, companies, active]);
+  const order = useRoleOrder({ rows, resumes: store.appState.resumes });
+  const shown = useMemo(() => filterRows(order.ordered, companies, active), [order.ordered, companies, active]);
   const allPortals = useMemo(() => filterPortals(companies), [companies]);
   const matchingPortals = useMemo(
     () => filterPortals(companies, { q: active.q, workdayOnly }),
     [companies, active.q, workdayOnly],
   );
   const filtered = hasFilters(active);
+  // Another country, order or résumé starts at the top of its list.
+  useEffect(() => { setMore(SHOWN); }, [rows, order.sort, order.resume?.id]);
   const { trackedJob, save, persistError } = useTrackRoles(companies);
 
   function onFile(e) {
@@ -182,7 +188,7 @@ export function JobMapBody({ children, load }) {
           <PopularTags tags={tags} active={active} onToggle={toggle} />
           {filtered && <ActiveFilters active={active} setVal={setVal} onToggle={toggle} onClear={clear} />}
 
-          {rowsPhase === 'ready' && <p className="text-xs text-cv-muted mb-2">{shown.length} role{shown.length === 1 ? '' : 's'}</p>}
+          {rowsPhase === 'ready' && <ResultsBar count={shown.length} order={order} />}
 
           {rowsPhase === 'loading' ? (
             <p aria-live="polite" className="py-14 text-center text-sm text-cv-faint">Loading the roles in {country}…</p>
@@ -207,6 +213,7 @@ export function JobMapBody({ children, load }) {
                         <span className="flex-1 min-w-0">
                           <span className="block text-sm font-medium text-cv-ink">{r[ROW.title]}</span>
                           <span className="block text-xs text-cv-muted">{companies[r[ROW.company]]?.[0]} · {r[ROW.location] || 'Location not stated'} · {r[ROW.level]}{r[ROW.position] ? ` · ${r[ROW.position]}` : ''}</span>
+                          <MatchNote match={order.matches?.get(r)} />
                           <RoleBadges row={r} activeLangs={active.langs} activeSkills={active.skills} />
                         </span>
                       </RoleRow>
@@ -238,7 +245,7 @@ export function JobMapBody({ children, load }) {
 }
 
 /** Open roles across companies and countries, for the accounts the owner allowed (firestore.rules). Its data is loaded from the account, never shipped in the app. */
-export function JobMap({ auth, sync }) {
+export function JobMap({ auth, sync, store }) {
   const [attempt, setAttempt] = useState(0);
   const allowed = useJobMapAccess(auth.user, attempt);
   if (auth.authLoading) return <div className={LOADING}>Loading…</div>;
@@ -251,7 +258,7 @@ export function JobMap({ auth, sync }) {
       <AppBar active={null} account={<AuthBar {...auth} {...sync} compact />} />
       <main className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
         <ToastProvider>
-          <JobMapBody>
+          <JobMapBody store={store}>
             <AccessPanelSlot email={auth.user.email} />
           </JobMapBody>
         </ToastProvider>
