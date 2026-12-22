@@ -2,7 +2,7 @@
 // A row may also carry what the board itself says: country (ISO-2, only one we know), employer (the company's own name) and
 // posted ('YYYY-MM-DD', '' when the board does not say). A remote job whose location does not say so gets " (remote)".
 import { fetchRetry } from './retry.mjs';
-import { isoOf } from './places.mjs';
+import { countryOf, isoOf } from './places.mjs';
 const UA = 'resume-writter-jobmap/1.0';
 // net.retries: how often a busy host (429/502/503/504) is asked again, read at call time; the discovery probes set it to 0 (one fast miss).
 export const net = { retries: 2 };
@@ -18,7 +18,7 @@ export const get = async (url, deps = {}) => {
   return r.json();
 };
 
-const strip = (h = '') => h.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ');
+const strip = (h) => String(h ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ');
 
 export const post = async (url, body, deps = {}) => {
   const r = await fetchRetry(url, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': UA }, body: JSON.stringify(body) }, { timeoutMs: 20000, retries: net.retries, ...deps });
@@ -62,6 +62,29 @@ async function boardName(url) {
 
 // Workday needs a search term to page deeply, so ask for the empty search plus one term per job family.
 const QUERIES = ['', 'engineer', 'developer', 'aml kyc compliance', 'risk audit', 'finance accounting', 'analyst', 'sales', 'marketing', 'operations', 'human resources', 'legal', 'data', 'product project manager', 'customer support', 'manager'];
+const isCountry = (code) => /^[A-Z]{2}$/.test(code);
+/** "3 Locations" names no place, but the posting's path does: /job/US-CA-Santa-Clara/Engineer_R123 -> 'US'. */
+const pathCountry = ({ locationsText, externalPath }) => {
+  const [, place, title] = String(externalPath ?? '').split('/').filter(Boolean);
+  if (!title || !/^\d+ locations?$/i.test((locationsText ?? '').trim())) return '';
+  return [place, place.replace(/-+/g, ' ')].map(countryOf).find(isCountry) ?? '';
+};
+/** "Posted Yesterday", "Posted 13 Days Ago" -> a time; "Posted 30+ Days Ago" says only that it is old -> null. */
+const agoTime = (text) => {
+  const days = /today/i.test(text) ? 0 : /yesterday/i.test(text) ? 1 : /(\d+) days? ago/i.exec(text)?.[1];
+  return days === undefined ? null : Date.now() - Number(days) * 864e5;
+};
+
+// Some Greenhouse boards (Cloudflare) write how the job is done where the place belongs; the place is then in its offices.
+const NO_PLACE = /^(?:hybrid|distributed|in[- ]?office|on[- ]?site|)$/i;
+const greenhousePlace = (j) => {
+  const stated = j.location?.name ?? '';
+  if (!stated.split(';').every((part) => NO_PLACE.test(part.trim()))) return stated;
+  // an office named for a team ("AMER") says where it is in its own location
+  const offices = joined((j.offices ?? []).map((o) => (o.location && !isCountry(countryOf(o.name)) ? o.location : o.name)));
+  return offices ? markRemote(offices, /distributed/i.test(stated)) : stated;
+};
+
 // SmartRecruiters answers past offset 1000; the largest boards list about 3300 postings (SGS, Jysk). The cap only stops a runaway read.
 const SMARTRECRUITERS_CAP = 5000;
 
@@ -82,9 +105,9 @@ export const ATS = {
           first = false;
           const d = await post(`https://${host}/wday/cxs/${tenant}/${site}/jobs`, { appliedFacets: {}, limit: 20, offset: off, searchText: q }, postOpts);
           if (!d) return null;
-          queryTotal = d.total;
-          for (const j of d.jobPostings) seen.set(j.externalPath, { title: j.title, location: j.locationsText ?? '', url: `https://${host}/en-US/${site}${j.externalPath}`, team: '' });
-          if (off + 20 >= d.total) break;
+          if (off === 0) queryTotal = d.total; // later pages can answer total: 0
+          for (const j of d.jobPostings) seen.set(j.externalPath, { title: j.title, location: j.locationsText ?? '', url: `https://${host}/en-US/${site}${j.externalPath}`, team: '', ...facts({ country: pathCountry(j), posted: agoTime(j.postedOn) }) });
+          if (off + 20 >= queryTotal) break;
         }
         // Unfiltered search already returned the entire board when total <= 200; skip the 15 fallback queries.
         if (q === '' && queryTotal <= 200) break;
@@ -95,7 +118,7 @@ export const ATS = {
   workable: {
     async list(slug) {
       const d = await get(`https://apply.workable.com/api/v1/widget/accounts/${slug}?details=true`);
-      return d && (d.jobs ?? []).map((j) => ({ title: j.title, location: [j.city, j.state, j.country].filter(Boolean).join(', '), url: j.url ?? j.shortlink, team: j.department ?? '', desc: strip(j.description) }));
+      return d && (d.jobs ?? []).map((j) => ({ title: j.title, location: markRemote(joined([j.city, j.state, j.country], ', '), j.telecommuting), url: j.url ?? j.shortlink, team: j.department ?? '', desc: strip(j.description), ...facts({ country: j.country, employer: d.name, posted: j.published_on }) }));
     },
   },
   atlassian: {
@@ -107,7 +130,7 @@ export const ATS = {
   greenhouse: {
     async list(slug) {
       const d = await get(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`);
-      return d && d.jobs.map((j) => ({ title: j.title, location: j.location?.name ?? '', url: j.absolute_url, team: '', desc: strip(j.content) }));
+      return d && d.jobs.map((j) => ({ title: j.title, location: greenhousePlace(j), url: j.absolute_url, team: '', desc: strip(j.content), ...facts({ employer: j.company_name, posted: j.first_published }) }));
     },
   },
   lever: {

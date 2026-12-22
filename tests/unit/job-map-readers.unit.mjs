@@ -141,3 +141,55 @@ test('Lever: every place, the country, remote, the employer and the day', async 
   const unnamed = await withBoard(leverBoard(jobs, '<title>Not found – 404 error</title>'), () => ATS.lever.list('acme'));
   assert.ok(unnamed.rows.length === 3 && unnamed.rows.every((r) => !('employer' in r)));
 });
+
+// ---- Greenhouse, Workable, Workday ------------------------------------------------------------------------------
+
+test('Greenhouse: "Hybrid" or "Distributed" is not a place, the offices are; the employer and the day are kept', async () => {
+  const office = (name, location = null) => ({ name, location });
+  const job = (id, name, offices) => ({ title: `Role ${id}`, location: { name }, offices, absolute_url: `https://boards.greenhouse.io/acme/jobs/${id}`, content: '&lt;p&gt;Python&lt;/p&gt;', company_name: 'Acme ', first_published: '2026-02-15T11:14:49-05:00' });
+  const jobs = [
+    job(1, 'Hybrid', [office('Austin, TX', 'Austin, TX, United States'), office('Lisbon, Portugal')]),
+    job(2, 'Distributed', [office('Remote India')]),
+    job(3, 'Distributed; Hybrid', [office('AMER', 'United States')]),
+    job(4, 'In-Office', []),
+    job(5, 'Oslo, Norway', [office('Austin, TX')]),
+    job(6, 'Remote', [office('Austin, TX')]),
+  ];
+  const { rows } = await withBoard(() => ({ jobs }), () => ATS.greenhouse.list('acme'));
+  assert.deepEqual(rows.map((r) => r.location), ['Austin, TX; Lisbon, Portugal', 'Remote India', 'United States (remote)', 'In-Office', 'Oslo, Norway', 'Remote']);
+  assert.ok(rows.every((r) => r.employer === 'Acme' && r.posted === '2026-02-15' && !('country' in r)));
+});
+
+test('Workable: the country, the employer, remote and the day are kept', async () => {
+  const job = { title: 'ML Engineer', city: 'Paris', state: 'Île-de-France', country: 'France', url: 'https://apply.workable.com/j/AB12', department: 'Open Source', description: '<p>PyTorch</p>', published_on: '2026-02-20', telecommuting: true };
+  const { rows } = await withBoard(() => ({ name: 'Acme', jobs: [job, { ...job, telecommuting: false }] }), () => ATS.workable.list('acme'));
+  assert.deepEqual(rows[0], { title: 'ML Engineer', location: 'Paris, Île-de-France, France (remote)', url: 'https://apply.workable.com/j/AB12', team: 'Open Source', desc: ' PyTorch ', country: 'FR', employer: 'Acme', posted: '2026-02-20' });
+  assert.equal(rows[1].location, 'Paris, Île-de-France, France');
+});
+
+const WORKDAY = 'acme.wd5.myworkdayjobs.com|acme|Careers';
+const wdJob = (path, locationsText, postedOn) => ({ title: 'Engineer', externalPath: path, locationsText, postedOn });
+
+test('Workday: a later page that says total 0 does not end the search', async () => {
+  const pages = (_url, { offset }) => ({ total: offset ? 0 : 50, jobPostings: Array.from({ length: offset === 40 ? 10 : 20 }, (_, i) => wdJob(`/job/Oslo/Engineer_R${offset + i}`, 'Oslo, Norway', 'Posted Today')) });
+  const { rows, calls } = await withBoard(pages, () => ATS.workday.list(WORKDAY, { sleep: async () => {} }));
+  assert.equal(rows.length, 50);
+  assert.equal(calls.length, 3);
+});
+
+test('Workday: "3 Locations" takes its country from the posting path, and the posted text becomes a day', async () => {
+  const jobPostings = [
+    wdJob('/job/US-CA-Santa-Clara/Engineer_R1', '3 Locations', 'Posted 13 Days Ago'),
+    wdJob('/job/India-Pune/Engineer_R2', '2 Locations', 'Posted Yesterday'),
+    wdJob('/job/Kuala-Lumpur/Engineer_R3', '2 Locations', 'Posted Today'),
+    wdJob('/job/Main-Campus/Engineer_R4', '2 Locations', 'Posted 30+ Days Ago'),
+    wdJob('/job/Oslo/Engineer_R5', 'Oslo, Norway', undefined),
+    wdJob('/job/Berlin-Engineer_R6', '2 Locations', 'Posted 1 Day Ago'),
+  ];
+  const before = Date.now();
+  const { rows } = await withBoard(() => ({ total: 6, jobPostings }), () => ATS.workday.list(WORKDAY, { sleep: async () => {} }));
+  assert.deepEqual(rows.map((r) => r.country), ['US', 'IN', 'MY', undefined, undefined, undefined]);
+  assert.equal(rows[0].location, '3 Locations');
+  const ago = (n) => [isoDay(before - n * DAY), isoDay(Date.now() - n * DAY)]; // two, should midnight pass meanwhile
+  [13, 1, 0, null, null, 1].forEach((n, i) => (n === null ? assert.equal(rows[i].posted, '') : assert.ok(ago(n).includes(rows[i].posted), `${i}: ${rows[i].posted}`)));
+});
