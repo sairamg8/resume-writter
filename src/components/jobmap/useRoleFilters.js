@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import { useSessionState } from '@/hooks/useSessionState';
 
 /** No filter: every role of the country. `match` is how several languages (or several skills) combine: any of them, or all. */
 export const EMPTY_FILTERS = { fn: '', level: '', track: '', q: '', skills: [], langs: [], remote: false, match: 'any' };
+
+const isList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+
+/** Whether `f`, read back from the tab's storage, is a set of filters this page can apply. */
+export const areFilters = (f) => Boolean(f) && typeof f === 'object'
+  && ['fn', 'level', 'track', 'q'].every((k) => typeof f[k] === 'string')
+  && isList(f.skills) && isList(f.langs) && typeof f.remote === 'boolean' && ['any', 'all'].includes(f.match);
 
 /** Whether any filter is in force. */
 export const hasFilters = (f) => Boolean(
@@ -15,9 +22,12 @@ export function mergeOptions(detected, selected) {
   return [...custom, ...detected];
 }
 
-/** The page's filters and the ways to change them; `onChange` runs with each change (the list goes back to its first page). */
+/**
+ * The page's filters and the ways to change them; `onChange` runs with each change (the list goes back to its first
+ * page). Kept for the tab's session, the search too: opening another page and coming Back, or a reload, lost them.
+ */
 export function useRoleFilters(onChange) {
-  const [f, setF] = useState(EMPTY_FILTERS);
+  const [f, setF] = useSessionState('cpwtcv_jobmap_filters', EMPTY_FILTERS, areFilters);
   const change = (update) => { setF(update); onChange(); };
   return {
     f,

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSessionState } from '@/hooks/useSessionState';
 import { checkData, startCountry } from '@/utils/jobMapData';
 
 const NO_ROWS = [];
@@ -40,7 +41,8 @@ async function readFile(file) {
 export function useJobMapData(load = loadIo) {
   const [{ phase, meta }, setIndex] = useState({ phase: 'loading', meta: null });
   // The country picked in the select; until one is (or when the data no longer has it) the page starts on the data's own.
-  const [picked, pickCountry] = useState(null);
+  // Kept for the tab's session: Back to the page, or a reload, started on the first country again.
+  const [picked, pickCountry] = useSessionState('cpwtcv_jobmap_country', null, (v) => typeof v === 'string' && /^[A-Z]+$/.test(v));
   const [list, setList] = useState(NO_LIST);
   const [notice, setNotice] = useState('');
   // Newer data was found missing once and the meta asked for again: found missing again, the list has failed.
