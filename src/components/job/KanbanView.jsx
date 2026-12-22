@@ -1,11 +1,12 @@
 import { memo, useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowRightLeft, Briefcase, CheckSquare, ExternalLink, MapPin, Plus, SearchX, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, Briefcase, CheckSquare, ExternalLink, MapPin, Plus, Trash2 } from 'lucide-react';
 import {
   DndContext, DragOverlay, MouseSensor, TouchSensor, useSensor, useSensors,
   useDroppable, useDraggable,
 } from '@dnd-kit/core';
 import { JOB_STATUSES } from '@/constants/jobs';
 import { Avatar, Button, DatePill, EmptyState, IconButton, Menu, cx } from '@/components/ui';
+import { JobFilterNoMatch } from '@/components/job/JobFilterNoMatch';
 import { hasRichText, richTextToPlain, safeHref } from '@/utils/richText';
 import { JOB_DRAG_INSTRUCTIONS, openOnKey } from '@/utils/cardKeys';
 import { formatShortDay } from '@/utils/uiFormat';
@@ -195,12 +196,7 @@ export function KanbanView({ jobs, updateJob, onNavigate, onDelete, scrollToStat
 
   if (jobs.length === 0) {
     return filtering ? (
-      <EmptyState
-        icon={SearchX}
-        title="No jobs match"
-        description="Nothing matches the search or status filter."
-        action={onClearFilters && <Button onClick={onClearFilters}>Clear filters</Button>}
-      />
+      <JobFilterNoMatch onClear={onClearFilters} />
     ) : (
       <EmptyState
         icon={Briefcase}

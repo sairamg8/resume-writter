@@ -1,4 +1,5 @@
 import { ExternalLink, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
+import { JobFilterNoMatch } from '@/components/job/JobFilterNoMatch';
 import { StatusBadge } from '@/components/job/StatusBadge';
 import { Avatar, DatePill, IconButton } from '@/components/ui';
 import { deadlineState } from '@/utils/dates';
@@ -30,7 +31,12 @@ const COLS = [
 /** A sort saved earlier in the tab is restored only while it names the default or a column still here. */
 const validSort = s => Boolean(s) && (s.key === DEFAULT_SORT.key || COLS.some(c => c.key === s.key)) && (s.dir === 'asc' || s.dir === 'desc');
 
-export function ListView({ jobs, resumes, onNavigate, onDelete }) {
+/**
+ * The jobs as a table that sorts by any column. With no row to show, `filtering` (a search or a filter
+ * matched nothing) puts the Board's "No jobs match" and its `onClearFilters` in the table's place: the
+ * table's own words said to add a job, and named filters it had no button to clear.
+ */
+export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = false, onClearFilters }) {
   // Kept for the tab's session: opening a job and coming back put the list in its default order (J-30).
   const [sort, setSort] = useSessionState('cpwtcv_jobs_sort', DEFAULT_SORT, validSort);
 
@@ -41,6 +47,8 @@ export function ListView({ jobs, resumes, onNavigate, onDelete }) {
 
   // Each column by its own kind — status in pipeline order, salary by amount, blanks last (J-18).
   const sorted = sortJobs(jobs, sort.key, sort.dir);
+
+  if (filtering && jobs.length === 0) return <JobFilterNoMatch onClear={onClearFilters} />;
 
   return (
     <div className="overflow-x-auto rounded-cv-card border border-cv-hairline bg-cv-surface">
@@ -184,7 +192,7 @@ export function ListView({ jobs, resumes, onNavigate, onDelete }) {
             <tr>
               <td colSpan={12} className="px-4 py-16 text-center">
                 <p className="mb-1 text-sm text-ink-subtle">No jobs here</p>
-                <p className="text-[13px] text-ink-subtlest">Add one with “Add job” at the top, or clear the filters.</p>
+                <p className="text-[13px] text-ink-subtlest">Add one with “Add job” at the top.</p>
               </td>
             </tr>
           )}

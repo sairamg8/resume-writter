@@ -5,12 +5,13 @@ import { useJobStore } from '@/hooks/useJobStore';
 import { useToday } from '@/hooks/useToday';
 import { useSessionState } from '@/hooks/useSessionState';
 import { JOB_STATUSES } from '@/constants/jobs';
-import { Button, IconButton, Menu, SearchInput, cx, useConfirmOptional, useToast, useUrlState } from '@/components/ui';
+import { Button, IconButton, Menu, SearchInput, useConfirmOptional, useToast, useUrlState } from '@/components/ui';
 import { tabClass } from '@/components/ui/Tabs.jsx';
 import { PageHeader } from '@/components/shell';
 import { KanbanView } from '@/components/job/KanbanView';
 import { ListView } from '@/components/job/ListView';
 import { JobSummary } from '@/components/job/JobSummary';
+import { JobFilterChips } from '@/components/job/JobFilterChips';
 import { useOpenJobForm } from '@/components/job/JobFormOpen';
 import { CareerHistoryPanel } from '@/components/CareerHistoryPanel';
 import { RecoveryNotice } from '@/components/RecoveryNotice';
@@ -130,9 +131,11 @@ export function JobTracker({ store }) {
   }
 
   // Kept while nothing it reads changes (a page render for another reason does not filter again).
+  // What the search keeps, which the filter chips count, then what the chips keep of it.
+  const found = useMemo(() => filterJobs(jobs, { q: search }), [jobs, search]);
   const filteredJobs = useMemo(
-    () => filterJobs(jobs, { q: search, statuses: filterStatus ? [filterStatus] : [] }),
-    [jobs, search, filterStatus, today],
+    () => filterJobs(found, { statuses: filterStatus ? [filterStatus] : [] }),
+    [found, filterStatus, today],
   );
   const counts = jobStats(jobs); // the definitions, tested: src/utils/jobQuery.js
   const stats = [
@@ -142,6 +145,9 @@ export function JobTracker({ store }) {
     { label: 'Offers', value: counts.offers },
   ];
   const filtering = Boolean(search.trim() || filterStatus);
+  // For the Board and the List with nothing to show. A search left from earlier over no jobs at all is
+  // not one that matched nothing: clearing it would show nothing more.
+  const noMatch = { filtering: filtering && jobs.length > 0, onClearFilters: () => { setSearch(''); setFilterStatus(''); } };
   // The entry is marked: deleting the job from its page steps back to this one (JobDetail), not to a job that is gone.
   const open = id => navigate(`/jobs/${encodeURIComponent(id)}`, { state: { fromTracker: true } });
 
@@ -204,29 +210,7 @@ export function JobTracker({ store }) {
               size="sm"
               className="mr-1 w-full sm:w-72"
             />
-            {JOB_STATUSES.map(s => {
-              const count = jobs.filter(j => j.status === s.id).length;
-              if (!count) return null;
-              const on = filterStatus === s.id;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setFilterStatus(prev => prev === s.id ? '' : s.id)}
-                  className={cx(
-                    'inline-flex h-8 shrink-0 items-center gap-1.5 rounded px-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-brand/60',
-                    on ? 'bg-brand-subtle text-brand hover:bg-brand-subtle-hover' : 'text-ink-subtle hover:bg-neutral-fill hover:text-ink',
-                  )}
-                >
-                  <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: s.color }} />
-                  {s.label} {count}
-                </button>
-              );
-            })}
-            {filterStatus && (
-              <button type="button" onClick={() => setFilterStatus('')} className="h-8 rounded px-2.5 text-sm font-medium text-ink-subtle hover:text-ink hover:underline">Clear</button>
-            )}
+            <JobFilterChips jobs={jobs} found={found} status={filterStatus} onStatus={setFilterStatus} />
             <span className="ml-auto flex items-center gap-4">
               {filtering && <span className="text-[13px] text-ink-subtlest">{filteredJobs.length} result{filteredJobs.length !== 1 ? 's' : ''}</span>}
               <span className="hidden items-center gap-3 md:flex" aria-label="Totals">
@@ -241,13 +225,11 @@ export function JobTracker({ store }) {
           </div>
           <div className="min-h-0 flex-1 px-4 pb-6 md:px-8">
             {view === 'list' ? (
-              <ListView jobs={filteredJobs} resumes={resumes} onNavigate={open} onDelete={confirmDelete} />
+              <ListView jobs={filteredJobs} resumes={resumes} onNavigate={open} onDelete={confirmDelete} {...noMatch} />
             ) : (
               <KanbanView
                 jobs={filteredJobs} updateJob={moveStatus} onNavigate={open} onDelete={confirmDelete} scrollToStatus={filterStatus}
-                // A search left from earlier over no jobs at all: clearing it would show nothing more.
-                filtering={filtering && jobs.length > 0}
-                onClearFilters={() => { setSearch(''); setFilterStatus(''); }}
+                {...noMatch}
                 onAdd={addJob}
               />
             )}
