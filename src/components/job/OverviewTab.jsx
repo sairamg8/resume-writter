@@ -3,6 +3,7 @@ import { JOB_SOURCES, WORK_MODES } from '@/constants/jobs';
 import { BOX, Field } from '@/components/job/Field';
 import { Pipeline } from '@/components/job/Pipeline';
 import { StatusHistory } from '@/components/job/StatusHistory';
+import { useToday } from '@/hooks/useToday';
 import { deadlineState } from '@/utils/dates';
 import { isOpen, linkedResume, resumeChoices } from '@/utils/jobQuery';
 import { editorPath } from '@/utils/letters';
@@ -51,6 +52,7 @@ function Choice({ label, value, options, onChange, icon: Icon }) {
 }
 
 export function OverviewTab({ job, set, resumes, navigate }) {
+  useToday(); // drawn again when the day changes: 'Coming up soon!' is not kept past the deadline's midnight
   const isTerminal = CLOSED.includes(job.status);
   const isOnHold = job.status === 'on_hold';
   const resumeLink = linkedResume(job, resumes);
