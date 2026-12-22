@@ -34,6 +34,30 @@ export function filterPortals(companies = [], { q = '', workdayOnly = false } = 
 
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 
+/** Job boards that put the employer's own board name first in the path: "greenhouse.io/databricks/jobs/1". */
+const BOARD_HOST = /(?:^|\.)(?:greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com)$/i;
+const WORKDAY_HOST = /(?:^|\.)myworkdayjobs\.com$/i;
+
+/**
+ * The words of a posting's address that describe the role: its path, decoded, with spaces for separators. The host,
+ * the query and the parts of the path that name the employer (a job board's first part, the one after "companies",
+ * all but the last on Workday) are left out: with them every role of Databricks, MongoDB or Figma was tagged with
+ * its employer's name as a skill, and every role on a ".ai" site as AI / ML. '' for no address. The crawler
+ * (tools/job-map) reads an address by the same rule.
+ */
+export function roleWords(url) {
+  let address;
+  try { address = new URL(String(url ?? '').trim()); } catch { return ''; }
+  let parts = address.pathname.split('/').filter(Boolean);
+  if (WORKDAY_HOST.test(address.hostname)) parts = parts.slice(-1);
+  else {
+    if (BOARD_HOST.test(address.hostname)) parts = parts.slice(1);
+    const at = parts.indexOf('companies');
+    if (at >= 0) parts.splice(at + 1, 1);
+  }
+  return parts.map(safeDecode).join(' ').replace(/[-_/+\s]+/g, ' ').trim();
+}
+
 const REMOTE_RX = /\b(remote|anywhere|worldwide|work from home|wfh)\b/i;
 
 /** True when a row's location or title marks it as remote-friendly. */
@@ -46,14 +70,13 @@ const tagCache = new WeakMap();
 /**
  * Extracted `{ skills, langs, progLangs, spokenLangs, slug, searchText, tagSet }` for a row, cached per row object.
  * Merges pre-extracted tags (`r[ROW.skills]`, `r[ROW.langs]` from `build-data.mjs`) with live extraction
- * from title, decoded URL slug, track and position so 9-field rows in Firestore work seamlessly too.
+ * from title, the words of the address (roleWords), track and position so 9-field rows in Firestore work seamlessly too.
  */
 export function rowTags(r) {
   const hit = tagCache.get(r);
   if (hit) return hit;
 
-  const url = String(r[ROW.url] ?? '');
-  const slug = safeDecode(url).replace(/[-_/+]+/g, ' ');
+  const slug = roleWords(r[ROW.url]);
   const extracted = extractTagsFromText({
     title: r[ROW.title] ?? '',
     slug,
@@ -172,7 +195,7 @@ function termsTest(terms, match) {
 
 /**
  * Rows that pass the filters.
- * `q` matches every word across title, company, location, decoded URL slug, stack, position, skills and languages.
+ * `q` matches every word across title, company, location, the words of the address, stack, position, skills and languages.
  * `skills` and `langs` filter by selected/custom skills and languages (`match`: `'any'` | `'all'` within each group, combined with AND).
  */
 export function filterRows(rows, companies, { fn = '', level = '', track = '', q = '', skills = [], langs = [], remote = false, match = 'any' } = {}) {
