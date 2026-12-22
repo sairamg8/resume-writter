@@ -7,6 +7,7 @@ import { Avatar, Button, DatePill, EmptyState, IconButton, Menu, ProgressBar, Ta
 import { tabClass } from '@/components/ui/Tabs.jsx';
 import { PageHeader } from '@/components/shell';
 import { StatusMenu } from '@/components/tracker/Lozenge';
+import { Excitement } from '@/components/job/Excitement';
 import { TasksTab } from '@/components/job/TasksTab';
 import { OverviewTab } from '@/components/job/OverviewTab';
 import { NotesTab } from '@/components/job/NotesTab';
@@ -55,7 +56,7 @@ function Row({ label, children }) {
  * One job, laid out like a tracker issue: the company and role with the page's actions (edit,
  * open the posting, delete), the Overview · Tasks · Notes tabs on the left, and on the right the
  * status button and the Details box (applied, deadline, follow-up, location, work mode, salary,
- * contact, source, résumé), the tasks' progress and when it was created and updated.
+ * contact, source, résumé, excitement), the tasks' progress and when it was created and updated.
  */
 export function JobDetail({ store }) {
   const { id } = useParams();
@@ -206,6 +207,7 @@ export function JobDetail({ store }) {
               <Row label="Contact">{job.contact}</Row>
               <Row label="Source">{nameIn(JOB_SOURCES, job.source)}</Row>
               <Row label="Résumé">{link.state === 'linked' ? (link.resume.name || 'Untitled') : link.state === 'deleted' ? 'Résumé deleted' : null}</Row>
+              <Excitement value={job.excitement} onChange={(v) => set('excitement', v)} />
             </div>
             {todos.length > 0 && (
               <div className="border-t border-cv-hairline px-3 py-3">
