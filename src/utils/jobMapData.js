@@ -3,7 +3,7 @@
 // (tests/unit/job-map.unit.mjs). The rows are written by tools/job-map/build-data.mjs.
 
 import { safeHref } from './richText.js';
-import { extractTagsFromText, isSpokenLanguage } from './jobMapTags.js';
+import { extractTagsFromText, isKnownTag, isSpokenLanguage } from './jobMapTags.js';
 
 /** A row's fields, by position (build-data.mjs). `skills` and `langs` are optional (rows built earlier have 9 fields). */
 export const ROW = { company: 0, fn: 1, track: 2, level: 3, title: 4, location: 5, url: 6, position: 7, careers: 8, skills: 9, langs: 10 };
@@ -44,7 +44,7 @@ export function isRemoteRow(r) {
 const tagCache = new WeakMap();
 
 /**
- * Extracted `{ skills, langs, progLangs, spokenLangs, slug, searchText }` for a row, cached per row object.
+ * Extracted `{ skills, langs, progLangs, spokenLangs, slug, searchText, tagSet }` for a row, cached per row object.
  * Merges pre-extracted tags (`r[ROW.skills]`, `r[ROW.langs]` from `build-data.mjs`) with live extraction
  * from title, decoded URL slug, track and position so 9-field rows in Firestore work seamlessly too.
  */
@@ -69,7 +69,9 @@ export function rowTags(r) {
   const spokenLangs = langs.filter((l) => isSpokenLanguage(l));
   const searchText = `${r[ROW.title] ?? ''} ${r[ROW.location] ?? ''} ${slug} ${r[ROW.track] ?? ''} ${r[ROW.position] ?? ''} ${skills.join(' ')} ${langs.join(' ')}`.toLowerCase();
 
-  const result = { skills, langs, progLangs, spokenLangs, slug, searchText };
+  const tagSet = new Set([...skills, ...langs].map((t) => t.toLowerCase()));
+
+  const result = { skills, langs, progLangs, spokenLangs, slug, searchText, tagSet };
   tagCache.set(r, result);
   return result;
 }
@@ -145,14 +147,27 @@ export function filtersFor(rows, f) {
   return out;
 }
 
-function matchesTermList(r, tags, terms, match) {
-  if (!terms || terms.length === 0) return true;
-  const tagSet = new Set([...tags.skills, ...tags.langs].map((t) => t.toLowerCase()));
-  const check = (term) => {
-    const t = String(term).trim().toLowerCase();
-    return Boolean(t) && (tagSet.has(t) || tags.searchText.includes(t));
-  };
-  return match === 'all' ? terms.every(check) : terms.some(check);
+const escapeRx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * What a picked or typed language or skill asks of a row's tags (rowTags). One of the known labels (jobMapTags) is
+ * matched against the tags alone: looked for in the text as well, "Go" was in "good" and "Mongo", "R" in nearly
+ * every title, and a chip that said "Go 5" listed 2,265 roles. Anything else the user typed ("Catalan") has no tag
+ * of its own to go by, so it also matches as whole words of the role's text.
+ */
+function termTest(term) {
+  const t = String(term).trim().toLowerCase();
+  if (!t) return () => false;
+  if (isKnownTag(t)) return (tags) => tags.tagSet.has(t);
+  const words = new RegExp(`(?<![\\p{L}\\p{N}])${t.split(/\s+/).map(escapeRx).join('\\s+')}(?![\\p{L}\\p{N}])`, 'u');
+  return (tags) => tags.tagSet.has(t) || words.test(tags.searchText);
+}
+
+/** `terms` as one test of a row's tags: any of them, or with `match` 'all' every one; null when there are none. */
+function termsTest(terms, match) {
+  if (!Array.isArray(terms) || terms.length === 0) return null;
+  const tests = terms.map(termTest);
+  return match === 'all' ? (tags) => tests.every((has) => has(tags)) : (tags) => tests.some((has) => has(tags));
 }
 
 /**
@@ -162,8 +177,8 @@ function matchesTermList(r, tags, terms, match) {
  */
 export function filterRows(rows, companies, { fn = '', level = '', track = '', q = '', skills = [], langs = [], remote = false, match = 'any' } = {}) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hasSkills = Array.isArray(skills) && skills.length > 0;
-  const hasLangs = Array.isArray(langs) && langs.length > 0;
+  const hasSkills = termsTest(skills, match);
+  const hasLangs = termsTest(langs, match);
 
   return rows.filter((r) => {
     if (fn && r[ROW.fn] !== fn) return false;
@@ -174,8 +189,8 @@ export function filterRows(rows, companies, { fn = '', level = '', track = '', q
     const needTags = hasSkills || hasLangs || words.length > 0;
     if (!needTags) return true;
     const tags = rowTags(r);
-    if (hasSkills && !matchesTermList(r, tags, skills, match)) return false;
-    if (hasLangs && !matchesTermList(r, tags, langs, match)) return false;
+    if (hasSkills && !hasSkills(tags)) return false;
+    if (hasLangs && !hasLangs(tags)) return false;
     if (!words.length) return true;
     const companyName = (companies[r[ROW.company]]?.[0] ?? '').toLowerCase();
     return words.every((w) => tags.searchText.includes(w) || companyName.includes(w));
