@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boardEmployer, boardKey, cleanEmployer, isInternalBoard, namesOverlap, sameEmployer } from '../../tools/job-map/employers.mjs';
+import { assembleDiscovery, mergeDiscovered, probeCompany, siteLabel } from '../../tools/job-map/discovery.mjs';
 
 test('cleanEmployer: what a board adds to its company\'s name goes, the name stays', () => {
   for (const [raw, name] of [
@@ -44,4 +45,58 @@ test('isInternalBoard and boardKey', () => {
   assert.equal(isInternalBoard(undefined), false);
   assert.equal(boardKey({ ats: 'lever', slug: ' Acme ' }), boardKey({ ats: 'lever', slug: 'acme' }));
   assert.notEqual(boardKey({ ats: 'lever', slug: 'acme' }), boardKey({ ats: 'ashby', slug: 'acme' }));
+});
+
+// ---------------------------------------------------------------- the same guess when discovery makes it
+
+test('siteLabel: the registered part of a website, not its first host label', () => {
+  for (const [site, label] of [
+    ['https://new.acme.com/en', 'acme'], ['https://corp.sheseido.com', 'sheseido'], ['https://acme.co.uk', 'acme'], ['https://www.acme.com.br/', 'acme'], ['https://careers.acme.co.jp', 'acme'], ['http://www.acme.de', 'acme'],
+    ['https://acme.com', 'acme'], ['https://www.or.at', 'or'], ['https://acme.notion.site/', 'acme'], ['https://acme.bank.in', 'acme'], ['acme', ''], ['', ''], [undefined, ''], ['http://127.0.0.1/', ''], ['http://localhost/', ''],
+  ]) assert.equal(siteLabel(site), label, String(site));
+});
+
+/** Job platforms that answer from {slug: rows}; what is asked is noted. */
+const platforms = (greenhouse, lever = {}) => {
+  const asked = [];
+  const of = (name, all) => ({ list: async (slug) => { asked.push(`${name}/${slug}`); if (all[slug] === 'down') throw new Error('429'); return all[slug] ?? null; } });
+  return { boards: { greenhouse: of('greenhouse', greenhouse), lever: of('lever', lever) }, asked };
+};
+const META = { category: 'startup', hq: 'us', src: 'yc', website: 'https://agency.example', size: 12 };
+
+test('probeCompany: the first board that is the company\'s own, or does not say, is taken with what is known of it', async () => {
+  const p = platforms({ acme: [{ employer: 'Acme Inc' }] });
+  assert.deepEqual(await probeCompany('Acme', ['acme'], META, p.boards), { board: { name: 'Acme', tier: 0, ats: 'greenhouse', slug: 'acme', ...META }, others: [] });
+  assert.deepEqual(p.asked, ['greenhouse/acme'], 'and nothing more is asked');
+  assert.equal((await probeCompany('Acme Two', [], META, platforms({ acmetwo: [{}] }).boards)).board.slug, 'acmetwo');
+});
+
+test('probeCompany: a board that names another company is recorded under that name, without the guessed company\'s details', async () => {
+  const r = await probeCompany('Agency', [], META, platforms({ agency: [{ employer: 'Meridian Jobs' }] }).boards);
+  assert.deepEqual(r, { board: null, others: [{ name: 'Meridian', ats: 'greenhouse', slug: 'agency', src: 'yc' }] });
+  const near = await probeCompany('Figura AI', ['figura'], META, platforms({ figura: [{ employer: 'Figura' }] }).boards);
+  assert.deepEqual(near.others, [{ name: 'Figura', ats: 'greenhouse', slug: 'figura', src: 'yc', category: 'startup' }], 'a shorter form of the name keeps its category');
+});
+
+test('probeCompany: the search goes on past another company\'s board, an internal one, an empty one and one that fails', async () => {
+  const p = platforms({ agency: [{ employer: 'Meridian' }], 'the-agency': 'down', theagency: [{ employer: 'X Internal Job Board (Approval Needed for Use)' }] }, { agency: [], 'the-agency': [{ employer: 'The Agency' }] });
+  const r = await probeCompany('The Agency', ['agency'], META, p.boards);
+  assert.deepEqual([r.board.ats, r.board.slug, r.others.length], ['lever', 'the-agency', 1]);
+  assert.deepEqual(await probeCompany('Nobody', ['', 'x'], META, platforms({}).boards), { board: null, others: [] });
+});
+
+test('mergeDiscovered: a stored company whose board is another\'s becomes that company, with none of the old details', () => {
+  const stored = [{ name: 'Agency', tier: 0, ats: 'greenhouse', slug: 'agency', ...META }, { name: 'Acme', tier: 0, ats: 'lever', slug: 'acme', ...META }];
+  const r = mergeDiscovered(stored, { boards: [{ name: 'Meridian', ats: 'greenhouse', slug: 'agency', src: 'yc' }, { name: 'Acme Inc', ats: 'lever', slug: 'acme', src: 'yc' }, { name: 'Newfound', ats: 'lever', slug: 'n', src: 'yc' }] });
+  assert.deepEqual(r.companies[0], { name: 'Meridian', ats: 'greenhouse', slug: 'agency', src: 'yc', tier: 0, category: 'other', hq: '' });
+  assert.deepEqual([r.companies[1].name, r.companies[1].website, r.companies[1].category], ['Acme Inc', META.website, 'startup'], 'a new spelling of the same name keeps them');
+  assert.deepEqual(r.companies[2], { name: 'Newfound', ats: 'lever', slug: 'n', src: 'yc', tier: 0, category: 'other', hq: '' });
+});
+
+test('assembleDiscovery: the guessed company goes to the unresolved list, its board to the company it names', () => {
+  const stats = { ycHiring: 1495, wikipediaRows: 439, wikidataTotal: 4678, wikidataCountries: 27, aggregatorRows: 2614 };
+  const previous = { discovered: [{ name: 'Agency', tier: 0, ats: 'greenhouse', slug: 'agency', ...META }], unresolved: [], aggJobs: [] };
+  const out = assembleDiscovery({ previous, found: { boards: [{ name: 'Meridian', ats: 'greenhouse', slug: 'agency', src: 'yc' }], aggregators: [], unresolved: [{ name: 'Agency', tier: 0, ...META }], aggJobs: [] }, stats });
+  assert.deepEqual(out.discovered.map((e) => e.name), ['Meridian']);
+  assert.deepEqual(out.unresolved.map((e) => e.name), ['Agency']);
 });

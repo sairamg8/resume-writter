@@ -14,7 +14,13 @@ const pool = async (items, n, fn) => { const q = [...items]; await Promise.all(A
 
 const companies = new Map();
 for (const c of read('companies.json')) companies.set(c.name.toLowerCase(), { ...c, src: c.src ?? 'curated' });
-for (const c of read('discovered.json')) if (!companies.has(c.name.toLowerCase())) companies.set(c.name.toLowerCase(), c);
+// Discovery can find a board that names a company listed above (a guess for another one hit it): that company gets it as well.
+const second = [];
+for (const c of read('discovered.json')) {
+  const listed = companies.get(c.name.toLowerCase());
+  if (!listed) companies.set(c.name.toLowerCase(), c);
+  else second.push([listed, c]);
+}
 for (const c of read('careers-results.json')) {
   const k = c.name.toLowerCase();
   if (companies.has(k)) { const h = companies.get(k); h.careers ??= c.careersUrl; continue; }
@@ -28,12 +34,12 @@ const list = [...companies.values()];
 for (const c of list) c.open = 0;
 // Several companies can be listed with one board (it was guessed from a name or a website): it is read once, and creditBoards() finds its owner.
 const boards = new Map();
-for (const c of list) {
-  if (!c.ats || c.ats === 'aggregator' || !ATS[c.ats]) continue;
-  if (c.ats === 'workday' && !c.slug) continue;
-  const k = boardKey(c);
-  if (!boards.has(k)) boards.set(k, { ats: c.ats, slug: c.slug, claimants: [], employer: '', jobs: [], open: 0 });
-  boards.get(k).claimants.push(c);
+for (const [c, { ats, slug }] of [...list.map((c) => [c, c]), ...second]) {
+  if (!ats || ats === 'aggregator' || !ATS[ats]) continue;
+  if (ats === 'workday' && !slug) continue;
+  const k = boardKey({ ats, slug });
+  if (!boards.has(k)) boards.set(k, { ats, slug, claimants: [], employer: '', jobs: [], open: 0 });
+  if (!boards.get(k).claimants.includes(c)) boards.get(k).claimants.push(c);
 }
 const plain = [...boards.values()].filter((b) => b.ats !== 'workday');
 const workday = [...boards.values()].filter((b) => b.ats === 'workday');

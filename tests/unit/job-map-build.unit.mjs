@@ -101,3 +101,13 @@ test('a company whose board was read does not also list its feed roles', () => {
   const { db } = build({ companies: [co('Wrong Guess', 'nord')], boards: { nord: [role(1, { employer: 'Nordlicht' })] }, agg: [feedRow('Nordlicht'), feedRow('Elsewhere')] });
   assert.deepEqual(db.jobs.map((j) => [j.company, j.url]), [['Nordlicht', 'https://x.example/1'], ['Elsewhere', 'https://f.example/Elsewhere']]);
 });
+
+test('a board discovery stored under a company the curated list has too is read for that company', () => {
+  const { db } = build({
+    companies: [co('Kilter', null), co('Doubled', 'd1')],
+    discovered: [{ name: 'Kilter', ats: 'lever', slug: 'k', src: 'yc' }, { name: 'doubled', ats: 'lever', slug: 'd2', src: 'yc' }],
+    boards: { k: [role(1, { employer: 'Kilter' })], d1: [role(2)], d2: [role(3, { employer: 'Doubled' })] },
+  });
+  assert.deepEqual(db.jobs.map((j) => j.company).sort(), ['Doubled', 'Doubled', 'Kilter']);
+  assert.deepEqual([companyOf(db, 'Kilter').ats, companyOf(db, 'Kilter').category, companyOf(db, 'Doubled').slug], ['lever', 'fintech', 'd1']);
+});

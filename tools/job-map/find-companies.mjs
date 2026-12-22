@@ -11,7 +11,7 @@ import { countryOf } from './lib.mjs';
 import { feedRole, healFeedRow, readFeeds } from './aggregators.mjs';
 import { fetchWikidata } from './wikidata.mjs';
 import { fetchRetry } from './retry.mjs';
-import { assembleDiscovery, parsePrevious, SOURCE_FLOORS } from './discovery.mjs';
+import { assembleDiscovery, parsePrevious, probeCompany, siteLabel, SOURCE_FLOORS } from './discovery.mjs';
 
 // Thousands of probes: a miss costs nothing now that the merge keeps earlier finds, and a persistent 429 must not cost 3 requests and seconds per probe.
 net.retries = 0;
@@ -33,30 +33,24 @@ const prior = (f) => {
 const previous = { discovered: prior('discovered.json'), unresolved: prior('unresolved.json'), aggJobs: prior('jobs-agg.json').map(healFeedRow) };
 const pool = async (items, n, fn) => { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = q.shift()); ) await fn(x); })); };
 const known = new Set(JSON.parse(readFileSync(new URL('./companies.json', import.meta.url), 'utf8')).map((c) => c.name.toLowerCase()));
-const PROBE = ['greenhouse', 'lever', 'ashby', 'workable', 'smartrecruiters'];
+const PROBE = { greenhouse: ATS.greenhouse, lever: ATS.lever, ashby: ATS.ashby, workable: ATS.workable, smartrecruiters: ATS.smartrecruiters };
 
 // ---- 1. Y Combinator companies that are hiring ----
 const yc = (await j('https://yc-oss.github.io/api/companies/hiring.json')) ?? [];
 console.error(`YC hiring: ${yc.length}`);
 const discovered = [], unresolved = [];
 const seenNames = new Set(known);
+const others = []; // boards a guess hit that carry another company's name
 async function probe(name, extra, meta) {
-  const base = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const cands = [...new Set([...extra, base, name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')].filter((x) => x && x.length > 1))];
-  for (const slug of cands) for (const ats of PROBE) {
-    try {
-      const jobs = await ATS[ats].list(slug);
-      if (jobs && jobs.length) { discovered.push({ name, tier: 0, ats, slug, ...meta }); return true; }
-    } catch {}
-  }
-  unresolved.push({ name, tier: 0, ...meta });
-  return false;
+  const found = await probeCompany(name, extra, meta, PROBE);
+  others.push(...found.others);
+  if (found.board) discovered.push(found.board);
+  else unresolved.push({ name, tier: 0, ...meta });
 }
 await pool(yc, 14, async (c) => {
   if (seenNames.has(c.name.toLowerCase())) return;
   seenNames.add(c.name.toLowerCase());
-  const host = (() => { try { return new URL(c.website).hostname.replace(/^www\./, '').split('.')[0]; } catch { return ''; } })();
-  await probe(c.name, [host, c.slug], { category: 'startup', hq: countryOf(c.all_locations).toLowerCase().replace(/remote|other/, 'us'), src: 'yc', website: c.website, size: Number(c.team_size) || null, blurb: c.one_liner });
+  await probe(c.name, [siteLabel(c.website), c.slug], { category: 'startup', hq: countryOf(c.all_locations).toLowerCase().replace(/remote|other/, 'us'), src: 'yc', website: c.website, size: Number(c.team_size) || null, blurb: c.one_liner });
 });
 console.error(`YC companies with a readable board: ${discovered.length}`);
 
@@ -91,16 +85,17 @@ const beforeWd = discovered.length;
 await pool(wd, 14, async (w) => {
   if (seenNames.has(w.name.toLowerCase())) return;
   seenNames.add(w.name.toLowerCase());
-  const host = (() => { try { return new URL(w.website).hostname.replace(/^www\./, '').split('.')[0]; } catch { return ''; } })();
   const { name, ...meta } = w;
-  await probe(name, [host], meta);
+  await probe(name, [siteLabel(w.website)], meta);
 });
 console.error(`Wikidata companies with a readable board: ${discovered.length - beforeWd}`);
 
 // ---- 2. Aggregator APIs: jobs come with company names ----
 const agg = await readFeeds(j); // {company, title, location, url, desc, posted, src}
 console.error(`aggregator rows: ${agg.length}`);
-const have = new Set([...known, ...discovered.map((d) => d.name.toLowerCase())]);
+// A company found on its own comes before one only named by a board somebody else's guess hit.
+const boards = [...discovered, ...others];
+const have = new Set([...known, ...boards.map((d) => d.name.toLowerCase())]);
 const aggJobs = [], aggCos = new Map();
 for (const a of agg) {
   if (!a.company || have.has(a.company.toLowerCase())) continue;
@@ -110,7 +105,7 @@ for (const a of agg) {
   if (!aggCos.has(a.company)) aggCos.set(a.company, { name: a.company, category: 'startup', tier: 0, hq: role.country.toLowerCase().replace('europe', 'eu'), src: a.src, ats: 'aggregator' });
 }
 const stats = { ycHiring: yc.length, wikipediaRows: wikiRows.length, wikidataTotal: wd.length, wikidataCountries: Object.values(wdReport.countries ?? {}).filter((n) => n > 0).length, aggregatorRows: agg.length };
-const out = assembleDiscovery({ previous, found: { boards: discovered, aggregators: [...aggCos.values()], unresolved, aggJobs }, stats });
+const out = assembleDiscovery({ previous, found: { boards, aggregators: [...aggCos.values()], unresolved, aggJobs }, stats });
 if (out.fatal) {
   console.error(`discovery refused: ${out.report.sources.length} of 4 sources (${out.report.sources.join(', ')}) are far below their normal size, nothing was written (${out.report.low.map((k) => `${k} ${stats[k] ?? 0}`).join(', ')})`);
   console.log(`::error::job-map discovery: most sources are dead (${out.report.sources.join(', ')}: ${out.report.low.join(', ')}); nothing was written`);
@@ -120,7 +115,7 @@ writeFileSync(new URL('./discovered.json', import.meta.url), JSON.stringify(out.
 writeFileSync(new URL('./unresolved.json', import.meta.url), JSON.stringify(out.unresolved, null, 1));
 writeFileSync(new URL('./jobs-agg.json', import.meta.url), JSON.stringify(out.aggJobs));
 const r = out.report;
-console.log(`discovered ${discovered.length} board companies + ${aggCos.size} aggregator companies (${aggJobs.length} roles)`);
+console.log(`discovered ${discovered.length} board companies, ${others.length} boards that name another company + ${aggCos.size} aggregator companies (${aggJobs.length} roles)`);
 console.log(`merged: ${r.kept} kept, ${r.updated} updated, ${r.added} added; now ${out.discovered.length - r.aggregatorCompanies} board companies + ${r.aggregatorCompanies} aggregator companies (${r.aggregatorRows} roles), ${r.unresolved} unresolved`);
 for (const k of r.low) console.log(`::warning::job-map discovery: source ${k} was low this run (${stats[k] ?? 0}, normal is at least ${SOURCE_FLOORS[k]})`);
 for (const c of r.carried) console.log(`::warning::job-map discovery: ${c.src} returned ${c.found} rows (was ${c.previous}); its previous rows and companies were kept`);
