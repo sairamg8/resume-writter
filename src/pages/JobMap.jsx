@@ -11,6 +11,7 @@ import { Button, Chip, EmptyState, MultiSelectPopover, SearchInput } from '@/com
 import { ActiveFilters } from '@/components/jobmap/ActiveFilters';
 import { FilterSelects } from '@/components/jobmap/FilterSelects';
 import { FilterTrigger } from '@/components/jobmap/FilterTrigger';
+import { LoadFailed } from '@/components/jobmap/LoadFailed';
 import { PopularTags } from '@/components/jobmap/PopularTags';
 import { PortalList } from '@/components/jobmap/PortalList';
 import { RoleBadges } from '@/components/jobmap/RoleBadges';
@@ -87,7 +88,7 @@ export function JobMapAccessFailed({ auth, sync, onRetry }) {
  * `children` sit under the title; `load` gives the data's io module (useJobMapData; a test hands in another).
  */
 export function JobMapBody({ children, load }) {
-  const { meta, country, pickCountry, rows, status, takeFile } = useJobMapData(load);
+  const { meta, country, pickCountry, rows, phase, status, retry, takeFile } = useJobMapData(load);
   const [showPortals, setShowPortals] = useState(false);
   const [workdayOnly, setWorkdayOnly] = useState(false);
   const [more, setMore] = useState(SHOWN);
@@ -174,9 +175,13 @@ export function JobMapBody({ children, load }) {
           <PopularTags tags={tags} active={active} onToggle={toggle} />
           {filtered && <ActiveFilters active={active} setVal={setVal} onToggle={toggle} onClear={clear} />}
 
-          <p className="text-xs text-cv-muted mb-2">{shown.length} role{shown.length === 1 ? '' : 's'}</p>
+          {phase === 'ready' && <p className="text-xs text-cv-muted mb-2">{shown.length} role{shown.length === 1 ? '' : 's'}</p>}
 
-          {shown.length === 0 ? (
+          {phase === 'loading' ? (
+            <p aria-live="polite" className="py-14 text-center text-sm text-cv-faint">Loading the roles in {country}…</p>
+          ) : phase === 'failed' ? (
+            <LoadFailed title={`Could not load the roles in ${country}`} onRetry={retry} />
+          ) : shown.length === 0 ? (
             <EmptyState
               icon={SearchX}
               title="No roles match"
