@@ -5,19 +5,34 @@
 // Must equal COMPANY_CHUNK in src/utils/jobMapIo.js (the test pins both).
 export const COMPANY_CHUNK = 1500;
 
-/** The documents saveData() writes, in its order: the role chunks, the company chunks, the meta last. */
-export function dataToDocs({ meta, chunks }) {
-  const docs = Object.entries(chunks).map(([id, rows]) => ({ id, data: { json: JSON.stringify(rows) } }));
+/**
+ * The name of one upload, from its time: "20261222T031700Z". Every document of the upload but `meta` starts with it, so an upload
+ * never writes over the documents the stored `meta` names: a role row points at its company by position, and writing over them in place
+ * put other employers' names on the roles of a page that was open, or for good when the upload stopped half way.
+ */
+export const buildId = (now = new Date()) => now.toISOString().replace(/[-:]|\.\d+/g, '');
+
+/** The id a document is stored under: "<build>_US-0"; data uploaded before builds had names has no prefix. Same rule in src/utils/jobMapIo.js. */
+export const docId = (build, id) => (build ? `${build}_${id}` : id);
+
+const buildOf = (id) => /^(\d{8}T\d{6}Z)_/.exec(id)?.[1] ?? '';
+
+/** The documents saveData() writes, in its order: the role chunks, the company chunks, the meta last (it names the build). */
+export function dataToDocs({ meta, chunks }, build = '') {
+  const docs = Object.entries(chunks).map(([id, rows]) => ({ id: docId(build, id), data: { json: JSON.stringify(rows) } }));
   const companyChunks = Math.ceil(meta.companies.length / COMPANY_CHUNK);
-  for (let i = 0; i < companyChunks; i++) docs.push({ id: `companies-${i}`, data: { json: JSON.stringify(meta.companies.slice(i * COMPANY_CHUNK, (i + 1) * COMPANY_CHUNK)) } });
-  docs.push({ id: 'meta', data: { crawled: meta.crawled, counts: meta.counts, companyChunks } });
+  for (let i = 0; i < companyChunks; i++) docs.push({ id: docId(build, `companies-${i}`), data: { json: JSON.stringify(meta.companies.slice(i * COMPANY_CHUNK, (i + 1) * COMPANY_CHUNK)) } });
+  docs.push({ id: 'meta', data: { crawled: meta.crawled, counts: meta.counts, companyChunks, ...(build ? { build } : {}) } });
   return docs;
 }
 
-/** Ids in `existing` that the new data no longer writes (a country that shrank, fewer company chunks). */
-export function staleIds(existing, docs) {
+/**
+ * Ids in `existing` that nothing needs once `docs` are written: neither one of them nor part of the build they replace (`replaced`, '' for
+ * data without a build name). That one stays until the next upload, for the pages that opened on it; older and half-written builds go.
+ */
+export function staleIds(existing, docs, replaced) {
   const keep = new Set(docs.map((d) => d.id));
-  return existing.filter((id) => !keep.has(id));
+  return existing.filter((id) => !keep.has(id) && buildOf(id) !== replaced);
 }
 
 export const total = (counts = {}) => Object.values(counts).reduce((a, n) => a + n, 0);
