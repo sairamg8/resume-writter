@@ -6,11 +6,18 @@ Open roles across companies and countries. Private: the crawl data stays out of 
 cd tools/job-map && npm i      # playwright (set CHROME=<chromium path> if it cannot find one)
 node find-companies.mjs        # discover companies + job-API roles -> discovered.json, unresolved.json, jobs-agg.json (about 1 h)
 node crawl-careers.mjs --limit 700   # careers sites with no readable board -> careers-results.json (resumable)
-node build-db.mjs              # read every board, classify -> db.json (about 15 min)
+node build-db.mjs              # read every board and the job APIs, classify -> db.json (about 15 min)
 node build-data.mjs            # -> jobmap-data.json; open Job Map in the app and choose that file
 ```
 
 `jobs.mjs "Razorpay" --region india --track java` looks one company up. `lib.mjs` holds the function / position / stack / level / country rules, `ats.mjs` the readers (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday, Atlassian). Boards that block bots, and logged-in ATSs (Taleo, SuccessFactors, Oracle), are linked, not read. Moved from sairamg8/devbible (docs/_project/job-map); its Express login app was left behind, Firebase sign-in replaces it.
+
+### Whose board, which country, which date (build-db.mjs, build-data.mjs)
+
+- Most boards were guessed from a company's name or website, so some belong to another company of that name. Each board (`ats` + `slug`) is read once and its roles go to the company **the board names** (`employers.mjs`): one of those listed with it when the names agree (case, accents, punctuation, legal forms and generic words such as Technologies or Bank aside), else the company known by that name, else a new one. A company that loses a board stays listed, with no board and no roles. A board that does not name anyone goes to the first company listed with it (curated before discovered); an internal job board ("Approval Needed for Use") gives no roles.
+- A role's country is the one the board states, else what its place reads like (`countryOf`).
+- The job APIs (`aggregators.mjs`: Arbeitnow, Remotive, RemoteOK, Himalayas, The Muse, Jobicy, WorkingNomads) are read again by every build. A feed that is down, or gives under half of its stored roles, falls back to its rows in `jobs-agg.json`, which are read with today's rules first. A company whose own board was read does not also list feed roles; one that only a feed names has `ats: 'aggregator'`. The build writes no committed file.
+- A row of `jobmap-data.json` is `[company, fn, track, level, title, location, url, position, careers]`, then `skills, langs` when it has tags or a date, then `posted` (`YYYY-MM-DD`, index 11) when the board or feed gives one.
 
 ## Keeping it current
 
@@ -20,7 +27,8 @@ node build-data.mjs            # -> jobmap-data.json; open Job Map in the app an
 
 `find-companies.mjs` (the `--discover` step) only ever **adds to and updates** `discovered.json`, `unresolved.json` and `jobs-agg.json` (the rules are in `discovery.mjs`, tested in `tests/unit/job-map-discovery.unit.mjs`):
 - every committed board company stays, including those discovery cannot reproduce (Workday, careers-crawl, careers-link-only entries); a company found again is updated field by field (an empty, null or NaN value never erases a stored one), matched by name or by its board (`ats` + `slug`), so a rename updates the entry instead of adding a second one;
-- aggregator companies and roles are rebuilt from the run, except for a feed that returned under half of what it returned before (and had at least 50 rows): that feed keeps its previous roles and companies, with a `::warning::`; a feed under 90% of its previous size is only warned about;
+- a board is guessed from the registered part of a company's website (`corp.acme.com` and `acme.co.uk` are both `acme`), then from its name. A board that names another company is stored under that name, without the guessed company's website, size or country (a stored entry on that board becomes that company), the search goes on, and a company with no board of its own goes to `unresolved.json`;
+- aggregator companies and roles are rebuilt from the run, except for a feed that returned under half of what it returned before (and had at least 50 rows): that feed keeps its previous roles and companies, with a `::warning::`; a feed under 90% of its previous size is only warned about. Each role carries `seen`, the day its feed last returned it, and a kept one goes 45 days after that (a role stored before the stamp existed counts from the first run that keeps it), so a feed that is gone for good (The Muse answers with a bot challenge, which is not worked around) does not keep its roles for ever;
 - a company with a board read by the tool does not also keep aggregator roles; one kept with only a careers link does;
 - `unresolved.json` is the union of the old and new lists, minus any company that now has a board;
 - before any request the previous files are read: a missing file is a first run, a file that cannot be read stops the run (`::error::`) so the merge never turns into an overwrite;
