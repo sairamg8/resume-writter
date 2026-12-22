@@ -86,13 +86,16 @@ export function JobDetail({ store }) {
     const label = JOB_STATUSES.find(s => s.id === change.after.status)?.label || change.after.status;
     toast({ title: `Moved to ${label}`, action: { label: 'Undo', onClick: () => undoStatus(change) } });
   }
-  // The tasks as stored now: an Undo on a deleted task can be clicked after the Tasks tab that did
-  // the delete has gone (another tab opened, then Tasks again), and must not write back the list
-  // it last saw over the tasks added or ticked since (useRemoveWithUndo).
-  const todosNow = () => {
+  // The tasks, or the interviews, as stored now: an Undo on a deleted task can be clicked after the
+  // Tasks tab that did the delete has gone (another tab opened, then Tasks again), and must not write
+  // back the list it last saw over the tasks added or ticked since (useRemoveWithUndo). An interview
+  // is saved on them for the same reason.
+  const listNow = (key) => {
     const stored = jobsNow().find((j) => j.id === job.id);
-    return stored ? stored.todos || [] : undefined;
+    return stored ? stored[key] || [] : undefined;
   };
+  const todosNow = () => listNow('todos');
+  const interviewsNow = () => listNow('interviews');
 
   async function remove() {
     const name = job.company || 'this job';
@@ -169,7 +172,7 @@ export function JobDetail({ store }) {
           {activeTab === 'overview' && (
             // Keyed by the job, as the tasks are: a Back from this job's page to another's keeps the page, and an open
             // edit is saved into the job it was typed on.
-            <OverviewTab key={job.id} job={job} set={set} resumes={resumes} navigate={navigate} />
+            <OverviewTab key={job.id} job={job} set={set} resumes={resumes} navigate={navigate} interviewsNow={interviewsNow} />
           )}
           {activeTab === 'tasks' && (
             <TasksTab
