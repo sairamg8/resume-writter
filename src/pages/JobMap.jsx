@@ -88,7 +88,7 @@ export function JobMapAccessFailed({ auth, sync, onRetry }) {
  * `children` sit under the title; `load` gives the data's io module (useJobMapData; a test hands in another).
  */
 export function JobMapBody({ children, load }) {
-  const { meta, country, pickCountry, rows, phase, status, retry, takeFile } = useJobMapData(load);
+  const { phase, meta, country, pickCountry, rows, rowsPhase, notice, retry, takeFile } = useJobMapData(load);
   const [showPortals, setShowPortals] = useState(false);
   const [workdayOnly, setWorkdayOnly] = useState(false);
   const [more, setMore] = useState(SHOWN);
@@ -124,8 +124,10 @@ export function JobMapBody({ children, load }) {
         <input ref={file} type="file" accept="application/json,.json" className="hidden" onChange={onFile} />
       </div>
       {children}
-      {status && <p className="text-xs text-cv-muted mb-3">{status}</p>}
-      {meta === false && <p className="text-sm text-cv-muted">No data yet. Build it with the job-map tool (<code>node build-data.mjs</code>) and choose jobmap-data.json above.</p>}
+      {notice && <p className="text-xs text-cv-muted mb-3">{notice}</p>}
+      {phase === 'loading' && <p aria-live="polite" className="py-14 text-center text-sm text-cv-faint">Loading the Job Map…</p>}
+      {phase === 'failed' && <LoadFailed title="Could not load the Job Map" onRetry={retry} />}
+      {phase === 'empty' && <p className="text-sm text-cv-muted">No data yet. Build it with the job-map tool (<code>node build-data.mjs</code>) and choose jobmap-data.json above.</p>}
       {meta && (
         <>
           <p className="text-xs text-cv-muted mb-3">{companies.length} companies · crawled {meta.crawled}</p>
@@ -175,11 +177,11 @@ export function JobMapBody({ children, load }) {
           <PopularTags tags={tags} active={active} onToggle={toggle} />
           {filtered && <ActiveFilters active={active} setVal={setVal} onToggle={toggle} onClear={clear} />}
 
-          {phase === 'ready' && <p className="text-xs text-cv-muted mb-2">{shown.length} role{shown.length === 1 ? '' : 's'}</p>}
+          {rowsPhase === 'ready' && <p className="text-xs text-cv-muted mb-2">{shown.length} role{shown.length === 1 ? '' : 's'}</p>}
 
-          {phase === 'loading' ? (
+          {rowsPhase === 'loading' ? (
             <p aria-live="polite" className="py-14 text-center text-sm text-cv-faint">Loading the roles in {country}…</p>
-          ) : phase === 'failed' ? (
+          ) : rowsPhase === 'failed' ? (
             <LoadFailed title={`Could not load the roles in ${country}`} onRetry={retry} />
           ) : shown.length === 0 ? (
             <EmptyState
