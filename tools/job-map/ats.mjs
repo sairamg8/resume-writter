@@ -1,5 +1,8 @@
-// Public job-board adapters. list(slug) -> [{title, location, url, team}] or null when the board does not exist.
+// Public job-board adapters. list(slug) -> [{title, location, url, team, desc}] or null when the board does not exist.
+// A row may also carry what the board itself says: country (ISO-2, only one we know), employer (the company's own name) and
+// posted ('YYYY-MM-DD', '' when the board does not say). A remote job whose location does not say so gets " (remote)".
 import { fetchRetry } from './retry.mjs';
+import { isoOf } from './places.mjs';
 const UA = 'resume-writter-jobmap/1.0';
 // net.retries: how often a busy host (429/502/503/504) is asked again, read at call time; the discovery probes set it to 0 (one fast miss).
 export const net = { retries: 2 };
@@ -27,8 +30,28 @@ export const post = async (url, body, deps = {}) => {
   }
   return r.json();
 };
+/** A board's timestamp (text or ms) -> 'YYYY-MM-DD', or '' for none, an unreadable one or a day still to come. */
+const day = (v) => {
+  const t = typeof v === 'number' ? v : Date.parse(v ?? '');
+  return t > 0 && t <= Date.now() ? new Date(t).toISOString().slice(0, 10) : '';
+};
+/** What the board says about a job beyond its title and place; a country or a name it does not give is left out of the row. */
+const facts = ({ country, employer, posted }) => {
+  const iso = isoOf(country), name = String(employer ?? '').trim();
+  return { ...(iso && { country: iso }), ...(name && { employer: name }), posted: day(posted) };
+};
+/** Several place names -> one text, each once. `sep` is '; ' between places, ', ' inside one. */
+const joined = (list, sep = '; ') => {
+  const out = [];
+  for (const x of list) { const t = String(x ?? '').trim(); if (t && !out.some((o) => o.toLowerCase() === t.toLowerCase())) out.push(t); }
+  return out.join(sep);
+};
+const markRemote = (location, remote) => (!remote || /\bremote\b/i.test(location) ? location : location ? `${location} (remote)` : 'Remote');
+
 // Workday needs a search term to page deeply, so ask for the empty search plus one term per job family.
 const QUERIES = ['', 'engineer', 'developer', 'aml kyc compliance', 'risk audit', 'finance accounting', 'analyst', 'sales', 'marketing', 'operations', 'human resources', 'legal', 'data', 'product project manager', 'customer support', 'manager'];
+// SmartRecruiters answers past offset 1000; the largest boards list about 3300 postings (SGS, Jysk). The cap only stops a runaway read.
+const SMARTRECRUITERS_CAP = 5000;
 
 export const ATS = {
   // slug = "host|tenant|site", e.g. "adobe.wd5.myworkdayjobs.com|adobe|external_experienced"
@@ -89,14 +112,20 @@ export const ATS = {
   },
   smartrecruiters: {
     async list(slug) {
-      const out = [];
-      for (let off = 0; off < 1000; off += 100) {
+      // by id: a posting added while the pages are read pushes an earlier one onto the next page
+      const out = new Map();
+      for (let off = 0; off < SMARTRECRUITERS_CAP; off += 100) {
         const d = await get(`https://api.smartrecruiters.com/v1/companies/${slug}/postings?limit=100&offset=${off}`);
-        if (!d || !d.content?.length) return off === 0 && !d?.totalFound ? null : out;
-        out.push(...d.content.map((j) => ({ title: j.name, location: [j.location?.city, j.location?.country].filter(Boolean).join(', '), url: `https://jobs.smartrecruiters.com/${slug}/${j.id}`, team: j.department?.label ?? '' })));
-        if (out.length >= d.totalFound) break;
+        if (!d || !d.content?.length) return off === 0 && !d?.totalFound ? null : [...out.values()];
+        for (const j of d.content) {
+          const l = j.location ?? {};
+          // "Kuala Lumpur, , Malaysia": a part the board leaves empty is dropped, as is a region named like its city
+          const place = joined(l.fullLocation ? l.fullLocation.split(',') : [l.city, l.region, l.country?.toUpperCase()], ', ');
+          out.set(j.id, { title: j.name, location: markRemote(place, l.remote), url: `https://jobs.smartrecruiters.com/${slug}/${j.id}`, team: j.department?.label ?? '', ...facts({ country: l.country, employer: j.company?.name, posted: j.releasedDate }) });
+        }
+        if (off + 100 >= d.totalFound) break;
       }
-      return out;
+      return [...out.values()];
     },
   },
 };
