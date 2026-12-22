@@ -53,3 +53,51 @@ test('a stored feed role is read again with today\'s rules: the glued Germany go
   assert.deepEqual(db.jobs.map((j) => [j.company, j.location, j.country, j.fn]), [['Nordlicht', 'London', 'GB', 'engineering']]);
   assert.equal(aggFile[0].location, 'London, Germany', 'the committed file is not written by the weekly build');
 });
+
+test('a board goes to the company it names: a guessed company loses it and stays listed, the named one is added', () => {
+  const { db, asked, stdout } = build({
+    companies: [co('Avia India', 'avia', { category: 'airline' }), co('Avia Liquide', 'avia'), co('Tata Tools', 'tt')],
+    boards: { avia: [role(1, { employer: 'Avia' }), role(2, { employer: 'Avia' })], tt: [role(3, { employer: 'Tata Tools Ltd' })] },
+  });
+  assert.deepEqual(asked.sort(), ['avia', 'tt'], 'a shared board is read once');
+  assert.deepEqual(db.jobs.map((j) => j.company).sort(), ['Avia', 'Avia', 'Tata Tools']);
+  assert.ok(db.jobs.every((j) => !('employer' in j)));
+  for (const name of ['Avia India', 'Avia Liquide']) assert.deepEqual([companyOf(db, name).ats, companyOf(db, name).slug, companyOf(db, name).open], [null, null, 0], name);
+  const { tier, category, hq, ats, slug, open } = companyOf(db, 'Avia');
+  assert.deepEqual({ tier, category, hq, ats, slug, open }, { tier: 0, category: 'other', hq: '', ats: 'greenhouse', slug: 'avia', open: 2 });
+  assert.ok(stdout.startsWith('4 companies, 3 roles, 0 boards failed'), stdout);
+});
+
+test('a board whose company is already known by that name is given to it, and its own board is kept', () => {
+  const { db } = build({
+    companies: [co('Kilter Bank Luxembourg', 'kilter'), co('Wrong Guess', 'kilter2')],
+    discovered: [co('Kilter Inc.', 'kilter2'), { name: 'Feedless', tier: 0, category: 'startup', hq: 'us', src: 'remotive', ats: 'aggregator' }, co('Other Guess', 'feedless')],
+    boards: { kilter: [role(1, { employer: 'Kilter' })], kilter2: [role(2, { employer: 'KILTER' })], feedless: [role(3, { employer: 'Feedless Jobs' })] },
+  });
+  assert.deepEqual(db.jobs.map((j) => j.company).sort(), ['Feedless', 'Kilter Inc.', 'Kilter Inc.']);
+  assert.deepEqual([companyOf(db, 'Kilter Inc.').slug, companyOf(db, 'Kilter Inc.').open], ['kilter2', 2]);
+  assert.deepEqual([companyOf(db, 'Feedless').ats, companyOf(db, 'Feedless').slug, companyOf(db, 'Feedless').category], ['greenhouse', 'feedless', 'startup']);
+  assert.equal(companyOf(db, 'Wrong Guess').ats, null);
+});
+
+test('a board that does not name its company goes to the first one listed with it, once', () => {
+  const { db } = build({ companies: [co('Curated', 'same')], discovered: [co('Guessed', 'SAME')], boards: { same: [role(1), role(2)] } });
+  assert.deepEqual(db.jobs.map((j) => j.company), ['Curated', 'Curated']);
+  assert.deepEqual([companyOf(db, 'Curated').open, companyOf(db, 'Guessed').open, companyOf(db, 'Guessed').ats], [2, 0, null]);
+});
+
+test('an internal job board gives no roles; a board with no roles or one that failed leaves its companies as they are', () => {
+  const { db, stdout } = build({
+    companies: [co('Inward', 'corp'), co('Quiet', 'quiet'), co('Gone', 'gone'), co('Down', 'down'), co('Down Twin', 'down')],
+    boards: { corp: [role(1, { employer: 'Z - Inward Internal Job Board (Approval Needed for Use)' })], quiet: [], gone: null },
+  });
+  assert.equal(db.jobs.length, 0);
+  assert.deepEqual(db.companies.map((c) => c.open), [0, 0, 0, 0, 0]);
+  assert.deepEqual(['Quiet', 'Gone', 'Down', 'Down Twin'].map((n) => companyOf(db, n).slug), ['quiet', 'gone', 'down', 'down']);
+  assert.ok(stdout.startsWith('5 companies, 0 roles, 1 boards failed, 1 boards gone'), stdout);
+});
+
+test('a company whose board was read does not also list its feed roles', () => {
+  const { db } = build({ companies: [co('Wrong Guess', 'nord')], boards: { nord: [role(1, { employer: 'Nordlicht' })] }, agg: [feedRow('Nordlicht'), feedRow('Elsewhere')] });
+  assert.deepEqual(db.jobs.map((j) => [j.company, j.url]), [['Nordlicht', 'https://x.example/1'], ['Elsewhere', 'https://f.example/Elsewhere']]);
+});

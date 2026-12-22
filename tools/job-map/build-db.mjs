@@ -1,4 +1,5 @@
 // Reads every company's job board and classifies each role -> db.json (git-ignored).
+// A board's roles go to the company the board names (employers.mjs), not to whoever was listed with it.
 //   companies.json + discovered.json (a board found) + careers-results.json (a board found by the browser crawl) + jobs-agg.json (job APIs)
 // Usage: node build-db.mjs   (about 15 minutes; a board that fails is skipped and listed, never fatal)
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -6,6 +7,7 @@ import { ATS } from './ats.mjs';
 import { classify, countryOf } from './lib.mjs';
 import { failedTooMany } from './docs.mjs';
 import { healFeedRow } from './aggregators.mjs';
+import { boardEmployer, boardKey, creditBoards } from './employers.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'));
 const pool = async (items, n, fn) => { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = q.shift()); ) await fn(x); })); };
@@ -19,48 +21,60 @@ for (const c of read('careers-results.json')) {
   companies.set(k, { name: c.name, tier: 0, category: 'other', hq: '', src: 'careers', ats: c.ats ?? null, slug: c.slug ?? null, careers: c.careersUrl });
 }
 
-const jobs = [], failed = [];
+const failed = [];
 let gone = 0; // boards the host says do not exist (list gave null)
 let gated = 0; // boards gated behind an anti-bot challenge (skipped best-effort, never fail the whole build)
-const SKIP_ATS = new Set(['aggregator', 'workday']);
 const list = [...companies.values()];
-const attempted = list.filter((c) => c.ats && !SKIP_ATS.has(c.ats) && ATS[c.ats]).length;
-await pool(list, 12, async (c) => {
-  c.open = 0;
-  if (!c.ats || SKIP_ATS.has(c.ats) || !ATS[c.ats]) return;
+for (const c of list) c.open = 0;
+// Several companies can be listed with one board (it was guessed from a name or a website): it is read once, and creditBoards() finds its owner.
+const boards = new Map();
+for (const c of list) {
+  if (!c.ats || c.ats === 'aggregator' || !ATS[c.ats]) continue;
+  if (c.ats === 'workday' && !c.slug) continue;
+  const k = boardKey(c);
+  if (!boards.has(k)) boards.set(k, { ats: c.ats, slug: c.slug, claimants: [], employer: '', jobs: [], open: 0 });
+  boards.get(k).claimants.push(c);
+}
+const plain = [...boards.values()].filter((b) => b.ats !== 'workday');
+const workday = [...boards.values()].filter((b) => b.ats === 'workday');
+const attempted = plain.length;
+let classified = 0;
+/** Classifies the rows at once: with their descriptions, the rows of every board would not fit in memory. */
+const keep = (b, raw) => {
+  for (const r of raw) {
+    const j = classify(r, 'any');
+    if (j) b.jobs.push({ ...j, country: countryOf(j.location) });
+  }
+  b.employer = boardEmployer(raw);
+  b.open = raw.length;
+  classified += b.jobs.length;
+};
+await pool(plain, 12, async (b) => {
   try {
-    const listed = await ATS[c.ats].list(c.slug);
+    const listed = await ATS[b.ats].list(b.slug);
     if (listed == null) gone++;
-    const raw = listed ?? [];
-    for (const r of raw) {
-      const j = classify(r, 'any');
-      if (j) jobs.push({ company: c.name, ...j, country: countryOf(j.location) });
-    }
-    c.open = raw.length;
+    keep(b, listed ?? []);
   } catch (e) {
     if (e?.botChallenge) gated++;
-    else failed.push(`${c.name}: ${e.message}`);
+    else failed.push(`${b.claimants[0].name}: ${e.message}`);
   }
-  if (jobs.length % 500 < 20) process.stderr.write(`${jobs.length} roles\r`);
+  if (classified % 500 < 20) process.stderr.write(`${classified} roles\r`);
 });
 // Workday boards that do not gate behind a bot challenge are read best-effort (low concurrency);
 // challenge-gated / rate-limited boards stay at open: 0 and never trip the main failed-board abort guard.
-const workdayList = list.filter((c) => c.ats === 'workday' && c.slug && ATS.workday);
 let workdayOk = 0, workdaySkipped = 0;
-await pool(workdayList, 2, async (c) => {
+await pool(workday, 2, async (b) => {
   try {
-    const raw = (await ATS.workday.list(c.slug)) ?? [];
-    for (const r of raw) {
-      const j = classify(r, 'any');
-      if (j) jobs.push({ company: c.name, ...j, country: countryOf(j.location) });
-    }
-    c.open = raw.length;
-    if (raw.length > 0) workdayOk++;
+    keep(b, (await ATS.workday.list(b.slug)) ?? []);
+    if (b.open > 0) workdayOk++;
   } catch {
     workdaySkipped++;
   }
 });
-for (const a of read('jobs-agg.json').map(healFeedRow)) {
+const jobs = creditBoards([...boards.values()], companies);
+// A company whose own board was read has those roles already; the feeds would list them a second time.
+const onBoard = new Set([...companies].filter(([, c]) => c.open > 0).map(([k]) => k));
+for (const a of read('jobs-agg.json').map(healFeedRow).filter((r) => !onBoard.has(r.company.toLowerCase()))) {
   if (!companies.has(a.company.toLowerCase())) companies.set(a.company.toLowerCase(), { name: a.company, tier: 0, category: 'other', hq: '', src: a.src, open: 0 });
   companies.get(a.company.toLowerCase()).open += 1;
   jobs.push(a);
