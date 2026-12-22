@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/shell';
 import { KanbanView } from '@/components/job/KanbanView';
 import { ListView } from '@/components/job/ListView';
 import { JobSummary } from '@/components/job/JobSummary';
+import { useOpenJobForm } from '@/components/job/JobFormOpen';
 import { CareerHistoryPanel } from '@/components/CareerHistoryPanel';
 import { RecoveryNotice } from '@/components/RecoveryNotice';
 import { JobsNotSavedAlert } from '@/components/job/JobsNotSavedAlert';
@@ -63,6 +64,7 @@ function ViewTabs({ view, onChange }) {
  */
 export function JobTracker({ store }) {
   const navigate = useNavigate();
+  const addJob = useOpenJobForm();
   const { jobs, persistError, recovery, dismissRecovery, changeStatus, undoStatus, deleteJob, restoreJob, importJobs, clearDemoData, restoreJobs } = useJobStore();
   const confirm = useConfirmOptional();
   const { toast } = useToast();
@@ -167,7 +169,7 @@ export function JobTracker({ store }) {
               ]}
               trigger={<IconButton icon={MoreHorizontal} label="More job actions" />}
             />
-            <Button variant="primary" leftIcon={Plus} onClick={() => navigate('/jobs/new')}>Add job</Button>
+            <Button variant="primary" leftIcon={Plus} onClick={addJob}>Add job</Button>
           </>
         )}
         tabs={<ViewTabs view={view} onChange={setView} />}
@@ -246,7 +248,7 @@ export function JobTracker({ store }) {
                 // A search left from earlier over no jobs at all: clearing it would show nothing more.
                 filtering={filtering && jobs.length > 0}
                 onClearFilters={() => { setSearch(''); setFilterStatus(''); }}
-                onAdd={() => navigate('/jobs/new')}
+                onAdd={addJob}
               />
             )}
           </div>

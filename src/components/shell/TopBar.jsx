@@ -9,6 +9,7 @@ import { orderProjects } from './projects.js';
 import { CollectionSyncDot } from './CollectionSyncDot.jsx';
 import AuthBar from '../AuthBar.jsx';
 import AppBar from '../AppBar.jsx';
+import { useOpenJobForm } from '../job/JobFormOpen.js';
 import { projectPath } from './projectViews.js';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cv-brand/60';
@@ -190,7 +191,8 @@ export function TopBar({ projects = [], onCreate, search, auth }) {
   const workspace = useWorkspace();
   const [helpOpen, setHelpOpen] = useState(false);
   const inJobs = pathname === '/jobs' || pathname.startsWith('/jobs/');
-  const create = () => (inJobs ? navigate('/jobs/new') : onCreate?.());
+  const addJob = useOpenJobForm();
+  const create = () => (inJobs ? addJob() : onCreate?.());
   useHotkeys({ c: create, '?': () => setHelpOpen(true) });
   // No issues on the Job Tracker: there c adds a job, and the Issues group would name issues. A focused job card does open on Enter and Space.
   const groups = inJobs
