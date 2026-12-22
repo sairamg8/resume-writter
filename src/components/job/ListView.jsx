@@ -1,7 +1,8 @@
 import { ExternalLink, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
 import { StatusBadge } from '@/components/job/StatusBadge';
-import { Avatar, IconButton } from '@/components/ui';
+import { Avatar, DatePill, IconButton } from '@/components/ui';
 import { deadlineState } from '@/utils/dates';
+import { parseISODay } from '@/utils/uiFormat';
 import { safeHref } from '@/utils/richText';
 import { isOpen, linkedResume, sortJobs } from '@/utils/jobQuery';
 import { useSessionState } from '@/hooks/useSessionState';
@@ -22,6 +23,7 @@ const COLS = [
   { key: 'salary',      label: 'Salary' },
   { key: 'appliedDate', label: 'Applied' },
   { key: 'deadline',    label: 'Deadline' },
+  { key: 'followUpDate', label: 'Follow-up' },
   { key: 'contact',     label: 'Contact' },
 ];
 
@@ -42,7 +44,7 @@ export function ListView({ jobs, resumes, onNavigate, onDelete }) {
 
   return (
     <div className="overflow-x-auto rounded-cv-card border border-cv-hairline bg-cv-surface">
-      <table className="w-full min-w-[60rem] text-sm">
+      <table className="w-full min-w-[66rem] text-sm">
         <thead>
           <tr className="border-b-2 border-cv-hairline">
             {COLS.map(col => (
@@ -121,6 +123,12 @@ export function ListView({ jobs, resumes, onNavigate, onDelete }) {
                     );
                   })() : <span className="text-ink-subtlest">—</span>}
                 </td>
+                <td className="px-3 text-[13px] whitespace-nowrap text-ink-subtle">
+                  {/* A date no calendar has (an imported 'next week') draws no pill: it is shown as written, as a deadline is. */}
+                  {parseISODay(job.followUpDate)
+                    ? <DatePill value={job.followUpDate} prefix="Follow up" done={!isOpen(job)} size="sm" />
+                    : job.followUpDate || <span className="text-ink-subtlest">—</span>}
+                </td>
                 <td className="px-3 text-[13px] text-ink-subtle">
                   {/* A table cell ignores max-width, so a long contact widened the column on one
                       line; a block inside the cell holds it to 140px and ends it with an ellipsis. */}
@@ -174,7 +182,7 @@ export function ListView({ jobs, resumes, onNavigate, onDelete }) {
 
           {sorted.length === 0 && (
             <tr>
-              <td colSpan={11} className="px-4 py-16 text-center">
+              <td colSpan={12} className="px-4 py-16 text-center">
                 <p className="mb-1 text-sm text-ink-subtle">No jobs here</p>
                 <p className="text-[13px] text-ink-subtlest">Add one with “Add job” at the top, or clear the filters.</p>
               </td>

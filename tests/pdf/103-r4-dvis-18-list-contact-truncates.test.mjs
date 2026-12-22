@@ -44,8 +44,8 @@ it('R4-DVIS-18: a job with no contact still shows its dash, in the same block, w
   try {
     const row = page.all().find((el) => el.tagName === 'TR' && el.getAttribute('class')?.includes('cursor-pointer'));
     assert.ok(row, 'the job\'s row');
-    // Company, Role, Status, Location, Salary, Applied, Deadline, Contact: the eighth cell.
-    const cell = kids(row).filter((el) => el.tagName === 'TD')[7];
+    // Company, Role, Status, Location, Salary, Applied, Deadline, Follow-up, Contact: the ninth cell.
+    const cell = kids(row).filter((el) => el.tagName === 'TD')[8];
     const [inner] = kids(cell);
     assert.equal(inner?.tagName, 'DIV');
     assert.equal(inner.textContent, '—');

@@ -23,7 +23,7 @@ const stopDrag = { onMouseDown: e => e.stopPropagation(), onTouchStart: e => e.s
 /**
  * A job's card face, in the tracker's look: the company (its avatar, name and posting link), the
  * role, where and how much, the notes' first lines as text, and a footer — applied on, the
- * deadline, the tasks done. Presentational, so it doubles as the drag overlay (`overlay`).
+ * deadline, the follow-up, the tasks done. Presentational, so it doubles as the drag overlay (`overlay`).
  */
 const KanbanCard = memo(function KanbanCard({ job, onDelete, onMove, overlay = false }) {
   const todos = job.todos || [];
@@ -69,11 +69,12 @@ const KanbanCard = memo(function KanbanCard({ job, onDelete, onMove, overlay = f
         <p className="text-[12px] leading-4 text-ink-subtlest italic line-clamp-2">{richTextToPlain(job.notes)}</p>
       )}
 
-      {(job.appliedDate || job.deadline || todos.length > 0) && (
+      {(job.appliedDate || job.deadline || job.followUpDate || todos.length > 0) && (
         <div className="flex flex-wrap items-center gap-2">
           {job.appliedDate && <span className="text-[11px] text-ink-subtlest" title={`Applied ${job.appliedDate}`}>Applied {formatShortDay(job.appliedDate) || job.appliedDate}</span>}
           {/* A closed job (on hold, rejected, withdrawn) has nothing to chase: never 'overdue'. */}
           {job.deadline && <DatePill value={job.deadline} done={!isOpen(job)} size="sm" />}
+          {job.followUpDate && <DatePill value={job.followUpDate} prefix="Follow up" done={!isOpen(job)} size="sm" />}
           {todos.length > 0 && (
             <span className={cx('ml-auto inline-flex items-center gap-1 text-[11px] font-medium', allDone ? 'text-loz-done-ink' : 'text-ink-subtlest')}>
               <CheckSquare size={12} aria-hidden="true" /> {todoDone}/{todos.length} tasks
