@@ -133,15 +133,22 @@ export function daysSince(value, now = new Date()) {
   return Math.round((today - day) / DAY_MS); // round: a DST day is 23 or 25 hours long
 }
 
-/** The statuses a job has been through, oldest first: its history, then its status if the history lags. */
+const APPLIED_OR_LATER = new Set(['applied', 'phone_screen', 'interview', 'offer']);
+const A_RESPONSE = new Set(['phone_screen', 'interview', 'offer', 'rejected']);
+
+/**
+ * The statuses a job has been through, oldest first: its history, then its status if the history lags. A job added
+ * straight at Rejected, On Hold or Withdrawn (or closed from Saved) never stood at Applied, and its applied date is what
+ * says it was applied to: it then counts as applied before it closed. Such jobs were in no response rate and no funnel step.
+ */
 function statusesOf(job) {
   const seen = (Array.isArray(job.statusHistory) ? job.statusHistory : [])
     .map((h) => h?.status).filter((s) => STATUS_MAP[s]);
-  return seen.at(-1) === job.status || !STATUS_MAP[job.status] ? seen : [...seen, job.status];
+  const through = seen.at(-1) === job.status || !STATUS_MAP[job.status] ? seen : [...seen, job.status];
+  const closed = through.findIndex((s) => CLOSED_STATUSES.includes(s));
+  if (closed < 0 || !ISO_DAY.test(job.appliedDate || '') || through.some((s) => APPLIED_OR_LATER.has(s))) return through;
+  return [...through.slice(0, closed), 'applied', ...through.slice(closed)];
 }
-
-const APPLIED_OR_LATER = new Set(['applied', 'phone_screen', 'interview', 'offer']);
-const A_RESPONSE = new Set(['phone_screen', 'interview', 'offer', 'rejected']);
 
 /** null when the job never reached applied; else whether it later heard back (a screen, an interview, an offer, a rejection). */
 function heardBack(job) {
@@ -158,7 +165,7 @@ function heardBack(job) {
  *   offers         at offer
  *   onHold, rejected, withdrawn   at that status
  *   applied        jobs that reached applied, per their status history (a later pipeline status
- *                  implies it: a job added at Interview had applied)
+ *                  implies it: a job added at Interview had applied), or closed ones with an applied date
  *   responded      of those, the ones that later reached phone screen, interview, offer or rejected
  *   responseRate   responded / applied as a whole percent 0–100; null when nothing was applied to
  *   followUpsDue   open jobs (the pipeline) whose followUpDate is today or earlier
