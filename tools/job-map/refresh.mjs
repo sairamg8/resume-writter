@@ -1,5 +1,5 @@
 // One command to bring the Job Map up to date: node refresh.mjs [--discover] [--dry] [--force]
-//   (default)    re-read every known company's board           -> db.json -> jobmap-data.json -> Firestore (about 20 min)
+//   (default)    re-read every known company's board and the job APIs -> db.json -> jobmap-data.json -> Firestore (about 20 min)
 //   --discover   first look for new companies and boards        (find-companies.mjs, about 1 h; rewrites discovered.json,
 //                unresolved.json, jobs-agg.json, which stay in git so the next refresh keeps what it found)
 //   --dry        build everything, upload nothing (the shrink guard still runs when a service account is set)

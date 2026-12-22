@@ -1,12 +1,14 @@
 // Reads every company's job board and classifies each role -> db.json (git-ignored).
 // A board's roles go to the company the board names (employers.mjs), not to whoever was listed with it.
 //   companies.json + discovered.json (a board found) + careers-results.json (a board found by the browser crawl) + jobs-agg.json (job APIs)
+// The job APIs are asked again here; jobs-agg.json (written by the monthly discovery) stands in for one that is down. No committed file is written.
 // Usage: node build-db.mjs   (about 15 minutes; a board that fails is skipped and listed, never fatal)
 import { readFileSync, writeFileSync } from 'node:fs';
-import { ATS } from './ats.mjs';
+import { ATS, get } from './ats.mjs';
 import { classify, countryOf } from './lib.mjs';
 import { failedTooMany } from './docs.mjs';
-import { healFeedRow } from './aggregators.mjs';
+import { feedRole, healFeedRow, readFeeds } from './aggregators.mjs';
+import { mergeAggregatorRows } from './discovery.mjs';
 import { boardEmployer, boardKey, creditBoards } from './employers.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'));
@@ -81,13 +83,18 @@ await pool(workday, 2, async (b) => {
 const jobs = creditBoards([...boards.values()], companies);
 // A company whose own board was read has those roles already; the feeds would list them a second time.
 const onBoard = new Set([...companies].filter(([, c]) => c.open > 0).map(([k]) => k));
-for (const a of read('jobs-agg.json').map(healFeedRow).filter((r) => !onBoard.has(r.company.toLowerCase()))) {
-  if (!companies.has(a.company.toLowerCase())) companies.set(a.company.toLowerCase(), { name: a.company, tier: 0, category: 'other', hq: '', src: a.src, open: 0 });
+const boardless = (rows) => rows.filter((r) => !onBoard.has(r.company.toLowerCase()));
+const fresh = boardless((await readFeeds(get)).map(feedRole).filter(Boolean));
+// minPrevious 1: a small feed that is down keeps its few rows too
+const feeds = mergeAggregatorRows(boardless(read('jobs-agg.json').map(healFeedRow)), fresh, { minPrevious: 1 });
+for (const a of feeds.rows) {
+  if (!companies.has(a.company.toLowerCase())) companies.set(a.company.toLowerCase(), { name: a.company, tier: 0, category: 'other', hq: '', src: a.src, ats: 'aggregator', open: 0 });
   const c = companies.get(a.company.toLowerCase());
   c.open += 1;
   jobs.push({ ...a, company: c.name }); // the feed may spell it "ACME": build-data.mjs finds a role's company by its listed name
 }
 console.log(`${companies.size} companies, ${jobs.length} roles, ${failed.length} boards failed, ${gone} boards gone${gated ? `, ${gated} boards bot-gated` : ''} (workday: ${workdayOk} read, ${workdaySkipped} gated/skipped)`);
+console.log(`job APIs: ${fresh.length} roles read${Object.entries(feeds.carried).map(([src, c]) => `, ${src} gave ${c.found} (kept its ${c.previous} stored)`).join('')}`);
 if (failed.length) console.error(failed.slice(0, 30).join('\n'));
 // Too many boards unreadable (a host blocking us): stop before db.json is written, so the upload never sees a partial crawl.
 if (failedTooMany(failed.length, attempted)) {

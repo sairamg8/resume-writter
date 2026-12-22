@@ -98,11 +98,10 @@ const boards = [...discovered, ...others];
 const have = new Set([...known, ...boards.map((d) => d.name.toLowerCase())]);
 const aggJobs = [], aggCos = new Map();
 for (const a of agg) {
-  if (!a.company || have.has(a.company.toLowerCase())) continue;
   const role = feedRole(a);
-  if (!role) continue;
+  if (!role || have.has(role.company.toLowerCase())) continue;
   aggJobs.push(role);
-  if (!aggCos.has(a.company)) aggCos.set(a.company, { name: a.company, category: 'startup', tier: 0, hq: role.country.toLowerCase().replace('europe', 'eu'), src: a.src, ats: 'aggregator' });
+  if (!aggCos.has(role.company)) aggCos.set(role.company, { name: role.company, category: 'startup', tier: 0, hq: role.country.toLowerCase().replace('europe', 'eu'), src: a.src, ats: 'aggregator' });
 }
 const stats = { ycHiring: yc.length, wikipediaRows: wikiRows.length, wikidataTotal: wd.length, wikidataCountries: Object.values(wdReport.countries ?? {}).filter((n) => n > 0).length, aggregatorRows: agg.length };
 const out = assembleDiscovery({ previous, found: { boards, aggregators: [...aggCos.values()], unresolved, aggJobs }, stats });

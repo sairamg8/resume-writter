@@ -149,3 +149,32 @@ test('a row carries the day its role was posted at index 11, after the tags; one
   assert.ok(rows[3][10].includes('Java'));
   assert.equal(rows[3][11], '2026-12-02');
 });
+
+const ARBEITNOW = 'https://www.arbeitnow.com/api/job-board-api?page=1', JOBICY = 'https://jobicy.com/api/v2/remote-jobs?count=100';
+const listing = (company, n = 1) => ({ company_name: company, title: 'Software Engineer', location: 'Paris', url: `https://f.example/new-${n}`, description: '', created_at: 1797911726 });
+
+test('the build asks the job APIs again: a feed that answers replaces its stored roles, one that is down keeps them, no file is written', () => {
+  const agg = [feedRow('Oldie'), feedRow('Jobical', { src: 'jobicy', location: 'USA' }), feedRow('Musa', { src: 'themuse', location: 'Lyon, France' })];
+  const { db, aggFile, stdout } = build({ agg, feeds: { [ARBEITNOW]: { data: [listing('Newie', 1), listing('Newie', 2)] }, [JOBICY]: 'down' } });
+  assert.deepEqual(db.jobs.map((j) => [j.company, j.country]).sort(), [['Jobical', 'US'], ['Musa', 'FR'], ['Newie', 'FR'], ['Newie', 'FR']]);
+  assert.equal(db.jobs.find((j) => j.company === 'Newie').posted, '2026-12-22');
+  assert.deepEqual(aggFile, agg);
+  assert.match(stdout, /^job APIs: 2 roles read, jobicy gave 0 \(kept its 1 stored\), themuse gave 0 \(kept its 1 stored\)$/m);
+});
+
+test('a feed that gave under half of its stored roles keeps the stored ones', () => {
+  const { db } = build({ agg: ['A', 'B', 'C'].map((n) => feedRow(n)), feeds: { [ARBEITNOW]: { data: [listing('Newie')] } } });
+  assert.deepEqual(db.jobs.map((j) => j.company), ['A', 'B', 'C']);
+});
+
+test('a company only a feed names is listed as an aggregator company, a listed one stays what it is', () => {
+  const b = build({ companies: [co('Acme', null)], agg: [feedRow('Stored')], feeds: { [ARBEITNOW]: { data: [listing('Newie', 1), listing('acme', 2)] } } });
+  assert.deepEqual(b.db.companies.map((c) => [c.name, c.ats, c.open]), [['Acme', null, 1], ['Newie', 'aggregator', 1]]);
+  assert.equal(b.data().meta.companies.find((c) => c[0] === 'Newie')[4], 'aggregator');
+  assert.equal(companyOf(build({ agg: [feedRow('Stored')] }).db, 'Stored').ats, 'aggregator', 'one that comes from the stored rows too');
+});
+
+test('fresh feed roles of a company whose board was read are left out', () => {
+  const { db } = build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1)] }, feeds: { [ARBEITNOW]: { data: [listing(' ACME '), listing('Newie', 2)] } } });
+  assert.deepEqual(db.jobs.map((j) => j.company), ['Acme', 'Newie']);
+});

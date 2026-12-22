@@ -77,9 +77,9 @@ export function feedCountry(src, location = '') {
 
 /** One row of readFeeds as the classified role that is stored, or null when it names no company, title or address. */
 export function feedRole({ company, title, location, url, desc, posted, src }) {
-  if (!company || !title || !url) return null;
+  if (typeof company !== 'string' || !company.trim() || typeof title !== 'string' || !title || !url) return null;
   const k = classify({ title, location: location ?? '', url, desc }, 'any');
-  return k && { company, ...k, country: feedCountry(src, location), src, ...(posted ? { posted } : {}) };
+  return k && { company: company.trim(), ...k, country: feedCountry(src, location), src, ...(posted ? { posted } : {}) };
 }
 
 /**
