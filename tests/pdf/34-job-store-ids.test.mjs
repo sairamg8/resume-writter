@@ -10,8 +10,7 @@ import assert from 'node:assert/strict';
 import { setup, teardown, loadModule } from './harness.mjs';
 import { mount } from './fake-dom.mjs';
 
-let vite;
-before(async () => { ({ vite } = await setup()); });
+before(async () => { await setup(); });
 after(teardown);
 
 const KEY = 'cpwtcv_jobs_v1';
@@ -33,14 +32,13 @@ const job = (id, company) => ({
 const saved = (jobs) => JSON.stringify({ jobs, dataVersion: 2 });
 
 /**
- * The job store as a page opens it over storage holding `jobs`: a fresh copy of the module (it
- * keeps the list for the visit), mounted. Returns the store as the page last rendered it, what
- * storage holds (`stored()`), the mount, and `act`.
+ * The job store as a page opens it over storage holding `jobs`: reset (it keeps the list for the
+ * visit), then mounted. Returns the store as the page last rendered it, what storage holds
+ * (`stored()`), the mount, and `act`.
  */
 async function openStore(jobs) {
-  const mod = await vite.moduleGraph.getModuleByUrl('/src/hooks/useJobStore.js', true);
-  if (mod) vite.moduleGraph.invalidateModule(mod);
-  const { useJobStore } = await loadModule('/src/hooks/useJobStore.js');
+  const { useJobStore, _resetJobStoreForTest } = await loadModule('/src/hooks/useJobStore.js');
+  _resetJobStoreForTest();
   globalThis.localStorage = new MemoryStorage([[KEY, saved(jobs)]]);
   const seen = {};
   function Probe() {
