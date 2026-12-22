@@ -7,9 +7,15 @@ const UNIT = '(k|mn|m|lpa|lakhs?|lacs?|l|crores?|cr)';
 // decimal point or comma ('65.5', '2,5 LPA').
 const SEP = "[.,'’ \\u00a0\\u202f]";
 const NUM = `\\d{1,3}(?:${SEP}\\d{2,3})*${SEP}\\d{3}(?!\\d)(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)?`;
-// An amount and its unit, then maybe a range's second amount ('-', '–', 'to', a currency sign):
-// '$120-150k' writes the unit once, after the second number (the first read as 120).
-const SALARY = new RegExp(`(${NUM})\\s*${UNIT}?(?![a-z])(?:\\s*(?:-|–|—|to)\\s*[^\\d\\s]{0,3}\\s*(${NUM})\\s*${UNIT}?(?![a-z]))?`, 'i');
+// Words that may touch the number they belong to: how often it is paid ('£40,000pa', '$45hr') or its currency ('€60kbrutto').
+const PAID_IN = '(?:p\\.?a|p\\.?m|pcm|p\\.?h|p\\.?d|p\\.?w|hrs?|hour|usd|eur|euros?|gbp|inr|cad|aud|chf|sgd|gross|net|brutto|netto)';
+const ENDS = `(?=${PAID_IN}?(?![a-z]))`;
+// One amount: the number, then its unit. Other letters touching it end it only when the number is long enough to be a salary
+// ('85.000PLN'), so '3rd party, $90,000' is 90,000. It never stops inside a number: '£40,000pa' was read as 40, '120000USD' as 12,000.
+const AMOUNT = `(${NUM})(?![.,'’]?\\d)\\s*(?:${UNIT}${ENDS}|${ENDS}|(?<=\\d{4}|\\d[.,'’]\\d{3}))`;
+// An amount, then maybe a range's second one ('-', '–', 'to', a currency sign): '$120-150k' writes the unit once, after the
+// second number (the first read as 120).
+const SALARY = new RegExp(`${AMOUNT}(?:\\s*(?:-|–|—|to)\\s*[^\\d\\s]{0,3}\\s*${AMOUNT})?`, 'i');
 const SALARY_UNIT = { k: 1e3, m: 1e6, mn: 1e6, lpa: 1e5, lakh: 1e5, lakhs: 1e5, lac: 1e5, lacs: 1e5, l: 1e5, cr: 1e7, crore: 1e7, crores: 1e7 };
 
 /**
