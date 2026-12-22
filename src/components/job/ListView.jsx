@@ -116,7 +116,10 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
                 <td className="px-3 text-ink">{job.role || '—'}</td>
                 <td className="px-3"><StatusBadge statusId={job.status} /></td>
                 <td className="px-3 text-[13px] text-ink-subtle">{job.location || '—'}</td>
-                <td className="px-3 text-[13px] whitespace-nowrap text-ink-subtle">{job.salary || '—'}</td>
+                <td className="px-3 text-[13px] text-ink-subtle">
+                  {/* Cut inside the cell, as the contact below: one long line stretched the column. */}
+                  <div className="max-w-[140px] truncate" title={job.salary || undefined}>{job.salary || '—'}</div>
+                </td>
                 <td className="px-3 text-[13px] whitespace-nowrap text-ink-subtle">{job.appliedDate || '—'}</td>
                 <td className="px-3 text-[13px]">
                   {job.deadline ? (() => {
