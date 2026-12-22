@@ -84,6 +84,17 @@ test('saving adds an interview with an id of its own, or changes the one with th
   assert.equal(withInterview(undefined, { kind: 'Offer' }).length, 1, 'a job that never had the list');
 });
 
+test('a day is saved as YYYY-MM-DD however it was written; one that cannot be read stays as written', () => {
+  assert.equal(withInterview([], { date: ' 24 Sep 2026 ' })[0].date, '2026-09-24');
+  assert.equal(withInterview([iv('x', '2026/9/24')], { id: 'x', time: '10:00' })[0].date, '2026-09-24', 'an imported one is put right by any edit');
+  assert.equal(withInterview([], { date: 'next week' })[0].date, 'next week');
+});
+
+// Needs jobDay (src/utils/normalizeJob.js) to read a year from 0 to 99 as 20xx.
+test('an interview day whose year was typed in two digits is saved as 20xx', () => {
+  assert.equal(withInterview([], { date: '0026-10-15' })[0].date, '2026-10-15');
+});
+
 test('an interview with no date, no kind and no notes is not saved', () => {
   const list = [iv('x', '2026-09-24')];
   assert.equal(withInterview(list, { date: '', time: '10:00', kind: ' ', notes: '\n' }), list);
