@@ -48,6 +48,18 @@ const joined = (list, sep = '; ') => {
 };
 const markRemote = (location, remote) => (!remote || /\bremote\b/i.test(location) ? location : location ? `${location} (remote)` : 'Remote');
 
+const ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
+const unescapeText = (t) => t.replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (all, dec, hex, name) => (dec || hex ? String.fromCodePoint(dec ? Number(dec) : parseInt(hex, 16)) : ENTITIES[name.toLowerCase()] ?? all));
+/** The company's own name from the title of its board page ("Acme Jobs"): Lever and Ashby give it nowhere else. One try, '' when it cannot be read. */
+async function boardName(url) {
+  try {
+    const r = await fetchRetry(url, { headers: { 'user-agent': UA } }, { timeoutMs: 10000, retries: 0 });
+    if (!r.ok) return '';
+    const title = unescapeText(/<title[^>]*>([^<]*)<\/title>/i.exec(await r.text())?.[1] ?? '').trim();
+    return /^not found|^jobs$/i.test(title) ? '' : title.replace(/\s+jobs$/i, '');
+  } catch { return ''; }
+}
+
 // Workday needs a search term to page deeply, so ask for the empty search plus one term per job family.
 const QUERIES = ['', 'engineer', 'developer', 'aml kyc compliance', 'risk audit', 'finance accounting', 'analyst', 'sales', 'marketing', 'operations', 'human resources', 'legal', 'data', 'product project manager', 'customer support', 'manager'];
 // SmartRecruiters answers past offset 1000; the largest boards list about 3300 postings (SGS, Jysk). The cap only stops a runaway read.
@@ -107,7 +119,15 @@ export const ATS = {
   ashby: {
     async list(slug) {
       const d = await get(`https://api.ashbyhq.com/posting-api/job-board/${slug}`);
-      return d && d.jobs.map((j) => ({ title: j.title, location: j.location ?? '', url: j.jobUrl, team: j.team ?? '', desc: j.descriptionPlain ?? '' }));
+      if (!d) return d;
+      const jobs = d.jobs.filter((j) => j.isListed !== false); // an unlisted posting is not on the company's board
+      const employer = jobs.length ? await boardName(`https://jobs.ashbyhq.com/${slug}`) : '';
+      return jobs.map((j) => {
+        const place = joined([j.location, ...(j.secondaryLocations ?? []).map((l) => l.location)]);
+        // isRemote is also true on hybrid jobs, so it counts only when the board gives no workplace type
+        const remote = j.workplaceType ? j.workplaceType === 'Remote' : j.isRemote === true;
+        return { title: j.title, location: markRemote(place, remote), url: j.jobUrl, team: j.team ?? '', desc: j.descriptionPlain ?? '', ...facts({ country: j.address?.postalAddress?.addressCountry, employer, posted: j.publishedAt }) };
+      });
     },
   },
   smartrecruiters: {
