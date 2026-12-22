@@ -1,6 +1,6 @@
 import { Info, Briefcase, MapPin, DollarSign, Calendar, CalendarClock, User, Link2, FileText, ExternalLink, Building2, Compass } from 'lucide-react';
 import { JOB_SOURCES, WORK_MODES } from '@/constants/jobs';
-import { BOX, Field } from '@/components/job/Field';
+import { BOX, DayBox, Field } from '@/components/job/Field';
 import { Interviews } from '@/components/job/Interviews';
 import { Pipeline } from '@/components/job/Pipeline';
 import { StatusHistory } from '@/components/job/StatusHistory';
@@ -130,11 +130,10 @@ export function OverviewTab({ job, set, resumes, navigate, interviewsNow }) {
             </p>
             <div className="flex items-center gap-2 px-3">
               <Calendar size={13} className={`shrink-0 ${isDeadlinePast ? 'text-cv-bad' : isDeadlineSoon ? 'text-cv-warn' : 'text-ink-subtlest'}`} />
-              <input
-                type="date"
-                aria-label="Deadline"
-                value={job.deadline || ''}
-                onChange={e => set('deadline', e.target.value)}
+              <DayBox
+                label="Deadline"
+                value={job.deadline}
+                onChange={day => set('deadline', day)}
                 // The kit's box, 16 px on touch screens as iOS Safari zooms the page into any smaller
                 // field it focuses (J-38), in the deadline's own colour.
                 className={`${DATE_BOX} ${BOX} ${

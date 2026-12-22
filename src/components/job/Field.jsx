@@ -2,6 +2,8 @@ import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { Pencil } from 'lucide-react';
 import { isImeKey } from '@/components/ui/compose';
 import { controlClass, cx } from '@/components/ui';
+import { jobDay } from '@/utils/normalizeJob';
+import { parseISODay } from '@/utils/uiFormat';
 
 // A field's name as the kit's Field and the job form draw theirs, 12 px semibold: it was in 10 px
 // bold capitals, which no other label had (R4-DVIS-09).
@@ -101,5 +103,45 @@ export function Field({ label, value, onChange, type = 'text', icon: Icon, place
         </div>
       )}
     </div>
+  );
+}
+
+/** What DayBox saves as it is typed: '' (cleared) or a real day in a four-digit year. */
+const isWholeDay = (v) => v === '' || Boolean(parseISODay(v) && Number(v.slice(0, 4)) >= 1000);
+
+/**
+ * A day ('YYYY-MM-DD') in a box that is always live, saved as soon as it is whole; '' clears it at once. While a year
+ * is typed, Chrome and Edge report every keystroke as a day ('0002-10-15' after the first digit): saved one by one,
+ * each was a deadline long passed that another tab or the sync could take. So what is typed stays here (as the
+ * board's DateInput). Leaving the box, Enter or the browser's Back ends the edit: a year typed in two digits is read
+ * as 20xx (jobDay), and any other half-typed one puts the saved day back. Until then a new `value` from outside
+ * (another tab, an undo) does not replace what is typed.
+ */
+export function DayBox({ value, onChange, label, className }) {
+  const [draft, setDraft] = useState(null);
+
+  function leave() {
+    if (draft === null) return;
+    setDraft(null);
+    if (isWholeDay(draft)) return; // saved as it was typed
+    const day = jobDay(draft);
+    if (isWholeDay(day) && day !== value) onChange(day);
+  }
+  useCommitOnUnmount(leave);
+
+  return (
+    <input
+      type="date"
+      aria-label={label}
+      value={draft ?? (value || '')}
+      onChange={(e) => {
+        const day = e.target.value;
+        setDraft(day);
+        if (isWholeDay(day)) onChange(day);
+      }}
+      onBlur={leave}
+      onKeyDown={(e) => { if (e.key === 'Enter' && !isImeKey(e)) leave(); }}
+      className={className}
+    />
   );
 }
