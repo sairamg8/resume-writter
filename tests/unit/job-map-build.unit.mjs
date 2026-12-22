@@ -159,7 +159,7 @@ test('the build asks the job APIs again: a feed that answers replaces its stored
   assert.deepEqual(db.jobs.map((j) => [j.company, j.country]).sort(), [['Jobical', 'US'], ['Musa', 'FR'], ['Newie', 'FR'], ['Newie', 'FR']]);
   assert.equal(db.jobs.find((j) => j.company === 'Newie').posted, '2026-12-22');
   assert.deepEqual(aggFile, agg);
-  assert.match(stdout, /^job APIs: 2 roles read, jobicy gave 0 \(kept its 1 stored\), themuse gave 0 \(kept its 1 stored\)$/m);
+  assert.match(stdout, /^job APIs: 2 roles read, jobicy gave 0 \(kept 1 of its 1 stored\), themuse gave 0 \(kept 1 of its 1 stored\)$/m);
 });
 
 test('a feed that gave under half of its stored roles keeps the stored ones', () => {
@@ -177,4 +177,11 @@ test('a company only a feed names is listed as an aggregator company, a listed o
 test('fresh feed roles of a company whose board was read are left out', () => {
   const { db } = build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1)] }, feeds: { [ARBEITNOW]: { data: [listing(' ACME '), listing('Newie', 2)] } } });
   assert.deepEqual(db.jobs.map((j) => j.company), ['Acme', 'Newie']);
+});
+
+test('the roles of a feed that has been down for more than 45 days are gone from the build', () => {
+  const ago = (days) => new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  const stored = (company, days) => feedRow(company, { src: 'themuse', location: 'Lyon, France', ...(days ? { seen: ago(days) } : {}) });
+  const { db } = build({ agg: [stored('Stale', 60), stored('Recent', 30), stored('Unstamped', 0)] });
+  assert.deepEqual(db.jobs.map((j) => j.company), ['Recent', 'Unstamped']);
 });

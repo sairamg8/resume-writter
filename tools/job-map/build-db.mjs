@@ -29,6 +29,7 @@ for (const c of read('careers-results.json')) {
   companies.set(k, { name: c.name, tier: 0, category: 'other', hq: '', src: 'careers', ats: c.ats ?? null, slug: c.slug ?? null, careers: c.careersUrl });
 }
 
+const today = new Date().toISOString().slice(0, 10);
 const failed = [];
 let gone = 0; // boards the host says do not exist (list gave null)
 let gated = 0; // boards gated behind an anti-bot challenge (skipped best-effort, never fail the whole build)
@@ -86,7 +87,7 @@ const onBoard = new Set([...companies].filter(([, c]) => c.open > 0).map(([k]) =
 const boardless = (rows) => rows.filter((r) => !onBoard.has(r.company.toLowerCase()));
 const fresh = boardless((await readFeeds(get)).map(feedRole).filter(Boolean));
 // minPrevious 1: a small feed that is down keeps its few rows too
-const feeds = mergeAggregatorRows(boardless(read('jobs-agg.json').map(healFeedRow)), fresh, { minPrevious: 1 });
+const feeds = mergeAggregatorRows(boardless(read('jobs-agg.json').map(healFeedRow)), fresh, { minPrevious: 1, today });
 for (const a of feeds.rows) {
   if (!companies.has(a.company.toLowerCase())) companies.set(a.company.toLowerCase(), { name: a.company, tier: 0, category: 'other', hq: '', src: a.src, ats: 'aggregator', open: 0 });
   const c = companies.get(a.company.toLowerCase());
@@ -94,11 +95,11 @@ for (const a of feeds.rows) {
   jobs.push({ ...a, company: c.name }); // the feed may spell it "ACME": build-data.mjs finds a role's company by its listed name
 }
 console.log(`${companies.size} companies, ${jobs.length} roles, ${failed.length} boards failed, ${gone} boards gone${gated ? `, ${gated} boards bot-gated` : ''} (workday: ${workdayOk} read, ${workdaySkipped} gated/skipped)`);
-console.log(`job APIs: ${fresh.length} roles read${Object.entries(feeds.carried).map(([src, c]) => `, ${src} gave ${c.found} (kept its ${c.previous} stored)`).join('')}`);
+console.log(`job APIs: ${fresh.length} roles read${Object.entries(feeds.carried).map(([src, c]) => `, ${src} gave ${c.found} (kept ${c.previous - (c.expired ?? 0)} of its ${c.previous} stored)`).join('')}`);
 if (failed.length) console.error(failed.slice(0, 30).join('\n'));
 // Too many boards unreadable (a host blocking us): stop before db.json is written, so the upload never sees a partial crawl.
 if (failedTooMany(failed.length, attempted)) {
   console.error(`${failed.length} of ${attempted} boards failed (more than 2% and more than 10): not writing db.json.`);
   process.exit(1);
 }
-writeFileSync(new URL('./db.json', import.meta.url), JSON.stringify({ crawled: new Date().toISOString().slice(0, 10), companies: [...companies.values()], jobs }));
+writeFileSync(new URL('./db.json', import.meta.url), JSON.stringify({ crawled: today, companies: [...companies.values()], jobs }));

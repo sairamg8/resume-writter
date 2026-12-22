@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FEEDS, day, feedCountry, feedRole, healFeedRow, readFeeds } from '../../tools/job-map/aggregators.mjs';
+import { assembleDiscovery, mergeAggregatorRows } from '../../tools/job-map/discovery.mjs';
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** One answer per feed, in the shape the real API gives it. */
@@ -116,4 +117,33 @@ test('healFeedRow: stored tags, the date and a track read from the description s
   const muse = healFeedRow(old('Munich, Germany', { src: 'themuse', country: 'OTHER' }));
   assert.deepEqual([muse.location, muse.country], ['Munich, Germany', 'DE']);
   assert.deepEqual(healFeedRow({ company: 'No title' }), { company: 'No title' });
+});
+
+// ---------------------------------------------------------------- how long a feed that is down keeps its roles
+const muse = (n, extra = {}) => Array.from({ length: n }, (_, i) => ({ company: `Musa ${i}`, title: 'T', url: `https://m.example/${i}`, src: 'themuse', ...extra }));
+const seenOf = (rows) => [...new Set(rows.map((r) => r.seen))];
+
+test('mergeAggregatorRows: a returned row is stamped with today, a kept one keeps its day, one without a day gets today\'s', () => {
+  const today = '2026-12-22';
+  assert.deepEqual(seenOf(mergeAggregatorRows(muse(60), muse(60), { today }).rows), [today]);
+  assert.deepEqual(seenOf(mergeAggregatorRows(muse(60, { seen: '2026-12-01' }), [], { today }).rows), ['2026-12-01']);
+  assert.deepEqual(seenOf(mergeAggregatorRows(muse(60), [], { today }).rows), [today]);
+  assert.deepEqual(seenOf(mergeAggregatorRows(muse(60), []).rows), [undefined], 'no day given, no stamp');
+});
+
+test('mergeAggregatorRows: kept rows go 45 days after the feed last returned them, not a day sooner', () => {
+  const prev = muse(60, { seen: '2026-11-01' });
+  assert.equal(mergeAggregatorRows(prev, [], { today: '2026-12-16' }).rows.length, 60);
+  const gone = mergeAggregatorRows(prev, [], { today: '2026-12-17' });
+  assert.deepEqual([gone.rows.length, gone.carried], [0, { themuse: { previous: 60, found: 0, expired: 60 } }]);
+  const few = mergeAggregatorRows(prev, muse(3), { today: '2026-12-17' });
+  assert.deepEqual([few.rows.length, seenOf(few.rows)], [3, ['2026-12-17']], 'the little the feed gives now takes their place');
+});
+
+test('assembleDiscovery: a feed whose roles have all expired keeps no companies; the stamp is stored', () => {
+  const stats = { ycHiring: 1495, wikipediaRows: 439, wikidataTotal: 4678, wikidataCountries: 27, aggregatorRows: 2614 };
+  const discovered = muse(60).map((r) => ({ name: r.company, tier: 0, category: 'startup', hq: 'us', src: 'themuse', ats: 'aggregator' }));
+  const run = (today) => assembleDiscovery({ previous: { discovered, unresolved: [], aggJobs: muse(60, { seen: '2026-11-01' }) }, found: {}, stats, today });
+  assert.deepEqual([run('2026-12-01').discovered.length, run('2026-12-01').aggJobs[0].seen], [60, '2026-11-01']);
+  assert.deepEqual([run('2027-01-01').discovered.length, run('2027-01-01').aggJobs.length], [0, 0]);
 });

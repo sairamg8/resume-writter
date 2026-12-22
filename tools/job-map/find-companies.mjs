@@ -11,7 +11,7 @@ import { countryOf } from './lib.mjs';
 import { feedRole, healFeedRow, readFeeds } from './aggregators.mjs';
 import { fetchWikidata } from './wikidata.mjs';
 import { fetchRetry } from './retry.mjs';
-import { assembleDiscovery, parsePrevious, probeCompany, siteLabel, SOURCE_FLOORS } from './discovery.mjs';
+import { assembleDiscovery, KEEP_DAYS, parsePrevious, probeCompany, siteLabel, SOURCE_FLOORS } from './discovery.mjs';
 
 // Thousands of probes: a miss costs nothing now that the merge keeps earlier finds, and a persistent 429 must not cost 3 requests and seconds per probe.
 net.retries = 0;
@@ -104,7 +104,7 @@ for (const a of agg) {
   if (!aggCos.has(role.company)) aggCos.set(role.company, { name: role.company, category: 'startup', tier: 0, hq: role.country.toLowerCase().replace('europe', 'eu'), src: a.src, ats: 'aggregator' });
 }
 const stats = { ycHiring: yc.length, wikipediaRows: wikiRows.length, wikidataTotal: wd.length, wikidataCountries: Object.values(wdReport.countries ?? {}).filter((n) => n > 0).length, aggregatorRows: agg.length };
-const out = assembleDiscovery({ previous, found: { boards, aggregators: [...aggCos.values()], unresolved, aggJobs }, stats });
+const out = assembleDiscovery({ previous, found: { boards, aggregators: [...aggCos.values()], unresolved, aggJobs }, stats, today: new Date().toISOString().slice(0, 10) });
 if (out.fatal) {
   console.error(`discovery refused: ${out.report.sources.length} of 4 sources (${out.report.sources.join(', ')}) are far below their normal size, nothing was written (${out.report.low.map((k) => `${k} ${stats[k] ?? 0}`).join(', ')})`);
   console.log(`::error::job-map discovery: most sources are dead (${out.report.sources.join(', ')}: ${out.report.low.join(', ')}); nothing was written`);
@@ -117,6 +117,6 @@ const r = out.report;
 console.log(`discovered ${discovered.length} board companies, ${others.length} boards that name another company + ${aggCos.size} aggregator companies (${aggJobs.length} roles)`);
 console.log(`merged: ${r.kept} kept, ${r.updated} updated, ${r.added} added; now ${out.discovered.length - r.aggregatorCompanies} board companies + ${r.aggregatorCompanies} aggregator companies (${r.aggregatorRows} roles), ${r.unresolved} unresolved`);
 for (const k of r.low) console.log(`::warning::job-map discovery: source ${k} was low this run (${stats[k] ?? 0}, normal is at least ${SOURCE_FLOORS[k]})`);
-for (const c of r.carried) console.log(`::warning::job-map discovery: ${c.src} returned ${c.found} rows (was ${c.previous}); its previous rows and companies were kept`);
+for (const c of r.carried) console.log(`::warning::job-map discovery: ${c.src} returned ${c.found} rows (was ${c.previous}); its previous rows and companies were kept${c.expired ? `, except ${c.expired} rows not seen for ${KEEP_DAYS} days` : ''}`);
 for (const c of r.shrunk) console.log(`::warning::job-map discovery: ${c.src} returned ${c.found} rows (was ${c.previous})`);
 for (const cc of wdReport.failed ?? []) console.log(`::warning::job-map discovery: Wikidata country ${cc} never answered; its companies from the last run were kept`);

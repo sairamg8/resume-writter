@@ -4,10 +4,11 @@
 //                        size is fatal (nothing is written); a source is low when any of its stats is below its floor
 //   mergeDiscovered      the committed board companies stay (a found one updates them, field by field, matched by name or by its
 //                        (ats, slug) board), new ones are appended; aggregator companies are rebuilt from this run, except for
-//                        sources whose rows were carried forward
-//   mergeAggregatorRows  a source that returned less than half of its previous rows (it was down) keeps its previous rows;
-//                        one that returned less than 90% of them is replaced but reported as shrunk
+//                        sources whose rows were carried forward;
 //                        a stored entry whose board turns out to be another company's becomes that company, without the old one's details
+//   mergeAggregatorRows  a source that returned less than half of its previous rows (it was down) keeps its previous rows;
+//                        one that returned less than 90% of them is replaced but reported as shrunk. Given `today`, a row is stamped with
+//                        the day its feed last returned it (`seen`), and a kept row goes 45 days after that: a feed can be down for good
 //   siteLabel            the name in a website's address (new.acme.com and acme.co.uk are both "acme"), the first guess for a board
 //   probeCompany         tries the guesses on each job platform; a board that names somebody else is handed back under that name
 //   assembleDiscovery    the three files find-companies.mjs writes, from what is committed and what this run found
@@ -76,13 +77,23 @@ export function checkSources(stats, floors = SOURCE_FLOORS, groups = SOURCE_GROU
   return { low, sources, fatal: sources.length >= 3 };
 }
 
-export function mergeAggregatorRows(previousRows, foundRows, { minShare = 0.5, minPrevious = 50, warnShare = 0.9 } = {}) {
+export const KEEP_DAYS = 45;
+const daysBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / 864e5;
+
+export function mergeAggregatorRows(previousRows, foundRows, { minShare = 0.5, minPrevious = 50, warnShare = 0.9, today = '', keepDays = KEEP_DAYS } = {}) {
+  // A row stored before the stamp existed gets today's the first time it is kept, so its 45 days start now.
+  const stamp = (r) => (today ? { ...r, seen: today } : r), kept = (r) => (today && !r.seen ? { ...r, seen: today } : r);
+  const live = (r) => !today || !(daysBetween(r.seen, today) > keepDays);
   const by = (rows) => { const m = new Map(); for (const r of arr(rows)) { const s = String(r?.src ?? ''); if (!m.has(s)) m.set(s, []); m.get(s).push(r); } return m; };
   const prev = by(previousRows), found = by(foundRows), carried = {}, shrunk = {}, rows = [];
   for (const s of new Set([...found.keys(), ...prev.keys()])) {
     const p = prev.get(s) ?? [], f = found.get(s) ?? [];
-    if (p.length >= minPrevious && f.length < minShare * p.length) { carried[s] = { previous: p.length, found: f.length }; rows.push(...p); }
-    else { rows.push(...f); if (p.length >= minPrevious && f.length < warnShare * p.length) shrunk[s] = { previous: p.length, found: f.length }; }
+    if (p.length >= minPrevious && f.length < minShare * p.length) {
+      const left = p.map(kept).filter(live), expired = p.length - left.length;
+      // all of them too old: what little the feed gives now is better than nothing
+      rows.push(...(left.length ? left : f.map(stamp)));
+      carried[s] = { previous: p.length, found: f.length, ...(expired ? { expired } : {}) };
+    } else { rows.push(...f.map(stamp)); if (p.length >= minPrevious && f.length < warnShare * p.length) shrunk[s] = { previous: p.length, found: f.length }; }
   }
   return { rows, carried, shrunk };
 }
@@ -119,11 +130,13 @@ export function mergeDiscovered(previous, found, carriedSrcs = []) {
   return { companies: [...companies, ...agg], kept, updated, added };
 }
 
-export function assembleDiscovery({ previous, found, stats }) {
+export function assembleDiscovery({ previous, found, stats, today = '' }) {
   const { low, sources, fatal } = checkSources(stats);
   if (fatal) return { fatal: true, report: { low, sources, stats: { ...stats } } };
-  const { rows, carried, shrunk } = mergeAggregatorRows(previous?.aggJobs, found?.aggJobs);
-  const merged = mergeDiscovered(previous?.discovered, { boards: found?.boards, aggregators: found?.aggregators }, Object.keys(carried));
+  const { rows, carried, shrunk } = mergeAggregatorRows(previous?.aggJobs, found?.aggJobs, { today });
+  // a feed whose kept roles have all expired keeps no companies either
+  const still = Object.keys(carried).filter((s) => carried[s].expired !== carried[s].previous);
+  const merged = mergeDiscovered(previous?.discovered, { boards: found?.boards, aggregators: found?.aggregators }, still);
   const board = new Set(merged.companies.filter((e) => !isAgg(e)).map(keyOf));
   // A company whose board is read (ats set) gets its roles from the board; one kept with only a careers link has no roles but these.
   const read = new Set(merged.companies.filter((e) => !isAgg(e) && e.ats).map(keyOf));
