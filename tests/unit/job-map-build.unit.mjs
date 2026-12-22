@@ -136,3 +136,16 @@ test('the country a board states for a role wins over what its place reads like,
   });
   assert.deepEqual(db.jobs.map((j) => [j.url.at(-1), j.country]), [['1', 'IN'], ['2', 'GB'], ['3', 'GB'], ['4', 'PL']]);
 });
+
+test('a row carries the day its role was posted at index 11, after the tags; one without tags or a date stays 9 long', () => {
+  const plain = { title: 'Gardener', url: 'https://x.example/p' };
+  const b = build({
+    companies: [co('Acme', 'acme')],
+    boards: { acme: [role(1, plain), role(2, { ...plain, posted: '2026-12-01' }), role(3, { title: 'Java Developer', url: 'https://x.example/j', posted: '' }), role(4, { title: 'Java Developer', url: 'https://x.example/j', posted: '2026-12-02' }), role(5, { ...plain, posted: 'yesterday' })] },
+  });
+  const rows = rowsOf(b.data());
+  assert.deepEqual(rows.map((r) => r.length), [9, 12, 11, 12, 9]);
+  assert.deepEqual(rows[1].slice(9), [[], [], '2026-12-01']);
+  assert.ok(rows[3][10].includes('Java'));
+  assert.equal(rows[3][11], '2026-12-02');
+});

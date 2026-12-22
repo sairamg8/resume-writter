@@ -1,6 +1,8 @@
 // db.json -> jobmap-data.json (git-ignored): the file the Job Map page loads into the owner's own account.
 //   { meta: {crawled, counts: {US: 1234, ...}, companies: [[name, category, tier, hq, ats, open, src, careers], ...]},
-//     chunks: {"US-0": [[company, fn, track, level, title, location, url, position, careers], ...], ...} }
+//     chunks: {"US-0": [[company, fn, track, level, title, location, url, position, careers, skills, langs, posted], ...], ...} }
+// skills and langs (lists of tags) and posted ('YYYY-MM-DD', the day the role was published) are only there when known: a row with neither
+// tags nor a date has 9 fields, one with tags has 11, one with a date has 12 (its tag lists may be empty).
 // A chunk is at most CHUNK rows so each stays well under Firestore's 1 MiB document limit.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { position } from './lib.mjs';
@@ -14,7 +16,9 @@ for (const j of db.jobs) {
   const company = idx.get(j.company);
   if (company === undefined) { homeless++; continue; }
   const row = [company, j.fn, j.track, j.level, j.title, j.location, j.url, j.fn === 'engineering' ? position(j) : '', j.careers ? 1 : 0];
-  if (j.skills?.length || j.langs?.length) row.push(j.skills ?? [], j.langs ?? []);
+  const posted = /^\d{4}-\d{2}-\d{2}$/.test(j.posted ?? '') ? j.posted : '';
+  if (posted || j.skills?.length || j.langs?.length) row.push(j.skills ?? [], j.langs ?? []);
+  if (posted) row.push(posted);
   (byCountry[j.country] ??= []).push(row);
 }
 const chunks = {}, counts = {};
