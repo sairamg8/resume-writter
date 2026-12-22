@@ -429,9 +429,15 @@ test('shrinkProblems: companies down more than 15% is a problem, exactly 15% is 
   assert.deepEqual(shrinkProblems({ previous: snap(counts, rows('lever', 1000)), next: snap(counts, rows('lever', 1500)) }), []);
 });
 
-test('shrinkProblems: the aggregator churn seen (-3.6% companies) is not a problem', () => {
+test('shrinkProblems: companies only a job feed names are not counted: a feed that halves is no reason to refuse the crawl', () => {
   const counts = { US: 1000 };
-  assert.deepEqual(shrinkProblems({ previous: snap(counts, rows('aggregator', 3177)), next: snap(counts, rows('aggregator', 3063)) }), []);
+  const boards = rows('lever', 1000);
+  assert.deepEqual(shrinkProblems({ previous: snap(counts, [...boards, ...rows('aggregator', 1700)]), next: snap(counts, [...boards, ...rows('aggregator', 300)]) }), []);
+  assert.deepEqual(shrinkProblems({ previous: snap(counts, rows('aggregator', 3177)), next: snap(counts, []) }), []);
+  // and a growing feed does not hide that the crawled companies went
+  const bad = shrinkProblems({ previous: snap(counts, [...boards, ...rows('aggregator', 1000)]), next: snap(counts, [...rows('lever', 800), ...rows('aggregator', 1500)]) });
+  assert.equal(bad.length, 1, bad.join('|'));
+  assert.ok(bad[0].includes('800 companies against 1000'), bad[0]);
 });
 
 test('shrinkProblems: OTHER or REMOTE collapsing alone is not a problem (a regex change can move them), a real country is', () => {

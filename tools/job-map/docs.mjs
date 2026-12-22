@@ -48,6 +48,8 @@ export function shrunkTooFar(previousCounts, nextCounts, maxDrop = 0.4) {
 const pct = (x) => `${Math.round(x * 100)}%`;
 // More than `limit` of `before` is gone. Dividing keeps an exact 40% / 50% / 20% drop on the safe side of the line.
 const dropped = (before, after, limit) => before > 0 && (before - after) / before > limit;
+// Companies only a job feed names come and go with that feed (Arbeitnow alone has 1,372 of the 3,733 stored): they say nothing about the crawl.
+const crawled = (companies) => companies.filter((row) => row[4] !== 'aggregator').length;
 const openByAts = (companies) => {
   const sums = {};
   for (const row of companies) { const ats = row[4]; if (ats && ats !== 'aggregator') sums[ats] = (sums[ats] ?? 0) + (Number(row[5]) || 0); }
@@ -59,6 +61,7 @@ const openByAts = (companies) => {
  * [name, category, tier, hq, ats, open, src, careers]; stored companies of null skip the ATS and company checks. [] means fine.
  * Looks at the total, each big country, each big ATS (the total alone misses one board family collapsing), and the number of companies.
  * skipCountries (OTHER, REMOTE) are pseudo-countries a pattern change in lib.mjs can move: they count in the total, not in the per-country rule.
+ * The number of companies leaves out the ones only a job feed names (ats 'aggregator'): one feed that shrank blocked every later upload.
  * skipAts (e.g. ['workday'] on automated weekly refresh) excludes best-effort/bot-challenged ATSs from the per-ATS floor check.
  */
 export function shrinkProblems({ previous, next }, { maxDrop = 0.4, countryDrop = 0.5, countryMin = 500, atsDrop = 0.3, atsMin = 500, companyDrop = 0.15, skipCountries = ['OTHER', 'REMOTE'], skipAts = [] } = {}) {
@@ -73,7 +76,8 @@ export function shrinkProblems({ previous, next }, { maxDrop = 0.4, countryDrop 
   if (Array.isArray(previous.companies) && Array.isArray(next?.companies)) {
     const was = openByAts(previous.companies), now = openByAts(next.companies);
     for (const [ats, n] of Object.entries(was)) if (!skipAts.includes(ats) && n >= atsMin && dropped(n, now[ats] ?? 0, atsDrop)) out.push(`${ats} has ${now[ats] ?? 0} open roles against ${n} stored (more than ${pct(atsDrop)} fewer)`);
-    if (dropped(previous.companies.length, next.companies.length, companyDrop)) out.push(`${next.companies.length} companies against ${previous.companies.length} stored (more than ${pct(companyDrop)} fewer)`);
+    const wasCompanies = crawled(previous.companies), nowCompanies = crawled(next.companies);
+    if (dropped(wasCompanies, nowCompanies, companyDrop)) out.push(`${nowCompanies} companies against ${wasCompanies} stored (more than ${pct(companyDrop)} fewer)`);
   }
   return out;
 }
