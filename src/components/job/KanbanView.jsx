@@ -1,15 +1,16 @@
 import { memo, useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowRightLeft, Briefcase, CheckSquare, ExternalLink, MapPin, Plus, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, Briefcase, CalendarClock, CheckSquare, ExternalLink, MapPin, Plus, Star, Trash2 } from 'lucide-react';
 import {
   DndContext, DragOverlay, MouseSensor, TouchSensor, useSensor, useSensors,
   useDroppable, useDraggable,
 } from '@dnd-kit/core';
-import { JOB_STATUSES } from '@/constants/jobs';
+import { EXCITEMENT_MAX, JOB_STATUSES } from '@/constants/jobs';
 import { Avatar, Button, DatePill, EmptyState, IconButton, Menu, cx } from '@/components/ui';
 import { JobFilterNoMatch } from '@/components/job/JobFilterNoMatch';
 import { hasRichText, richTextToPlain, safeHref } from '@/utils/richText';
 import { JOB_DRAG_INSTRUCTIONS, openOnKey } from '@/utils/cardKeys';
 import { formatShortDay } from '@/utils/uiFormat';
+import { interviewWhen, nextInterview } from '@/utils/jobInterviews';
 import { isOpen } from '@/utils/jobQuery';
 import { useToday } from '@/hooks/useToday';
 
@@ -23,14 +24,17 @@ const stopDrag = { onMouseDown: e => e.stopPropagation(), onTouchStart: e => e.s
 
 /**
  * A job's card face, in the tracker's look: the company (its avatar, name and posting link), the
- * role, where and how much, the notes' first lines as text, and a footer — applied on, the
- * deadline, the follow-up, the tasks done. Presentational, so it doubles as the drag overlay (`overlay`).
+ * role, where and how much, the notes' first lines as text, the next interview, and a footer — applied
+ * on, the deadline, the follow-up, how exciting it is, the tasks done. Presentational, so it doubles as
+ * the drag overlay (`overlay`).
  */
 const KanbanCard = memo(function KanbanCard({ job, onDelete, onMove, overlay = false }) {
   const todos = job.todos || [];
   const todoDone = todos.filter(t => t.done).length;
   const allDone = todos.length > 0 && todoDone === todos.length;
   const where = [job.location, job.salary].filter(Boolean).join(' · ');
+  // Worked out when the card is drawn: for a job that changed and on a new day (`day`), not for a key typed.
+  const interview = nextInterview(job);
 
   return (
     <div className={cx(
@@ -70,12 +74,23 @@ const KanbanCard = memo(function KanbanCard({ job, onDelete, onMove, overlay = f
         <p className="text-[12px] leading-4 text-ink-subtlest italic line-clamp-2">{richTextToPlain(job.notes)}</p>
       )}
 
-      {(job.appliedDate || job.deadline || job.followUpDate || todos.length > 0) && (
+      {interview && (
+        <p className="flex items-center gap-1 text-[12px] font-medium text-ink-subtle" title={`Next interview: ${interviewWhen(interview)}`}>
+          <CalendarClock size={12} aria-hidden="true" className="shrink-0" /><span className="truncate">{interviewWhen(interview)}</span>
+        </p>
+      )}
+
+      {(job.appliedDate || job.deadline || job.followUpDate || job.excitement > 0 || todos.length > 0) && (
         <div className="flex flex-wrap items-center gap-2">
           {job.appliedDate && <span className="text-[11px] text-ink-subtlest" title={`Applied ${job.appliedDate}`}>Applied {formatShortDay(job.appliedDate) || job.appliedDate}</span>}
           {/* A closed job (on hold, rejected, withdrawn) has nothing to chase: never 'overdue'. */}
           {job.deadline && <DatePill value={job.deadline} done={!isOpen(job)} size="sm" />}
           {job.followUpDate && <DatePill value={job.followUpDate} prefix="Follow up" done={!isOpen(job)} size="sm" />}
+          {job.excitement > 0 && (
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-ink-subtlest" title={`Excitement: ${job.excitement} of ${EXCITEMENT_MAX}`}>
+              <Star size={11} aria-hidden="true" className="fill-current" /> {job.excitement}/{EXCITEMENT_MAX}
+            </span>
+          )}
           {todos.length > 0 && (
             <span className={cx('ml-auto inline-flex items-center gap-1 text-[11px] font-medium', allDone ? 'text-loz-done-ink' : 'text-ink-subtlest')}>
               <CheckSquare size={12} aria-hidden="true" /> {todoDone}/{todos.length} tasks
