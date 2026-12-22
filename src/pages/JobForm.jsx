@@ -11,9 +11,9 @@ import { JobsNotSavedAlert } from '@/components/job/JobsNotSavedAlert';
 import { Button, EmptyState, useConfirmOptional } from '@/components/ui';
 import { PageHeader } from '@/components/shell';
 
-// The job page a saved new job opens on takes the place of the Add job page in the history: Back from
-// it went to a blank Add job form, one press short of the tracker.
-const ADDED = { replace: true };
+// The page a saved new job or a Cancel opens takes the form's place in the history: Back from it went to
+// a form with nothing left to do, one press short of where the user came from.
+const IN_ITS_PLACE = { replace: true };
 
 /**
  * The job form for the job in the address. The job is looked up on every render, as the job page does:
@@ -101,18 +101,23 @@ function JobFormBody({ store, auth }) {
     }
   };
   // The job page's Edit button marks the form's entry (JobDetail): Save and Cancel then step back to that page
-  // instead of pushing it a second time, which left the edit form one Back behind the job page.
-  const fromJob = useLocation().state?.fromJob === true;
+  // instead of pushing it a second time, which left the edit form one Back behind the job page. The tracker's
+  // Add job marks it too (useOpenJobForm), and Cancel steps back to the tracker.
+  const { fromJob, fromTracker } = useLocation().state ?? {};
+  const cameFromBack = isEdit ? fromJob === true && Boolean(existing) : fromTracker === true;
   function leaveTo(path, options) {
+    const leaving = leavingRef.current;
     leavingRef.current = true;
-    if (fromJob && isEdit && existing && path === backPath) navigate(-1);
-    else navigate(path, options);
+    if (!cameFromBack || path !== backPath) navigate(path, options);
+    // Once: the form stays on screen until the page behind it is drawn, and the second press of a double
+    // click stepped back past that page.
+    else if (!leaving) navigate(-1);
   }
   async function leave() {
     if (askingRef.current) return; // the question already up answers for this way out too
     if (dirty && !(await askDiscard())) return;
     clearDraft(key);
-    leaveTo(backPath);
+    leaveTo(backPath, IN_ITS_PLACE);
   }
 
   // Keep the draft while the form differs from its start; none once it is back there. Only the
@@ -156,7 +161,7 @@ function JobFormBody({ store, auth }) {
 
   function handleSave() {
     if (!canSave || gone || accountLeft) return;
-    if (!isEdit) { clearDraft(key); leaveTo(`/jobs/${addOnce()}`, ADDED); return; }
+    if (!isEdit) { clearDraft(key); leaveTo(`/jobs/${addOnce()}`, IN_ITS_PLACE); return; }
     // The whole form wrote its stale to-dos, history and status over another tab's (J-02).
     if (updateJob(id, formPatch(start, form))) { clearDraft(key); leaveTo(`/jobs/${encodeURIComponent(id)}`); }
   }
@@ -168,7 +173,7 @@ function JobFormBody({ store, auth }) {
   }
 
   function saveAsNew() {
-    if (canSave && !accountLeft) { clearDraft(key); leaveTo(`/jobs/${addOnce()}`); }
+    if (canSave && !accountLeft) { clearDraft(key); leaveTo(`/jobs/${addOnce()}`, IN_ITS_PLACE); }
   }
 
   // An unknown id is not a blank form whose Save throws the input away (J-16). The job page's own
