@@ -1,71 +1,19 @@
 import { useContext, useEffect, useRef, useState, useId } from 'react';
-import { UNSAFE_DataRouterContext, useBlocker, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { UNSAFE_DataRouterContext, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { JOB_DRAFT_PREFIX, listOwner, useJobStore } from '@/hooks/useJobStore';
+import { listOwner, useJobStore } from '@/hooks/useJobStore';
 import { useJobStages } from '@/hooks/useJobStages';
 import { FORM_FIELDS, formPatch, jobFormValues, withFormStatus } from '@/utils/jobEdits';
-import { linkedResume, resumeChoices } from '@/utils/jobQuery';
-import { JOB_SOURCES, JOB_STATUSES, WORK_MODES } from '@/constants/jobs';
-import { InterviewStageSelector } from '@/components/job/InterviewStageSelector';
+import { DRAFT_OWNER, clearDraft, draftKey, readDraft, writeDraft } from '@/components/job/JobFormDraft';
+import { JobFormFields } from '@/components/job/JobFormFields';
+import { LeaveGuard } from '@/components/job/JobFormLeaveGuard';
 import { JobsNotSavedAlert } from '@/components/job/JobsNotSavedAlert';
-import RichTextEditor from '@/components/RichTextEditor';
-import { Button, EmptyState, Select, TextField, useConfirmOptional } from '@/components/ui';
+import { Button, EmptyState, useConfirmOptional } from '@/components/ui';
 import { PageHeader } from '@/components/shell';
 
-// The form's unsaved values in this tab's sessionStorage, so a reload, a crash or a closed tab no
-// longer loses them (R4-DUX-06): every way out inside the app asks first (LeaveGuard, leave()).
-// Storage can throw (private mode, blocked site data): then there is simply no draft.
-const draftKey = (id) => `${JOB_DRAFT_PREFIX}${id || 'new'}`;
-function readDraft(key) {
-  try {
-    const raw = sessionStorage.getItem(key);
-    const draft = raw ? JSON.parse(raw) : null;
-    return draft && typeof draft === 'object' ? draft : null;
-  } catch { return null; }
-}
-// A draft typed on an account's list names it (DRAFT_OWNER), and is restored only while this browser
-// holds that account's list (listOwner): a tab that heard nothing as the list left with its account
-// gave its Add job draft to the next account (R5-HUNT6 review). One typed signed out names none.
-const DRAFT_OWNER = '_owner';
-function writeDraft(key, form, owner) {
-  try { sessionStorage.setItem(key, JSON.stringify(owner ? { ...form, [DRAFT_OWNER]: owner } : form)); } catch { /* no draft, as without storage */ }
-}
-function clearDraft(key) {
-  try { sessionStorage.removeItem(key); } catch { /* nothing stored */ }
-}
 // The job page a saved new job opens on takes the place of the Add job page in the history: Back from
 // it went to a blank Add job form, one press short of the tracker.
 const ADDED = { replace: true };
-
-/**
- * Holds the browser's Back and every in-app link (a breadcrumb, the sidebar, the top bar, quick
- * search) while `shouldBlock()` says the form has changes, and asks `ask()` the form's question:
- * Discard goes on to where the user was going, Keep editing stays (R4-DUX-06). useBlocker needs the
- * app's data router (main.jsx, createHashRouter); JobForm renders this only inside one.
- */
-function LeaveGuard({ shouldBlock, asking, ask, onDiscard }) {
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => (
-    currentLocation.pathname !== nextLocation.pathname && shouldBlock()
-  ));
-  const latest = useRef(blocker);
-  useEffect(() => { latest.current = blocker; });
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return undefined;
-    // The question is already up (Cancel's, or the back arrow's): that answer decides, so this way out
-    // is dropped. A second question queued behind it outlived the form: after Discard it showed on
-    // the page the form went to, where answering did nothing (R4-DUX-06 review).
-    if (asking()) { latest.current.reset?.(); return undefined; }
-    let live = true;
-    Promise.resolve(ask()).then((discard) => {
-      if (!live) return;
-      if (discard) { onDiscard(); latest.current.proceed?.(); } else latest.current.reset?.();
-    });
-    return () => { live = false; };
-    // One question per blocked navigation: the blocker's state, not each render's callbacks.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [blocker.state]);
-  return null;
-}
 
 /**
  * The job form for the job in the address. The job is looked up on every render, as the job page does:
@@ -93,7 +41,7 @@ function JobFormBody({ store, auth }) {
   const { jobs, persistError, addJob, updateJob, left } = useJobStore();
   const { appState } = store;
   const resumes = appState.resumes;
-  const { customStages, addCustomStage, removeCustomStage } = useJobStages(auth?.user?.uid);
+  const stages = useJobStages(auth?.user?.uid);
   const uid = useId();
   const formId = uid + 'form';
 
@@ -297,82 +245,16 @@ function JobFormBody({ store, auth }) {
 
       <div className="max-w-3xl px-4 md:px-8 py-6 sm:py-8 space-y-5">
 
-        {/* The fields are a <form>, and the header's and the footer's Save buttons submit it through
-            form=, so Enter in a field saves (J-36). The notes stay outside it: the STAR Optimizer the
-            notes editor opens has buttons with no type, which would submit the job instead. */}
-        <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-5">
-          <section className="bg-cv-surface rounded-cv-card border border-cv-hairline p-4 sm:p-6 space-y-4">
-            <div>
-              <h2 className="text-[11px] font-bold text-ink-subtlest uppercase tracking-widest">Basic Info</h2>
-              {/* Either one is enough (canSave): a star on both said both were needed (J-36). */}
-              <p className="text-xs text-ink-subtlest mt-1">A company or a role is enough to save the job.</p>
-            </div>
-            {/* The kit's fields and labels, as the job page's and the other workspace forms': 36 px
-                (44 px and 16 px text on a touch screen, so iOS does not zoom in, J-38), and each id is the
-                control's, so its label names it (M8). The empty choices are <option>s, not a placeholder,
-                so a work mode, a source or a résumé can be unset again. */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextField id={uid + 'company'} label="Company" autoFocus value={form.company} onChange={e => set('company', e.target.value)} placeholder="Google, Stripe, Notion…" />
-              <TextField id={uid + 'role'} label="Role / Position" value={form.role} onChange={e => set('role', e.target.value)} placeholder="Software Engineer, Product Manager…" />
-              <TextField id={uid + 'location'} label="Location" value={form.location} onChange={e => set('location', e.target.value)} placeholder="Remote, New York…" />
-              <TextField id={uid + 'salary'} label="Salary / Comp" value={form.salary} onChange={e => set('salary', e.target.value)} placeholder="$150k – $200k" />
-              {/* The page's Details box shows both: nothing could set them but an imported file (R4-JOB-02). */}
-              <Select id={uid + 'workMode'} label="Work Mode" value={form.workMode} onChange={e => set('workMode', e.target.value)}>
-                <option value="">— Not set —</option>
-                {WORK_MODES.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
-              </Select>
-              <Select id={uid + 'source'} label="Source" value={form.source} onChange={e => set('source', e.target.value)}>
-                <option value="">— Not set —</option>
-                {JOB_SOURCES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-              </Select>
-              <TextField id={uid + 'url'} label="Job Posting URL" className="sm:col-span-2" value={form.url} onChange={e => set('url', e.target.value)} placeholder="https://jobs.company.com/…" />
-            </div>
-          </section>
-
-          <section className="bg-cv-surface rounded-cv-card border border-cv-hairline p-4 sm:p-6 space-y-4">
-            <h2 className="text-[11px] font-bold text-ink-subtlest uppercase tracking-widest">Status & Dates</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Select id={uid + 'status'} label="Application Status" value={form.status} onChange={e => setStatus(e.target.value)}>
-                {JOB_STATUSES.map((s, i) => (
-                  <option key={s.id} value={s.id}>{i + 1}. {s.label}</option>
-                ))}
-              </Select>
-              <TextField id={uid + 'appliedDate'} label="Applied Date" type="date" value={form.appliedDate} onChange={e => set('appliedDate', e.target.value)} />
-              <TextField id={uid + 'deadline'} label="Deadline" type="date" value={form.deadline} onChange={e => set('deadline', e.target.value)} />
-              {/* Its own day: the one date labelled 'Deadline / Follow-up' wrote the deadline, so a
-                  follow-up set there never reached 'Follow-ups due' (R4-JOB-02). */}
-              <TextField id={uid + 'followUpDate'} label="Follow-up Date" type="date" value={form.followUpDate} onChange={e => set('followUpDate', e.target.value)} />
-            </div>
-          </section>
-
-          <InterviewStageSelector
-            stage={form.stage}
-            onStageChange={v => set('stage', v)}
-            customStages={customStages}
-            addCustomStage={addCustomStage}
-            removeCustomStage={removeCustomStage}
-          />
-
-          <section className="bg-cv-surface rounded-cv-card border border-cv-hairline p-4 sm:p-6 space-y-4">
-            <h2 className="text-[11px] font-bold text-ink-subtlest uppercase tracking-widest">Contact & Resume</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextField id={uid + 'contact'} label="Contact Person" value={form.contact} onChange={e => set('contact', e.target.value)} placeholder="Recruiter name, email…" />
-              <Select id={uid + 'resumeId'} label="Resume Used" value={form.resumeId} onChange={e => set('resumeId', e.target.value)}>
-                <option value="">— Not linked yet —</option>
-                {linkedResume(form, resumes).state === 'deleted' && <option value={form.resumeId}>Résumé deleted</option>}
-                {/* Résumés only: a cover letter is no résumé to have applied with (R2-135). */}
-                {resumeChoices(form, resumes).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-              </Select>
-            </div>
-          </section>
-        </form>
-
-        {/* The other cards' padding: a bare p-6 made a phone's notes editor 16 px narrower than the fields (R4-DPH-20). */}
-        <section className="bg-cv-surface rounded-cv-card border border-cv-hairline p-4 sm:p-6 space-y-4">
-          <h2 className="text-[11px] font-bold text-ink-subtlest uppercase tracking-widest">Notes</h2>
-          {/* The Notes tab's editor and format: plain text here was stripped there (J-03). */}
-          <RichTextEditor ariaLabel="Notes" value={form.notes} onChange={html => set('notes', html)} rows={4} placeholder="Key contacts, interview format, compensation details, next steps…" />
-        </section>
+        <JobFormFields
+          form={form}
+          set={set}
+          setStatus={setStatus}
+          resumes={resumes}
+          stages={stages}
+          uid={uid}
+          formId={formId}
+          onSubmit={handleSubmit}
+        />
 
         <div className="flex justify-end gap-2 pb-8">
           <Button variant="ghost" onClick={leave}>Cancel</Button>
