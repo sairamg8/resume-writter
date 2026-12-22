@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { ATS } from './ats.mjs';
 import { classify, countryOf } from './lib.mjs';
 import { failedTooMany } from './docs.mjs';
+import { healFeedRow } from './aggregators.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'));
 const pool = async (items, n, fn) => { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = q.shift()); ) await fn(x); })); };
@@ -59,7 +60,7 @@ await pool(workdayList, 2, async (c) => {
     workdaySkipped++;
   }
 });
-for (const a of read('jobs-agg.json')) {
+for (const a of read('jobs-agg.json').map(healFeedRow)) {
   if (!companies.has(a.company.toLowerCase())) companies.set(a.company.toLowerCase(), { name: a.company, tier: 0, category: 'other', hq: '', src: a.src, open: 0 });
   companies.get(a.company.toLowerCase()).open += 1;
   jobs.push(a);

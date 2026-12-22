@@ -3,6 +3,7 @@
 //   FEEDS          one entry per feed: its pages, where the rows are in an answer, and one answer row -> {company, title, location, url, desc, posted}
 //   readFeeds      every feed, page by page until one is empty or fails; a feed that is down gives no rows and stops nothing
 //   feedRole       one such row -> the classified role jobs-agg.json holds
+//   healFeedRow    a role stored by an earlier version -> the same role under today's rules
 import { classify, countryOf } from './lib.mjs';
 
 const strip = (h = '') => String(h ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]+>/g, ' ');
@@ -79,4 +80,21 @@ export function feedRole({ company, title, location, url, desc, posted, src }) {
   if (!company || !title || !url) return null;
   const k = classify({ title, location: location ?? '', url, desc }, 'any');
   return k && { company, ...k, country: feedCountry(src, location), src, ...(posted ? { posted } : {}) };
+}
+
+/**
+ * A stored role read again with today's rules (function, level, track, country): jobs-agg.json is rewritten once a month at most, and a feed
+ * that is down keeps its rows for longer, so a rule that was wrong when a row was stored would stay wrong. Rows stored before the feeds were
+ * read by this file have a ", Germany" glued onto every Arbeitnow place; they are the ones without a `seen` day. One is taken off, so a
+ * place that says Germany itself ("Munich, Germany, Germany") still does.
+ */
+export function healFeedRow(row) {
+  if (typeof row?.title !== 'string') return row;
+  const text = row.location ?? '';
+  const location = row.src === 'arbeitnow' && !row.seen ? text.replace(/,\s*Germany\s*$/, '').trim() : text;
+  const k = classify({ title: row.title, location, url: row.url }, 'any');
+  if (!k) return { ...row, location };
+  // The description is not stored: a track that was read from it cannot be read again, so it stays.
+  const { track, how } = row.how === 'jd' && k.how === '-' && k.fn === 'engineering' ? row : k;
+  return { ...row, location, fn: k.fn, level: k.level, track, how, skills: row.skills ?? k.skills, langs: row.langs ?? k.langs, country: feedCountry(row.src, location) };
 }

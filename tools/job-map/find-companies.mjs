@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { ATS, net } from './ats.mjs';
 import { countryOf } from './lib.mjs';
-import { feedRole, readFeeds } from './aggregators.mjs';
+import { feedRole, healFeedRow, readFeeds } from './aggregators.mjs';
 import { fetchWikidata } from './wikidata.mjs';
 import { fetchRetry } from './retry.mjs';
 import { assembleDiscovery, parsePrevious, SOURCE_FLOORS } from './discovery.mjs';
@@ -30,7 +30,7 @@ const prior = (f) => {
     process.exit(1);
   }
 };
-const previous = { discovered: prior('discovered.json'), unresolved: prior('unresolved.json'), aggJobs: prior('jobs-agg.json') };
+const previous = { discovered: prior('discovered.json'), unresolved: prior('unresolved.json'), aggJobs: prior('jobs-agg.json').map(healFeedRow) };
 const pool = async (items, n, fn) => { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = q.shift()); ) await fn(x); })); };
 const known = new Set(JSON.parse(readFileSync(new URL('./companies.json', import.meta.url), 'utf8')).map((c) => c.name.toLowerCase()));
 const PROBE = ['greenhouse', 'lever', 'ashby', 'workable', 'smartrecruiters'];

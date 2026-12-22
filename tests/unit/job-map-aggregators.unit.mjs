@@ -3,7 +3,7 @@
 // build under test) touches the network. All companies and addresses are made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FEEDS, day, feedCountry, feedRole, readFeeds } from '../../tools/job-map/aggregators.mjs';
+import { FEEDS, day, feedCountry, feedRole, healFeedRow, readFeeds } from '../../tools/job-map/aggregators.mjs';
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** One answer per feed, in the shape the real API gives it. */
@@ -89,4 +89,31 @@ test('day: epoch seconds and ISO texts, anything else is no date', () => {
   assert.equal(day('1797911726'), day(1797911726));
   assert.equal(day('2026-12-21'), '2026-12-21');
   for (const v of [null, undefined, '', 'yesterday', '2026-13-45', 0, {}]) assert.equal(day(v), '', String(v));
+});
+
+/** A role as an earlier version stored it: ", Germany" on every place, no `seen` day. */
+const old = (location, extra = {}) => ({ company: 'Nordlicht', fn: 'other', track: 'other-eng', how: '-', level: 'unspecified', title: 'Senior Java Developer', location, url: 'https://a.example/1', country: 'DE', src: 'arbeitnow', ...extra });
+
+test('healFeedRow: a stored Arbeitnow role loses the glued ", Germany" and gets its real country, function and level', () => {
+  const r = healFeedRow(old('London, Germany'));
+  assert.deepEqual([r.location, r.country, r.fn, r.track, r.level], ['London', 'GB', 'engineering', 'java', 'senior']);
+  assert.deepEqual(['Paris, Île-de-France, France, Germany', ', Germany', 'Remote job (remote), Germany', 'Berlin (remote), Germany'].map((l) => healFeedRow(old(l))).map((x) => [x.location, x.country]),
+    [['Paris, Île-de-France, France', 'FR'], ['', 'EUROPE'], ['Remote job (remote)', 'REMOTE'], ['Berlin (remote)', 'DE']]);
+});
+
+test('healFeedRow: a place that says Germany itself keeps it', () => {
+  for (const [was, is] of [['Hallstadt, Germany, Germany', 'Hallstadt, Germany'], ['Germany, Germany', 'Germany'], ['Remote (Germany), Germany', 'Remote (Germany)']]) {
+    const r = healFeedRow(old(was));
+    assert.deepEqual([r.location, r.country], [is, 'DE'], was);
+  }
+  const fresh = healFeedRow(old('Hallstadt, Germany', { seen: '2026-12-01' }));
+  assert.deepEqual([fresh.location, fresh.country], ['Hallstadt, Germany', 'DE'], 'a row stored since (it has its day) was never glued');
+});
+
+test('healFeedRow: stored tags, the date and a track read from the description stay; other feeds keep their place', () => {
+  const r = healFeedRow(old('Paris, Germany', { title: 'Software Engineer', fn: 'engineering', track: 'node', how: 'jd', skills: ['Kafka'], langs: ['Go'], posted: '2026-11-30' }));
+  assert.deepEqual([r.track, r.how, r.skills, r.langs, r.posted], ['node', 'jd', ['Kafka'], ['Go'], '2026-11-30']);
+  const muse = healFeedRow(old('Munich, Germany', { src: 'themuse', country: 'OTHER' }));
+  assert.deepEqual([muse.location, muse.country], ['Munich, Germany', 'DE']);
+  assert.deepEqual(healFeedRow({ company: 'No title' }), { company: 'No title' });
 });
