@@ -20,6 +20,7 @@ import { SyncHeldNotice } from '@/components/SyncHeldNotice';
 import { ImportNotice } from '@/components/job/ImportNotice';
 import { downloadBlob } from '@/utils/download';
 import { jobsToCsv } from '@/utils/jobCsv';
+import { needsAction } from '@/utils/jobAttention';
 import { filterJobs, jobStats } from '@/utils/jobQuery';
 import { importMessage, jobsFromText, readImportFile } from '@/utils/jobImport';
 
@@ -59,8 +60,8 @@ function ViewTabs({ view, onChange }) {
 /**
  * The Job Tracker (/jobs), in the tracker's look: a Summary of the search (pipeline, statuses,
  * deadlines, follow-ups, career history), the Board (a column per status, drag or "Move to"),
- * and the List (a sortable table) — `?view=summary|kanban|list`. The search and the status quick
- * filters narrow the board and the list; Import, Export JSON / CSV and "Clear all jobs" sit in the
+ * and the List (a sortable table) — `?view=summary|kanban|list`. The search and the quick filters
+ * (Needs action, the statuses) narrow the board and the list; Import, Export JSON / CSV and "Clear all jobs" sit in the
  * header. Deleting a job, or all of them, asks first, then offers Undo.
  */
 export function JobTracker({ store }) {
@@ -80,6 +81,7 @@ export function JobTracker({ store }) {
   // Kept for the tab's session: opening a job and coming back cleared them (J-30).
   const [search, setSearch] = useSessionState('cpwtcv_jobs_search', '', v => typeof v === 'string');
   const [filterStatus, setFilterStatus] = useSessionState('cpwtcv_jobs_status', '', v => v === '' || JOB_STATUSES.some(s => s.id === v));
+  const [actionOnly, setActionOnly] = useSessionState('cpwtcv_jobs_needs_action', false, v => typeof v === 'boolean');
   const importRef = useRef(null);
   const [importNotice, setImportNotice] = useState(null); // { kind, text } (importMessage)
 
@@ -133,10 +135,12 @@ export function JobTracker({ store }) {
   // Kept while nothing it reads changes (a page render for another reason does not filter again).
   // What the search keeps, which the filter chips count, then what the chips keep of it.
   const found = useMemo(() => filterJobs(jobs, { q: search }), [jobs, search]);
-  const filteredJobs = useMemo(
-    () => filterJobs(found, { statuses: filterStatus ? [filterStatus] : [] }),
-    [found, filterStatus, today],
-  );
+  // The rule reads two dates of every job: once for the list as it is today, never again for a key typed.
+  const acting = useMemo(() => new Set(jobs.filter(j => needsAction(j))), [jobs, today]);
+  const filteredJobs = useMemo(() => {
+    const kept = filterJobs(found, { statuses: filterStatus ? [filterStatus] : [] });
+    return actionOnly ? kept.filter(j => acting.has(j)) : kept;
+  }, [found, filterStatus, actionOnly, acting]);
   const counts = jobStats(jobs); // the definitions, tested: src/utils/jobQuery.js
   const stats = [
     { label: 'Total', value: counts.total },
@@ -144,10 +148,10 @@ export function JobTracker({ store }) {
     { label: 'Interviews', value: counts.interviewing },
     { label: 'Offers', value: counts.offers },
   ];
-  const filtering = Boolean(search.trim() || filterStatus);
+  const filtering = Boolean(search.trim() || filterStatus || actionOnly);
   // For the Board and the List with nothing to show. A search left from earlier over no jobs at all is
   // not one that matched nothing: clearing it would show nothing more.
-  const noMatch = { filtering: filtering && jobs.length > 0, onClearFilters: () => { setSearch(''); setFilterStatus(''); } };
+  const noMatch = { filtering: filtering && jobs.length > 0, onClearFilters: () => { setSearch(''); setFilterStatus(''); setActionOnly(false); } };
   // The entry is marked: deleting the job from its page steps back to this one (JobDetail), not to a job that is gone.
   const open = id => navigate(`/jobs/${encodeURIComponent(id)}`, { state: { fromTracker: true } });
 
@@ -210,7 +214,11 @@ export function JobTracker({ store }) {
               size="sm"
               className="mr-1 w-full sm:w-72"
             />
-            <JobFilterChips jobs={jobs} found={found} status={filterStatus} onStatus={setFilterStatus} />
+            <JobFilterChips
+              jobs={jobs} found={found} acting={acting}
+              status={filterStatus} onStatus={setFilterStatus}
+              actionOnly={actionOnly} onActionOnly={setActionOnly}
+            />
             <span className="ml-auto flex items-center gap-4">
               {filtering && <span className="text-[13px] text-ink-subtlest">{filteredJobs.length} result{filteredJobs.length !== 1 ? 's' : ''}</span>}
               <span className="hidden items-center gap-3 md:flex" aria-label="Totals">

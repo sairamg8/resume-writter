@@ -7,7 +7,7 @@ export function JobFilterNoMatch({ onClear }) {
     <EmptyState
       icon={SearchX}
       title="No jobs match"
-      description="Nothing matches the search or status filter."
+      description="Nothing matches the search and the filters."
       action={onClear && <Button onClick={onClear}>Clear filters</Button>}
     />
   );
