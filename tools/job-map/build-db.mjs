@@ -82,8 +82,9 @@ const jobs = creditBoards([...boards.values()], companies);
 const onBoard = new Set([...companies].filter(([, c]) => c.open > 0).map(([k]) => k));
 for (const a of read('jobs-agg.json').map(healFeedRow).filter((r) => !onBoard.has(r.company.toLowerCase()))) {
   if (!companies.has(a.company.toLowerCase())) companies.set(a.company.toLowerCase(), { name: a.company, tier: 0, category: 'other', hq: '', src: a.src, open: 0 });
-  companies.get(a.company.toLowerCase()).open += 1;
-  jobs.push(a);
+  const c = companies.get(a.company.toLowerCase());
+  c.open += 1;
+  jobs.push({ ...a, company: c.name }); // the feed may spell it "ACME": build-data.mjs finds a role's company by its listed name
 }
 console.log(`${companies.size} companies, ${jobs.length} roles, ${failed.length} boards failed, ${gone} boards gone${gated ? `, ${gated} boards bot-gated` : ''} (workday: ${workdayOk} read, ${workdaySkipped} gated/skipped)`);
 if (failed.length) console.error(failed.slice(0, 30).join('\n'));

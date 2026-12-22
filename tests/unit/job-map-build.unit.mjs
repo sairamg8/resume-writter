@@ -46,6 +46,7 @@ function build({ companies = [], discovered = [], careers = [], agg = [], boards
 const co = (name, slug, extra = {}) => ({ name, tier: 1, category: 'fintech', hq: 'gb', ats: slug ? 'greenhouse' : null, slug: slug ?? null, ...extra });
 const role = (n, extra = {}) => ({ title: `Software Engineer ${n}`, location: 'London, UK', url: `https://x.example/${n}`, team: '', ...extra });
 const feedRow = (company, extra = {}) => ({ company, fn: 'other', track: 'other-eng', how: '-', level: 'unspecified', title: 'Software Engineer', location: 'London, Germany', url: `https://f.example/${encodeURIComponent(company)}`, country: 'DE', src: 'arbeitnow', ...extra });
+const rowsOf = (data) => Object.values(data.chunks).flat();
 const companyOf = (db, name) => db.companies.find((c) => c.name === name);
 
 test('a stored feed role is read again with today\'s rules: the glued Germany goes, function and country are right', () => {
@@ -110,4 +111,20 @@ test('a board discovery stored under a company the curated list has too is read 
   });
   assert.deepEqual(db.jobs.map((j) => j.company).sort(), ['Doubled', 'Doubled', 'Kilter']);
   assert.deepEqual([companyOf(db, 'Kilter').ats, companyOf(db, 'Kilter').category, companyOf(db, 'Doubled').slug], ['lever', 'fintech', 'd1']);
+});
+
+test('a feed that spells a listed company another way still gives its roles to it, and every written row has its company', () => {
+  const b = build({ companies: [co('Bijakk', null)], agg: [feedRow('BIJAKK'), feedRow('Nordlicht'), feedRow('nordlicht')] });
+  assert.deepEqual(b.db.jobs.map((j) => j.company), ['Bijakk', 'Nordlicht', 'Nordlicht']);
+  const data = b.data();
+  assert.deepEqual(rowsOf(data).map((r) => data.meta.companies[r[0]][0]), ['Bijakk', 'Nordlicht', 'Nordlicht']);
+});
+
+test('build-data never writes a row without a company, and says how many it left out', () => {
+  const b = build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1)] } });
+  writeFileSync(path.join(b.dir, 'db.json'), JSON.stringify({ ...b.db, jobs: [...b.db.jobs, { ...b.db.jobs[0], company: 'Nobody' }] }));
+  const data = b.data();
+  assert.equal(rowsOf(data).length, 1);
+  assert.deepEqual(data.meta.counts, { GB: 1 }, 'nor counts it');
+  assert.match(data.stderr, /1 roles left out/);
 });

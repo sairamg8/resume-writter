@@ -9,8 +9,11 @@ const CHUNK = 1200;
 const db = JSON.parse(readFileSync(new URL('./db.json', import.meta.url), 'utf8'));
 const idx = new Map(db.companies.map((c, i) => [c.name, i]));
 const byCountry = {};
+let homeless = 0; // roles whose company is not in the list: a row without a company cannot be shown, so it is not written
 for (const j of db.jobs) {
-  const row = [idx.get(j.company), j.fn, j.track, j.level, j.title, j.location, j.url, j.fn === 'engineering' ? position(j) : '', j.careers ? 1 : 0];
+  const company = idx.get(j.company);
+  if (company === undefined) { homeless++; continue; }
+  const row = [company, j.fn, j.track, j.level, j.title, j.location, j.url, j.fn === 'engineering' ? position(j) : '', j.careers ? 1 : 0];
   if (j.skills?.length || j.langs?.length) row.push(j.skills ?? [], j.langs ?? []);
   (byCountry[j.country] ??= []).push(row);
 }
@@ -31,3 +34,4 @@ function portalUrl(c) {
 const meta = { crawled: db.crawled, counts, companies: db.companies.map((c) => [c.name, c.category, c.tier, c.hq, c.ats ?? '', c.open ?? 0, c.src ?? 'curated', portalUrl(c)]) };
 writeFileSync(new URL('./jobmap-data.json', import.meta.url), JSON.stringify({ meta, chunks }));
 console.log(Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${k}:${v}`).join(' '));
+if (homeless) console.error(`${homeless} roles left out: their company is not in db.json's list`);
