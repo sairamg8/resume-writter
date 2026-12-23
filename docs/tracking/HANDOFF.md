@@ -1,22 +1,23 @@
 # Session Handoff — Resume Here
 
-## Current checkpoint — 2026-12-23 · Live portal parsing, merged for master
+## Current checkpoint — 2026-12-23 · Live portal parsing, live
 
 **Goal.** The owner wants the application downloads read completely on the big career sites, Workday first, proven on the live sites.
 
 ### Current state
 
-- Branch `feat/ats-live-parsing`, worktree `.claude/worktrees/ats-live-parsing`, last app commit `e3c3b851`, merged with master `63075fc1`. The owner said to put it live on 2026-12-23. It is deployed when `master` holds that merge: `git fetch && git log -1 --oneline origin/master`. The master before it is kept as `backup/master-2026-12-23-63075fc1`.
+- Branch `feat/ats-live-parsing`, worktree `.claude/worktrees/ats-live-parsing`, last app commit `e3c3b851`, merged with master `63075fc1`. **Live since 2026-12-23, 13:21 UTC, as `fb02dd5b`** (the owner said to put it live). The master before it is kept as `backup/master-2026-12-23-63075fc1`. This branch is ahead of `master` only by notes like this one, which go out with the next release.
+- Checked on the live site with a made-up résumé, before and after the release: the PDF of ATS Professional, the same PDF with the Workday format, and the Workday Word file. New in all three: the summary under its own heading, Technical Skills directly under the jobs. The PDFs lost their page header and their link targets, and the Word file has typed bullets instead of automatic numbers.
 - `a1146fe4` and `5e2ff1a4` lay out both application copies the way the live parsers read them. The rules are in [applicationCopy.js](../../src/utils/applicationCopy.js), and the portal result behind each rule is in [live-portal-results.md](../ats/live-portal-results.md). `b0ecaed5` corrects the export checker, which compared web addresses with and without their scheme.
 - `85c527f7` narrows the importer change of `5e2ff1a4`: a closing bar is dropped only from a contact line that wraps into another contact line. The wider rule also changed name lines, which the seeded comparisons with the old reader caught.
 - `e3c3b851` adds three rules, each from a live trial that compared every word: the summary prints under its own heading, the skills are called Technical Skills when the last job ends in a labelled list, and the PDF of an application copy has no page header.
 - `b88cc972` repairs the Stop hook `.claude/hooks/handoff-fresh.sh`: it needed `jq`, and on a machine without it the handoff reminder came back on every stop. The fail-first input of CI undoes only `src/` and `vite.config.js`, so the old and the new script were run side by side instead. The new test runs in [51334043231](https://github.com/sairamg8/resume-writter/actions/runs/51334043231).
 - Live, with the Workday format: seven files of one history in five wordings read word for word on Workday's own careers site (five PDF, two Word), and two on SmartRecruiters (one PDF, one Word). Lever and Ashby fill the contact fields. Greenhouse attaches the file and fills nothing from it.
-- CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green, 18 of 18 jobs, on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). It is green again, 18 of 18, on `a83917a3`, which holds the last code commit ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)). The gate of the merge itself is the newest run of `gh run list --workflow ci.yml --branch feat/ats-live-parsing --limit 3`.
+- CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green, 18 of 18 jobs, on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). It is green again, 18 of 18, on `a83917a3`, which holds the last code commit ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)). The merge `fb02dd5b` is green as well, 18 of 18 ([51338454758](https://github.com/sairamg8/resume-writter/actions/runs/51338454758)).
 
 ### Next action
 
-1. If `origin/master` is still `63075fc1`: read the gate of the merge. When every job is green, push the backup branch and then `git push origin feat/ats-live-parsing:master`. That deploys the site. If `master` has moved, merge it into the branch first and gate again.
+1. A page opened in the first minute after a deploy can stay blank until it is reloaded. Seen twice on 2026-12-23, at 13:21 UTC: the new `index.html` was served while the new main script still answered with the site's HTML fallback (`not_found_handling` in `wrangler.jsonc`), so the app never started. The files were right within a minute, and the service worker never keeps such an answer, so nobody stays stuck. Not fixed yet.
 2. Ask the owner for one decision: make the labelled Workday format the default of ATS Professional. It is the only copy that Workday and SmartRecruiters read whole.
 3. On the next fresh Workday application, look at the phone. Its form refused a number typed with `+91` and took the ten digits with the country chosen. If the upload fills in the refused form, change the phone in the Workday copy.
 4. Not tested yet: Oracle Recruiting, SAP SuccessFactors, the MyGreenhouse autofill and iCIMS. The first three need the owner's sign-in. Career sites on `icims.com` do not open on the owner's network, whose name server returns no address for them.
@@ -38,7 +39,7 @@
 
 **Next action.**
 
-1. Read the runs of this push: `gh run list --workflow ci.yml --branch master --limit 3`. The push started the full gate. The other run is the fail-first check of `9baae0f4`. If this change made something red, fix it, or take it off the site with `git revert 9baae0f4`.
+1. Nothing is left here. Both runs are green: the full gate of `63075fc1`, 18 of 18 ([51336634169](https://github.com/sairamg8/resume-writter/actions/runs/51336634169)), and the fail-first check of `9baae0f4` ([51336682834](https://github.com/sairamg8/resume-writter/actions/runs/51336682834)).
 2. The job portal's next actions below are still open.
 
 ---
