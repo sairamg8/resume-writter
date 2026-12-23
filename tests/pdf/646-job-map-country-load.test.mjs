@@ -99,6 +99,27 @@ it('data replaced since the page read its index: the index is read again and the
   }
 });
 
+it('another country picked while the new index is on its way: still loading, never "Could not load"', async () => {
+  const io = fakeIo(data());
+  let open;
+  io.loadCountry = async (country, count, build) => {
+    if (build !== 'b1') return io.countries[country];
+    if (!open) { open = io.gate('meta'); io.build = 'b2'; }
+    throw stale();
+  };
+  const page = await openPage(io);
+  try {
+    await page.choose('Country', 'DE');
+    assert.match(page.text(), /Loading the roles for Germany/);
+    assert.doesNotMatch(page.text(), /Could not load/);
+    open();
+    await settle();
+    assert.deepEqual(page.cards(), ['Data Analyst']);
+  } finally {
+    await page.close();
+  }
+});
+
 it('still replaced after that one retry: the failed state, no endless loop, and Retry tries again', async () => {
   const io = fakeIo(data());
   io.fail.US = stale();

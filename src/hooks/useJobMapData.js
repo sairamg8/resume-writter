@@ -47,14 +47,18 @@ export function useJobMapData(load = loadIo) {
   const [notice, setNotice] = useState('');
   // Newer data was found missing once and the meta asked for again: found missing again, the list has failed.
   const askedAgain = useRef(false);
+  const reading = useRef(0); // reads of the index on their way: the list is asked for again with what they bring
 
   /** Reads the index; a failure is said on the page (it was the exception's own text, with no way to ask again). */
   async function refresh() {
+    reading.current += 1;
     try {
       const next = await readMeta(await load());
       setIndex(next ? { phase: 'ready', meta: next } : { phase: 'empty', meta: null });
     } catch {
       setIndex({ phase: 'failed', meta: null });
+    } finally {
+      reading.current -= 1;
     }
   }
   const country = picked && meta?.counts?.[picked] ? picked : startCountry(meta?.counts);
@@ -71,7 +75,9 @@ export function useJobMapData(load = loadIo) {
     load().then((io) => io.loadCountry(country, count, meta.build)).then(
       (rows) => { if (live) { askedAgain.current = false; setList({ meta, country, rows, phase: 'ready' }); } },
       (e) => {
-        if (!live) return;
+        // Another country picked while the new index is on its way: not found under the old one either, it read
+        // "Could not load" until the new one came.
+        if (!live || reading.current) return;
         const again = isStale(e) && !askedAgain.current;
         askedAgain.current = again;
         // The new meta runs this effect again, for the new build's documents.
