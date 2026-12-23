@@ -10,7 +10,7 @@ node build-db.mjs              # read every board and the job APIs, classify -> 
 node build-data.mjs            # -> jobmap-data.json; open Job Map in the app and choose that file
 ```
 
-`jobs.mjs "Razorpay" --region india --track java` looks one company up. `lib.mjs` holds the function / position / stack / level / country rules, `ats.mjs` the readers (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday, Atlassian). Boards that block bots, and logged-in ATSs (Taleo, SuccessFactors, Oracle), are linked, not read. Moved from sairamg8/devbible (docs/_project/job-map); its Express login app was left behind, Firebase sign-in replaces it.
+`jobs.mjs "Razorpay" --region india --track java` looks one company up. `lib.mjs` holds the function / position / stack / level rules, `places.mjs` which country a place is in, `ats.mjs` the readers (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday, Atlassian). Boards that block bots, and logged-in ATSs (Taleo, SuccessFactors, Oracle), are linked, not read. Moved from sairamg8/devbible (docs/_project/job-map); its Express login app was left behind, Firebase sign-in replaces it.
 
 ### Whose board, which country, which date (build-db.mjs, build-data.mjs)
 
