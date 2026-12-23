@@ -967,7 +967,8 @@ const labelled = (piece) => {
 };
 
 /** A header line's pieces: split at tabs (a PDF's wide gaps, Word's tab stops) and at | • · ◆ ⋅ marks. */
-const headerPieces = (text) => text.split(/\t|\s+[|•·◆⋅∙▪](?:\s+|$)|\s{3,}/).map((s) => s.trim()).filter(Boolean).flatMap(labelled);
+const headerPieces = (text) => text.split(/\t|\s+[|•·◆⋅∙▪]\s+|\s{3,}/).map((s) => s.trim()).filter(Boolean).flatMap(labelled);
+const WRAPPED = /\s[|•·◆⋅∙▪]\s*$/;
 
 /**
  * A header piece without a list mark before it: contacts set as a bulleted list ("• jane@x.com", the
@@ -2337,7 +2338,11 @@ export function resumeFromText(input) {
    * of several words that says it is one may be the location alone on a line (the header's, a "Contact"
    * heading's), not only beside a contact.
    */
-  const takeContacts = (ls, { spill, alone = false }) => {
+  const takeContacts = (all, { spill, alone = false }) => {
+    // A contact line that wrapped ends in the mark before its next field ("jane@x.com | Austin, TX |", then
+    // "+1 512 555 0100"): the mark is no part of the last one. Only between two contact lines.
+    const wrapped = (l, next) => next && WRAPPED.test(l.text) && headerPieces(l.text).some(isContact) && isContact(headerPieces(next.text)[0] || '');
+    const ls = all.map((l, i) => (wrapped(l, all[i + 1]) ? { ...l, text: l.text.replace(WRAPPED, '') } : l));
     // A place a later line gives in full ("New York, NY") is the location, not a bare town above it.
     const placeAt = ls.map((l) => headerPieces(l.text).flatMap((p) => runOf(unbulleted(p)) || [p]).some((p) => contactOf(unbulleted(p))?.key === 'location'));
     // Whether a later line has one, for each line: asking each line to scan all the lines after it took time squared in the lines.
