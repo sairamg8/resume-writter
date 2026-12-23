@@ -201,6 +201,14 @@ test('the same job saved at another time is no other version', () => {
   assert.deepEqual([r.skipped, r.outdated], [1, 0]);
 });
 
+test('nor is one without the empty fields a later build gives a job', () => {
+  const here = job('a', 'Acme', { updatedAt: 10, followUpDate: '', source: '', workMode: '', excitement: 0, interviews: [], todos: [] });
+  const old = { ...job('a', 'Acme'), updatedAt: 5 };
+  for (const key of ['followUpDate', 'source', 'workMode', 'excitement', 'interviews', 'todos']) delete old[key];
+  const r = mergeImport([here], [old], 99);
+  assert.deepEqual([r.skipped, r.outdated], [1, 0], 'before: "the file\'s is different", of a job that says the same');
+});
+
 test('nor is the demo job a backup has as it was first shown', async () => {
   const { demoJobs } = await import('../../src/utils/jobEdits.js');
   const now = new Date(2026, 8, 29, 12);

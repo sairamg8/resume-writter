@@ -21,8 +21,13 @@ function stable(value) {
   return JSON.stringify(value ?? null);
 }
 
-/** All a job says but its times, to compare: a copy saved at another time is the same job. */
-const contentOf = (job) => stable({ ...job, createdAt: null, updatedAt: null });
+/** A field that says nothing, however a build or a file writes it: missing, null, '', 0 (no excitement) or []. */
+const saysNothing = (v) => v == null || v === '' || v === 0 || (Array.isArray(v) && v.length === 0);
+
+/** All a job says but its times, to compare: a copy saved at another time, or before a field was added, is the same job. */
+const contentOf = (job) => stable(Object.fromEntries(
+  Object.entries(job).filter(([key, v]) => key !== 'createdAt' && key !== 'updatedAt' && !saysNothing(v)),
+));
 
 /** A job's to-dos when there are none: null, missing or []. */
 const noTodos = (todos) => todos == null || (Array.isArray(todos) && todos.length === 0);
