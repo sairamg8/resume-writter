@@ -17,7 +17,7 @@ Help users track applications alongside tailored resumes — a differentiator vs
 ## Views
 
 - **Kanban:** `components/job/KanbanView.jsx` columns by status. A card shows the applied day, the deadline and follow-up pills, the soonest interview still ahead, the rating (3/5) and the tasks  
-- **List:** `components/job/ListView.jsx`, with a Follow-up column. The Salary sort reads pay by the hour, day, week or month as a year of it (`salaryValue`, `utils/jobSalary.js`)  
+- **List:** `components/job/ListView.jsx`, with a Follow-up column. The table is wider than a laptop has room for and scrolls sideways; from 640 px up the delete button's cell is held at its right edge. The Salary sort reads pay by the hour, day, week or month as a year of it (`salaryValue`, `utils/jobSalary.js`)  
 - **Summary:** `components/job/JobSummary.jsx`: the funnel and response rate, deadlines ahead, follow-ups due, and the interviews of the next two weeks (`utils/jobInterviews.js`). A closed job counts as applied to when it has an applied date (`utils/jobQuery.js`)  
 - Search and quick filters (`JobFilterChips.jsx`): **Needs action** (open jobs whose follow-up is due, or whose deadline is today or in the next 3 days: `utils/jobAttention.js`) and one chip per status. A chip counts what the search and Needs action keep  
 - Import/export jobs as JSON, export as CSV (`utils/jobCsv.js`)  
@@ -32,7 +32,7 @@ Under `src/components/job/`:
 | Component | Role |
 |-----------|------|
 | `OverviewTab` | Core fields, edited in place: company and role (not both blank), deadline, follow-up date, work mode, source, résumé. An open edit is saved when Back takes the page away; Escape drops it |
-| `Interviews` / `InterviewsForm` | The job's interviews on the Overview: listed by day and time, added and edited in place, deleted with Undo |
+| `Interviews` / `InterviewsForm` | The job's interviews on the Overview: listed by day and time, added and edited in place, deleted with Undo. An open form is saved when Back takes the page away. An interview is over a minute after its time, here, on a card and on the Summary (`useMinute`, `hooks/useToday.js`) |
 | `Excitement` | The rating, 1 to 5 stars, in the Details box; a click on the set star clears it |
 | `NotesTab` | Freeform notes |
 | `TasksTab` / `TodoItem` | Checklist todos; double-click renames a task, and a box left untouched writes nothing, so another tab's newer rename stays (R5-HUNT9) |
@@ -65,8 +65,8 @@ Open roles read weekly from company job boards (`tools/job-map`, its README has 
 
 - Data: `hooks/useJobMapData.js` reads the index, then one country's rows, over `utils/jobMapIo.js`. An upload is one build with documents of its own, so a page never mixes two; a page whose build is gone reads the index again  
 - Filters: function, level, stack, languages and skills (a known tag matches a role's tags, any other word whole words of its text), remote, posted in the past week or month. Country, filters and search last for the browser tab  
-- Order: as stored, newest first, or best match for one of the user's résumés (`utils/jobMapMatch.js`, in the browser only)  
-- **Save** puts a role in the Job Tracker at Saved, with View and Undo; a saved role shows its tracker status (`utils/jobMapTrack.js`)  
+- Order: as stored, newest first, or best match for one of the user's résumés (`utils/jobMapMatch.js`, in the browser only; it reads what the résumé prints, so no hidden section, entry or field)  
+- **Save** puts a role in the Job Tracker at Saved, with View and Undo, and says so when the browser could not store it; Undo leaves a job that was changed since. A saved role shows its tracker status (`utils/jobMapTrack.js`)  
 - The page parts are in `components/jobmap/`; the words for countries and dates in its `labels.js`  
 
 ## Future ideas (not implemented)

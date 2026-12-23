@@ -2,33 +2,25 @@
 
 ## Current checkpoint — 2026-12-23 · Job portal (Job Tracker, Job Map and its crawler)
 
-**Goal.** The owner asked to hunt for bugs and improve the job portal: the Job Tracker (`#/jobs`), the Job Map (`#/job-map`) and its crawler (`tools/job-map/`). Work branch `feat/job-portal`, base `bc51b3a4`, which is `master` and the deployed site. Nothing of this work is on `master`, so the site is unchanged. **No CI run, no test and no finished review has covered any of it yet.** It stopped on 2026-12-22 at about 11:25 with two of five parts half written, and the owner asked to pause. Ask the owner before starting helper agents.
+**Goal.** The owner asked to hunt for bugs and improve the job portal: the Job Tracker (`#/jobs`), the Job Map (`#/job-map`) and its crawler (`tools/job-map/`). Done: 72 fixes and 12 additions, each with its commit and tests in [job-portal-bugs-2026-12.md](job-portal-bugs-2026-12.md). How it works now: [07-job-tracker.md](../knowledge/07-job-tracker.md) and [the crawler's README](../../tools/job-map/README.md).
 
-| Branch on GitHub | Local worktree in `.claude/worktrees/` | Commits | State |
-|---|---|---|---|
-| `feat/job-portal` | `job-portal` | 7 and this file | Uploads named by build, feed guard, salary sort, response rate, job store split. Six small fixes open (step 1) |
-| `feat/job-portal-board` | `agent-a5884febfd58917f0` | 8 | Written. Follow-up date on cards and List, Needs action filter, status chips, Cancel and Add job in the history, next interview and rating on cards |
-| `feat/job-portal-page` | `agent-ae323ad7474a33364` | 7 | Written. Interviews card, excitement stars, upcoming interviews on the Summary, Back keeps an open edit, Deadline box |
-| `feat/job-portal-crawl` | `agent-ad588a435218fad46` | 10 | Written. Each board credited to the employer it names, feed roles in their real country, feeds read weekly, `posted` at row index 11 |
-| `feat/job-portal-map` | `agent-a3be5228573e57849` | 10 | Half written: posted dates, country names, crawl age. 8 changed files are uncommitted and only on the owner's laptop |
-| `feat/job-portal-places` | `agent-adbb5ad41052b75e9` | 5 | Half written: job functions in `tools/job-map/lib.mjs`, uncommitted and only on the laptop. Levels, `roleWords` and more towns are to do |
+**Where.** All of it is on `feat/job-portal`, base `bc51b3a4`. It is deployed when `master` holds this commit (`git fetch && git log -1 --oneline origin/master`). The master before it is kept as `backup/master-2026-12-23-bc51b3a4`.
 
-**Next action, in this order.**
+**Proof, on GitHub Actions only.**
 
-1. On `feat/job-portal`, one commit with its own unit test for each:
-   - `src/hooks/useJobStore.js`: `updateJob`, `placeOf` and `clearDemoData` call `takeInFlight()` first. Today a job that another tab has just deleted is reported as saved. `updateJob` also takes a function of the stored job, for the job page's tasks and interviews, which it now builds from `jobsNow()`.
-   - `src/utils/jobEdits.js`, `applyStatusChange`: when the history is behind the job's status, that status is added before the new one. Today the step is lost from the Summary.
-   - `src/utils/normalizeJob.js`, `jobDay`: a year 0000 to 0099 reads as 20xx, and `applyEdits` runs the applied date, deadline and follow-up through it. Two tests on `feat/job-portal-page` need this: `tests/pdf/675-job-deadline-typed-day.test.mjs` and `tests/unit/job-interviews.unit.mjs`.
-   - Import: `createdAt` and `updatedAt` written as text are kept, not replaced by the time of the import.
-   - Import: `mergeImport` counts the jobs that differ from the tracker's but are no newer, and `importMessage` says the tracker's copy was kept. Today it says "Nothing new".
-   - `src/utils/replaceSameAddress.js` acts only on addresses given as text. Inside the app's own `<Routes>` react-router 7.18.2 hands the router an object, so a double click on a link still adds the page to the history twice. Test 481 calls the router with text, so it passes.
-2. Finish the two half-written branches. Never discard their uncommitted files. For the places: without the ", Germany" that was glued to every Arbeitnow role, Germany falls from 5,202 to 2,529 roles, and the upload guard refuses a country that loses more than half. At least 90% of the 871 Arbeitnow roles that end in EUROPE need a country, and Germany must stay above 2,601. "Lampertheim" must not read as Australia ("perth"). The tool's `roleWords(url)` must be the page's rule.
-3. An independent review of each of the six branches. None is done.
-4. Merge them into `feat/job-portal`, the job page before the board: `KanbanView.jsx` imports `src/utils/jobInterviews.js`. Expect conflicts in `tests/unit/job-map-scripts.unit.mjs`, `tests/unit/job-map-guards.unit.mjs` and `tools/job-map/README.md`.
-5. CI only, never on a laptop: `gh workflow run ci.yml --ref feat/job-portal` with `failfirst` for each commit, then the full gate. In the owner's container the signed-in tool is `host-spawn gh`. `failfirst` undoes `src/` but never `tools/`, so prove a crawler fix with a temporary branch that has the old tool files and the new tests. Fast-forward `master` only when the full gate is green on that exact commit, after a `backup/master-…` branch: a push there deploys the site.
-6. Afterwards: the bug tracker, `docs/knowledge/07-job-tracker.md`, `04-features.md`, `02-architecture.md:93` and the index, which says jobs do not sync though they do.
+- Six independent reviews read all of it. Every finding is fixed or listed with its reason at the end of the tracker file.
+- Each fix's tests fail without it. The app: [58 commits](https://github.com/sairamg8/resume-writter/actions/runs/51318519305) (its red job, `b107f391`, only renames a helper and repairs tests; the two jobs it did not finish passed [here](https://github.com/sairamg8/resume-writter/actions/runs/51322226820) and [here](https://github.com/sairamg8/resume-writter/actions/runs/51322227164)), then the layout fixes [on two of the pages](https://github.com/sairamg8/resume-writter/actions/runs/51322226820) and [on a phone](https://github.com/sairamg8/resume-writter/actions/runs/51323143697), whose browser spec is [red on the old pages](https://github.com/sairamg8/resume-writter/actions/runs/51322227255). The crawler: [25 commits](https://github.com/sairamg8/resume-writter/actions/runs/51319115642) and [the last one](https://github.com/sairamg8/resume-writter/actions/runs/51321109873), on a throwaway branch where `failfirst` also undid `tools/`.
+- A dry run of the weekly crawl on this code ([run](https://github.com/sairamg8/resume-writter/actions/runs/51321109981), it uploads nothing) passes the upload guard: 61,937 roles of 3,706 companies, against the 55,693 of 3,733 stored on 2026-12-21. France went from 943 to 2,707 roles, Britain from 2,688 to 3,640, the Netherlands from 678 to 1,881, and roles with no known country from 7,844 to under 852. One board failed.
+- The job pages were looked at in Chromium at six widths (the `shots` input of `ci.yml` on a throwaway branch with sample data). That found the last two layout bugs, which no test had seen.
+- The full gate is the newest `ci.yml` run of this exact commit: `gh run list --workflow ci.yml --branch feat/job-portal --limit 3`.
 
-**For the owner.** The Privacy page is dated June 27, 2026 but its text last changed on 2026-09-25. That date and the wording of the Terms are legal text and were left alone.
+**Next action.**
+
+1. If `origin/master` is still `bc51b3a4`: read that gate. When every job is green, push `backup/master-2026-12-23-bc51b3a4` and then `git push origin feat/job-portal:master`. That deploys the site. If `master` has moved, merge it into the branch first and gate again.
+2. After the first weekly crawl with this code (Monday 2026-12-28, from 03:17 UTC, often hours later): `gh run list --workflow job-map-refresh.yml --limit 1`. The upload is refused when a big country lost more than half of its roles, and the map then stays as it was. A refusal for a feed that ended is no reason to pass `--force`: read which country it names first.
+3. Then the open items of [PENDING-ALL.md](PENDING-ALL.md). ATS live parsing goes on in its own session, on `feat/ats-live-parsing`.
+
+**For the owner.** The Privacy page is dated June 27, 2026 but its text last changed on 2026-09-25. That date and the wording of the Terms are legal text and were left alone. The merged helper branches `feat/job-portal-*` and the five `.claude/worktrees/agent-*` folders hold nothing that is not on `feat/job-portal`, and can go when the owner says so.
 
 ---
 

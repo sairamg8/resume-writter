@@ -13,6 +13,7 @@ happened.
 | [bug-status-r2/](bug-status-r2/README.md) | The full-audit rows from 2026-09-23 (`R2-`), plus rows the build lanes found (`R3-`), split by severity. A third file holds features and test gaps. |
 | [boards-jobs-bugs/](boards-jobs-bugs/README.md) | The Boards and Job Tracker lane's verified bugs (`B-`, `J-`), with links to their R2 rows. |
 | [templates-ui-bugs.md](templates-ui-bugs.md) | The six bugs from the Templates UI audit (`TUI-1`…`TUI-6`), in tracker row format. |
+| [job-portal-bugs-2026-12.md](job-portal-bugs-2026-12.md) | The December 2026 hunt through the Job Tracker, the Job Map and its crawler (`JP-`): each fix with its commit and tests, what was added, and what was left as it is. |
 
 ## Plans and what is still owed
 
