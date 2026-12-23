@@ -113,7 +113,8 @@ export function InterviewStageSelector({ stage, onStageChange, customStages, add
                 onKeyDown={e => { if (e.key === 'Enter' && !isImeKey(e)) { e.preventDefault(); handleAddStage(); } }}
                 placeholder="e.g. 2nd Round, Founder Chat…"
                 // 16 px on touch screens: iOS Safari zooms the page into any smaller field it focuses (J-38).
-                className="flex-1 px-3 py-2 text-sm pointer-coarse:text-base border border-cv-field rounded-cv-control focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
+                // min-w-0: a box keeps room for 20 letters otherwise, and beside the predefined stages Add left the section.
+                className="min-w-0 flex-1 px-3 py-2 text-sm pointer-coarse:text-base border border-cv-field rounded-cv-control focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
               />
               <button
                 type="button"
