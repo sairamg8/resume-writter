@@ -112,9 +112,38 @@ const TAG_SKILLS = [
   ['Analytics / BI', /\b(power\s*bi|tableau|looker|business intelligence|data analyst)\b/i],
 ];
 
-/** Extracts normalized skill and language tags from title, URL slug, team and description. */
-export function extractTags(j, slug = safeDecode(j.url ?? '').replace(/[-_+]+/g, ' ')) {
-  const hay = `${j.title ?? ''} ${slug} ${j.team ?? ''} ${j.desc ?? ''}`;
+// Job boards that put the employer's own board name first in the path: "greenhouse.io/databricks/jobs/1".
+const BOARD_HOST = /(?:^|\.)(?:greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com)$/i;
+const WORKDAY_HOST = /(?:^|\.)myworkdayjobs\.com$/i;
+
+/**
+ * The words of a posting's address that describe the role: its path, decoded, with spaces for separators. The host, the
+ * query and the parts that name the employer (a job board's first part, the one after "companies", all but the last on
+ * Workday) are left out: read whole, a ".ai" site made every role a data role. '' for no address. The Job Map page reads
+ * an address by the same rule (roleWords in src/utils/jobMapData.js), which this tool cannot import.
+ */
+export function roleWords(url) {
+  let address;
+  try { address = new URL(String(url ?? '').trim()); } catch { return ''; }
+  let parts = address.pathname.split('/').filter(Boolean);
+  if (WORKDAY_HOST.test(address.hostname)) parts = parts.slice(-1);
+  else {
+    if (BOARD_HOST.test(address.hostname)) parts = parts.slice(1);
+    const at = parts.indexOf('companies');
+    if (at >= 0) parts.splice(at + 1, 1);
+  }
+  return parts.map(safeDecode).join(' ').replace(/[-_/+\s]+/g, ' ').trim();
+}
+
+/** The description without the employer's own name: "At Databricks, we ..." does not make Databricks a skill of the job. */
+function descOf({ desc, employer }) {
+  if (!desc || !employer) return desc ?? '';
+  return desc.replace(new RegExp(`(?<!\\w)${employer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\w)`, 'gi'), ' ');
+}
+
+/** Extracts normalized skill and language tags from the title, the role's words in the address, the team and the description. */
+export function extractTags(j, slug = roleWords(j.url)) {
+  const hay = `${j.title ?? ''} ${slug} ${j.team ?? ''} ${descOf(j)}`;
   const skills = TAG_SKILLS.filter(([, rx]) => rx.test(hay)).map(([label]) => label);
   const langs = TAG_LANGS.filter(([, rx]) => rx.test(hay)).map(([label]) => label);
   return { skills, langs };
@@ -173,7 +202,7 @@ function level(t, fn) {
 export function classify(j, region = 'any') {
   const loc = j.location ?? '';
   if (!(REGIONS[region].test(loc) || /^\d+ locations?$/i.test(loc) || !loc)) return null;
-  const slug = safeDecode(j.url ?? '').replace(/[-_]+/g, ' ');
+  const slug = roleWords(j.url);
   const fn = functionOf(j.title) !== 'other' ? functionOf(j.title) : functionOf(slug);
   const byTitle = TRACKS.find(([, rx]) => rx.test(j.title)) ?? TRACKS.find(([, rx]) => rx.test(slug));
   const byDesc = !byTitle && fn === 'engineering' && DESC_TRACKS.map(([t, rx]) => [t, (j.desc ?? '').match(rx)?.length ?? 0]).sort((a, b) => b[1] - a[1])[0];
@@ -183,9 +212,9 @@ export function classify(j, region = 'any') {
   return { fn, track, how: byTitle ? 'title' : track === 'other-eng' ? '-' : 'jd', level: level(j.title ?? '', fn), skills, langs, ...rest };
 }
 
-/** Position (what an engineering job is) from the title plus the URL slug, which on Workday often carries the real title. */
+/** Position (what an engineering job is) from the title plus the role's words in the address, which on Workday often carry the real title. */
 export function position(j) {
-  const t = `${j.title} ${safeDecode(j.url ?? '').replace(/[-_]+/g, ' ')}`;
+  const t = `${j.title} ${roleWords(j.url)}`;
   if (/full[- ]?stack/i.test(t)) return 'fullstack';
   if (/front[- ]?end|\bui\b|\bux\b|web (developer|engineer)|\breact|angular|\bvue\b|design systems?/i.test(t)) return 'frontend';
   if (/back[- ]?end|server[- ]?side|\bapi\b|\bjava\b|spring|node|golang|\bgo\b|distributed|platform|infrastructure|payments?|services?/i.test(t)) return 'backend';

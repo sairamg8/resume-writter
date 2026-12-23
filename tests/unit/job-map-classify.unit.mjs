@@ -2,7 +2,7 @@
 // its level, the kind of engineering job, and that none of it comes from the employer's name or web address.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify } from '../../tools/job-map/lib.mjs';
+import { classify, extractTags, position, roleWords } from '../../tools/job-map/lib.mjs';
 
 const read = (title, over = {}) => classify({ title, location: 'Oslo, Norway', url: '', ...over });
 const check = (field, table) => { for (const [value, titles] of Object.entries(table)) for (const t of titles) assert.equal(read(t)[field], value, t); };
@@ -79,4 +79,42 @@ test('level: a roman numeral after the job is its grade', () => {
 
 test('level: finding leads is not leading', () => {
   check('level', { unspecified: ['Marketing Specialist, Lead Generation', 'Lead Gen Specialist'], senior: ['Lead Engineer', 'Team Lead, Support'] });
+});
+
+// ---- the words of the address -------------------------------------------------------------------------------------
+
+test('roleWords: only the part of the address that describes the role', () => {
+  const table = {
+    'https://www.example.ai/careers/senior-react-developer?gh_jid=12&team=python#apply': 'careers senior react developer',
+    'https://boards.greenhouse.io/databricks/jobs/123': 'jobs 123',
+    'https://job-boards.eu.greenhouse.io/figma/jobs/123': 'jobs 123',
+    'https://jobs.lever.co/mongodb/77': '77',
+    'https://jobs.smartrecruiters.com/Figma/99-java-developer': '99 java developer',
+    'https://www.example.com/jobs/companies/kafka-gmbh/linux-admin-1': 'jobs companies linux admin 1',
+    'https://acme.wd5.myworkdayjobs.com/en-US/Docker_Careers/job/Berlin/Data-Engineer_R1': 'Data Engineer R1',
+    'https://example.com/100%-remote/java%20dev': '100% remote java dev',
+  };
+  for (const [url, words] of Object.entries(table)) assert.equal(roleWords(url), words, url);
+  for (const bad of ['', null, undefined, 'no address']) assert.equal(roleWords(bad), '', String(bad));
+});
+
+test('the employer\'s web address does not decide the function, the tags or the position', () => {
+  assert.equal(read('Vehicle Operator', { url: 'https://nuro-example.ai/careers/42' }).fn, 'other');
+  assert.deepEqual(read('Account Executive', { url: 'https://boards.greenhouse.io/databricks/jobs/1' }).skills, []);
+  assert.deepEqual(extractTags({ title: 'Recruiter', url: 'https://jobs.lever.co/mongodb/2' }).skills, []);
+  assert.equal(position({ title: 'Software Engineer', url: 'https://example.com/companies/acme-services/jobs/software-engineer?utm_source=api' }), 'software');
+  assert.equal(read('Engineer', { url: 'https://boards.greenhouse.io/java/jobs/1' }).track, 'other-eng');
+});
+
+test('the role\'s own words in the address still count', () => {
+  assert.equal(read('Join us', { url: 'https://acme.wd5.myworkdayjobs.com/en-US/Careers/job/Berlin/Data-Engineer_R1' }).fn, 'data');
+  assert.equal(read('Engineer', { url: 'https://example.com/jobs/java-engineer-4' }).track, 'java');
+  assert.equal(position({ title: 'Engineer', url: 'https://example.com/jobs/front-end-engineer' }), 'frontend');
+});
+
+test('tags: the employer\'s name in its own description is not a skill, the same word in a title or at another company is', () => {
+  const desc = 'At Databricks, we use Python. Databricks is hiring.';
+  assert.deepEqual(extractTags({ title: 'Account Executive', desc, employer: 'Databricks' }), { skills: [], langs: ['Python'] });
+  assert.deepEqual(extractTags({ title: 'Databricks Architect', desc, employer: 'Databricks' }).skills, ['Databricks']);
+  assert.deepEqual(extractTags({ title: 'Data Lead', desc, employer: 'Acme (Labs)' }).skills, ['Databricks']);
 });
