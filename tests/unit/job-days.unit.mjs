@@ -1,9 +1,11 @@
 // A job's days as they are stored (src/utils/jobDays.js). A browser's date box gives a year typed with two digits as the
 // year 26: '0026-10-15' was stored as it came, so a follow-up set for next month was due at once and a deadline had passed
-// the day it was set. The other forms a day comes in: 105-r5-hunt5-job-import-dates.unit.mjs. Fictional data only.
+// the day it was set. The other forms a day comes in: 105-r5-hunt5-job-import-dates.unit.mjs. And the times of its history
+// (historyTime), from the ways an imported file writes one. Fictional data only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { completeJob, jobDay } from '../../src/utils/normalizeJob.js';
+import { historyTime } from '../../src/utils/jobDays.js';
 import { applyEdits } from '../../src/utils/jobEdits.js';
 import { isFollowUpDue } from '../../src/utils/jobQuery.js';
 
@@ -36,4 +38,16 @@ test('the day the job has, typed again with a short year, is no edit', () => {
 
 test('a job added or loaded with such a day gets it right too', () => {
   assert.equal(completeJob(job({ deadline: '0026-10-30' })).deadline, '2026-10-30');
+});
+
+test('a time written as text is its ms: a moment, a day of the user\'s own, ms or seconds', () => {
+  assert.equal(historyTime('2026-01-15T10:00:00Z'), Date.UTC(2026, 0, 15, 10));
+  assert.equal(historyTime(' 2026-01-15 '), new Date(2026, 0, 15).getTime(), 'before: midnight in Greenwich, 14 January in America');
+  assert.equal(historyTime('1768471200000'), 1768471200000);
+  assert.equal(historyTime('1768471200'), 1768471200000, 'before: 21 January 1970');
+  assert.equal(historyTime(1000), 1000, 'a number is ms as it is');
+});
+
+test('what names no time is none', () => {
+  for (const v of ['', '  ', 'yesterday', '2026', null, undefined, NaN, {}]) assert.equal(historyTime(v), null, String(v));
 });

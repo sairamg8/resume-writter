@@ -38,7 +38,11 @@ export function jobDay(v) {
 /** A history time as the pages print it — ms; a date or a number written as text → its ms; else null. */
 export function historyTime(v) {
   if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (typeof v !== 'string' || !v.trim()) return null;
-  const ms = /^\d+$/.test(v.trim()) ? Number(v) : Date.parse(v);
+  if (typeof v !== 'string') return null;
+  const t = v.trim();
+  // Digits are ms, or the seconds many tools count in; fewer of them ('2026') are no time. Each was a day in 1970.
+  if (/^\d+$/.test(t)) return t.length > 11 ? Number(t) : t.length > 8 ? Number(t) * 1000 : null;
+  // A day alone is the user's own: read as midnight in Greenwich, it was the evening before in America.
+  const ms = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(t) ? `${t}T00:00` : t);
   return Number.isFinite(ms) ? ms : null;
 }
