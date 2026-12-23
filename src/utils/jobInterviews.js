@@ -100,12 +100,14 @@ export const isBlankInterview = (values) => !text(values?.date) && !text(values?
 
 /**
  * `list` with `values` (`{ id?, date, time, kind, notes }`) saved in it: laid over the interview with that id, which
- * keeps the fields `values` does not name, or added at the end with an id of its own. Its day is saved as the job's own
- * days are (jobDay), one that cannot be read as written. The same list when what would be saved is blank (isBlankInterview).
+ * keeps the fields `values` does not name, or, with no id, added at the end with one of its own. Its day is saved as the
+ * job's own days are (jobDay), one that cannot be read as written. The same list when what would be saved is blank
+ * (isBlankInterview), or when the one with that id is gone: the few fields changed on it are no interview.
  */
 export function withInterview(list, values) {
   const all = listOf(list);
   const at = values?.id ? all.findIndex((iv) => iv.id === values.id) : -1;
+  if (values?.id && at < 0) return list;
   const next = { date: '', time: '', kind: '', notes: '', ...all[at], ...values, id: at < 0 ? newId('iv') : values.id };
   for (const key of ['date', 'time', 'kind', 'notes']) next[key] = text(next[key]);
   next.date = jobDay(next.date);

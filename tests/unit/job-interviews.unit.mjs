@@ -84,6 +84,11 @@ test('saving adds an interview with an id of its own, or changes the one with th
   assert.equal(withInterview(undefined, { kind: 'Offer' }).length, 1, 'a job that never had the list');
 });
 
+test('a change to an interview that is gone, deleted in another tab, saves nothing', () => {
+  const list = [iv('x', '2026-09-24')];
+  assert.equal(withInterview(list, { id: 'gone', time: '10:00', kind: 'HR Round' }), list);
+});
+
 test('a day is saved as YYYY-MM-DD however it was written; one that cannot be read stays as written', () => {
   assert.equal(withInterview([], { date: ' 24 Sep 2026 ' })[0].date, '2026-09-24');
   assert.equal(withInterview([iv('x', '2026/9/24')], { id: 'x', time: '10:00' })[0].date, '2026-09-24', 'an imported one is put right by any edit');

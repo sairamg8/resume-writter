@@ -43,7 +43,9 @@ export function Interviews({ interviews = NONE, onChange, readNow }) {
   const remove = useRemoveWithUndo(interviews, onChange, readNow);
 
   function save(values) {
-    onChange(withInterview(readNow?.() ?? interviews, values));
+    const list = readNow?.() ?? interviews;
+    const next = withInterview(list, values);
+    if (next !== list) onChange(next);
     setEditing(null);
   }
   const close = () => setEditing(null);

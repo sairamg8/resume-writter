@@ -1,8 +1,8 @@
 // A job's interviews were stored, imported, synced and exported, and no page showed or edited them. The Overview tab
 // has an Interviews card now. Pinned on the real job page, job store and toasts (tests/pdf/fake-dom.mjs, loaded
 // through Vite): interviews are listed by day and time with their kind and notes, one is added and edited in place,
-// a blank one is not saved, a delete offers Undo, and a save made while another tab's interview has just come in
-// keeps that one. Fictional data only.
+// a blank one is not saved, a delete offers Undo, a save made while another tab's interview has just come in keeps
+// that one, and what was typed in a form left open is saved as the page goes. Fictional data only.
 import { before, after, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
@@ -35,6 +35,7 @@ function card(page, root) {
   };
   return {
     all, button, control,
+    fire: page.fire,
     rows: () => rows().map((el) => el.textContent),
     click: (el) => page.fire(el, 'onClick'),
     inRow: (words, name) => page.fire([...dom.elements(row(words))].find((el) => el.getAttribute('aria-label') === name), 'onClick'),
@@ -183,6 +184,56 @@ it('an interview another tab has just saved, its save not heard here yet, stays 
   } finally {
     await page.close();
   }
+});
+
+/** What the card writes for `interviews` after `steps` on it, the page then gone (the browser's Back). */
+async function written(interviews, steps, readNow) {
+  const { Interviews } = await loadModule('/src/components/job/Interviews.jsx');
+  const saved = [];
+  const view = await render(Interviews, { interviews, onChange: (list) => saved.push(list), readNow });
+  try {
+    steps(card(view, () => view.view.container));
+  } finally {
+    await view.view.unmount();
+  }
+  return saved;
+}
+const edit = (page) => page.inRow('Coffee with the founder', 'Edit interview');
+
+it('an interview left open as the page goes is saved as typed', async () => {
+  const [added] = await written([SCREEN], (page) => {
+    page.click(page.button('Add interview'));
+    page.set('Kind', 'HR Round');
+    page.set('Notes', 'Bring the portfolio');
+  });
+  assert.deepEqual(added?.map((iv) => iv.notes), ['With Ana', 'Bring the portfolio'], 'before: what was typed was gone');
+  assert.deepEqual(await written([PANEL], (page) => { edit(page); page.set('Time', '16:00'); }), [[{ ...PANEL, time: '16:00' }]]);
+});
+
+it('nothing more is written as the page goes after Save or Cancel, nor for one untouched, blank, or with its time half typed', async () => {
+  assert.deepEqual(await written([PANEL], (page) => { edit(page); page.set('Notes', 'Room 4'); page.submit(); }), [[{ ...PANEL, notes: 'Room 4' }]]);
+  assert.deepEqual(await written([PANEL], (page) => { edit(page); page.set('Notes', 'Room 4'); page.click(page.button('Cancel')); }), []);
+  assert.deepEqual(await written([PANEL], edit), []);
+  assert.deepEqual(await written([], (page) => { page.click(page.button('Add interview')); page.set('Time', '09:15'); }), []);
+  assert.deepEqual(await written([PANEL], (page) => { edit(page); page.set('Time', ''); }), []);
+});
+
+it('one deleted in another tab, not heard of here yet, is brought back neither by Save nor as the page goes', async () => {
+  for (const end of [(page) => page.submit(), () => {}]) {
+    const steps = (page) => { edit(page); page.set('Time', '16:00'); end(page); };
+    assert.deepEqual(await written([PANEL, UNDATED], steps, () => [UNDATED]), [], 'before: an interview with a time and nothing else');
+  }
+});
+
+it("half a day typed is not saved as an interview's day", async () => {
+  const half = { target: { value: '0002-10-15' } };
+  assert.deepEqual(await written([PANEL], (page) => {
+    edit(page);
+    page.fire(page.control('Date'), 'onChange', half);
+    page.fire(page.control('Date'), 'onBlur', half);
+    page.set('Time', '16:00');
+    page.submit();
+  }), [[{ ...PANEL, time: '16:00' }]]);
 });
 
 it('an interview another tab deletes while it is being edited takes its form with it, and one can be added again', async () => {
