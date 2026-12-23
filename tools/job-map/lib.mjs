@@ -123,20 +123,26 @@ const ENG = /\b(engineer|developer|sde|programmer|architect|software|swe)\b/i;
 const NOISE = /\b(intern|recruit|sales|marketing|designer|analyst|support|qa\b|sdet|data scientist|devops|sre|ios|android|manager of|director|vp\b)/i;
 const level = (t) => /\b(intern|internship|stagiaire|apprenti|apprentice|werkstudent|trainee|vie\b|graduate programme)\b/i.test(t) ? 'intern' : /\b(staff|principal|architect)\b/i.test(t) ? 'staff+' : /\b(sr|senior|lead)\b/i.test(t) ? 'senior' : /\b(sde[- ]?1|junior|associate|graduate|fresher|entry)\b/i.test(t) ? 'junior' : /\b(sde[- ]?(2|ii)|engineer ii|developer ii)\b/i.test(t) ? 'mid' : 'unspecified';
 
+// First match wins. A stem needs its ending (`\w*`): with the closing `\b` alone "recruit" never matched "Recruiter".
 const FUNCTIONS = [
-  ['compliance', /\b(aml|kyc|kyb|cft|ctf|anti[- ]?money|financial crime|fin(ancial)? crime|sanctions?|compliance|mlro|know your|conformit|due diligence)\b/i],
+  // a recruiter is HR whatever they hire for: "Engineering Recruiter", "Recruiter, Machine Learning"
+  ['hr', /\b(recruiters?|talent acquisition|talent (partner|sourcer|scout)|sourcer|recruit(ing|ment) (coordinator|manager|partner|lead|specialist|operations))\b/i],
+  ['compliance', /\b(aml|kyc|kyb|cft|ctf|anti[- ]?money|financial crime|fin(ancial)? crime|sanctions?|compliance|mlro|know your|conformit\w*|due diligence)\b/i],
   ['legal', /\b(legal|counsel|attorney|lawyer|paralegal|juriste|regulatory affairs|company secretary)\b/i],
-  ['data', /\b(data (scientist|analyst|engineer|science|architect|steward|governance)|analytics|machine learning|\bml\b|\bai\b|\bbi\b|quant|statistic|business intelligence)\b/i],
-  ['engineering', /\b(engineer|developer|sde|software|devops|sre|architect|programmer|qa\b|sdet|ios|android|full[- ]?stack|front[- ]?end|back[- ]?end|cyber|infosec|security analyst|sysadmin|network admin|dba|technical lead|tech lead)\b/i],
-  ['design', /\b(designer|ux|ui\/ux|creative director|illustrator|art director|brand design)\b/i],
+  ['data', /\b(data (scientist|analyst|engineer(ing)?|science|architect|steward|governance)|(machine learning|ml) (engineer(ing)?|scientist|researcher|ops)|(analytics|bi) (engineer|developer|analyst)|quant(s|itative)?|\w*statisti\w*|business intelligence)\b/i],
+  ['engineering', /\b(engineer|developer|sde|software|devops|sre|architect|programmer|qa\b|sdet|ios|android|full[- ]?stack|front[- ]?end|back[- ]?end|cyber|infosec|security analyst|sysadmin|network admin|dba|technical lead|tech lead|engineering (manager|lead|leader|director|intern)|(head|director|vp|vice president|manager) ?(of|,)? (\w+ )?engineering|(systems?|network|database|linux|cloud|it|salesforce)[ -]administrator)\b/i],
+  ['design', /\b(designer|product design|ux|ui\/ux|creative director|illustrator|art director|brand design)\b/i],
   ['product', /\b(product (manager|owner|lead|analyst)|program(me)? manager|project manager|project coordinator|scrum|business analyst|delivery manager|pmo|transformation)\b/i],
-  ['risk', /\b(risk|credit (analyst|officer|manager)|audit|auditor|internal control|controls?|fraud|assurance|underwrit|actuar|claims)\b/i],
-  ['finance', /\b(financ|account(ant|ing| payable| receivable)|treasury|controller|tax|payroll|fp&a|billing|bookkeep|investor relations|equity research|analyst.*(bank|invest)|investment|trader|trading|portfolio|asset manage|wealth)\b/i],
-  ['hr', /\b(recruit|talent|human resources|\bhr\b|people (partner|operations|business)|learning and development|l&d|compensation|benefits|onboarding|employer brand)\b/i],
-  ['sales', /\b(sales|account (executive|manager)|business development|relationship manager|customer success|partnership|bd\b|client (partner|advisor|manager)|pre-?sales|solutions consultant|banker)\b/i],
-  ['marketing', /\b(marketing|brand|content|seo|communications?|\bpr\b|social media|community manager|growth|copywriter|campaign)\b/i],
-  ['support', /\b(support|service desk|customer (service|care|experience)|helpdesk|help desk|contact cent|call cent|agent)\b/i],
-  ['ops', /\b(operations?|logistics|supply chain|procurement|facilities|administrat|assistant|coordinator|warehouse|driver|technician|office manager|executive assistant|back office|middle office|settlement|processing)\b/i],
+  ['risk', /\b(risk|credit (analyst|officer|manager)|audit|auditor|internal control|controls?|fraud|assurance|underwrit\w*|actuar\w*|claims)\b/i],
+  ['finance', /\b(financ(?!ial services)\w*|account(ant|ing)|accounts? (payable|receivable)|treasury|controller|tax|payroll|fp&a|billing|bookkeep\w*|investor relations|equity research|analyst.*(bank|invest)|investment|trader|trading|portfolio|asset manage\w*|wealth)\b/i],
+  ['hr', /\b(recruit\w*|talent|human resources|\bhr\b|people (partner|operations|business)|learning and development|l&d|compensation|benefits|onboarding|employer brand)\b/i],
+  ['sales', /\b(sales|account (executive|manager|director)|business development|relationship manager|customer success|partnerships?|bd\b|client (partner|advisor|manager)|pre-?sales|solutions consultant|banker)\b/i],
+  ['marketing', /\b(market(ing|er|eer)|brand|content|seo|communications?|\bpr\b|social media|community manager|growth|copywriter|campaign)\b/i],
+  ['support', /\b(support|service desk|customer (service|care|experience)|helpdesk|help desk|contact cent(er|re)|call cent(er|re)|agent)\b/i],
+  ['ops', /\b(operations?|logistics|supply chain|procurement|facilities|administrat\w*|assistant|coordinator|warehouse|driver|technician|office manager|executive assistant|back office|middle office|settlement|processing)\b/i],
+  // a word on its own says what the role works on, not what it is ("Account Executive, AI"), so these come last
+  ['engineering', /\bengineering\b/i],
+  ['data', /\b(analytics|machine learning|ml|ai|bi)\b/i],
 ];
 export const FUNCTION_LABELS = { compliance: 'Compliance / AML / KYC', legal: 'Legal', data: 'Data & analytics', engineering: 'Engineering', design: 'Design', product: 'Product & projects', risk: 'Risk, audit & insurance', finance: 'Finance & banking', hr: 'HR & recruiting', sales: 'Sales & business development', marketing: 'Marketing & comms', support: 'Customer support', ops: 'Operations & admin', other: 'Other' };
 const functionOf = (t) => FUNCTIONS.find(([, rx]) => rx.test(t))?.[0] ?? 'other';
