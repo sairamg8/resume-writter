@@ -61,3 +61,20 @@ it('filters kept by the page as it was before dates are still applied', async ()
     await page.close();
   }
 });
+
+it('the filters stand in one row only where a country and its count fit', async () => {
+  const page = await openPage(data());
+  // The DOM here has no layout, so this reads the row's column classes.
+  const columns = () => {
+    let el = page.select('Country');
+    while (!/grid-cols/.test(el.getAttribute('class') || '')) el = el.parentNode;
+    return el.getAttribute('class').split(/\s+/).filter((c) => c.includes('grid-cols'));
+  };
+  try {
+    assert.deepEqual(columns(), ['grid-cols-2', 'sm:grid-cols-3', 'lg:grid-cols-5']);
+    await page.choose('Country', 'DE');
+    assert.deepEqual(columns(), ['grid-cols-2', 'lg:grid-cols-4'], 'without dates there are four');
+  } finally {
+    await page.close();
+  }
+});
