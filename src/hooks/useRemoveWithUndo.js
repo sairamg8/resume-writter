@@ -11,7 +11,8 @@ import { useToast } from '@/components/ui/Toast';
  * `readNow()` (optional) gives the list as it is stored now. Pass it when the list can move to
  * another component before Undo is clicked (an issue's checklist is unmounted when its last item
  * goes, or when the issue view closes): the component that did the delete then last rendered a
- * stale list, and Undo would write it back over the items added or ticked since.
+ * stale list, and Undo would write it back over the items added or ticked since. The delete itself
+ * is made on it too: a job's task another tab has just saved, not drawn here yet, stays (jobNow).
  */
 export function useRemoveWithUndo(items, onChange, readNow) {
   const { toast } = useToast();
@@ -22,10 +23,11 @@ export function useRemoveWithUndo(items, onChange, readNow) {
   });
 
   return function remove(id, title) {
-    const index = items.findIndex((x) => x.id === id);
+    const list = readNow?.() ?? items;
+    const index = list.findIndex((x) => x.id === id);
     if (index < 0) return;
-    const item = items[index];
-    onChange(items.filter((x) => x.id !== id));
+    const item = list[index];
+    onChange(list.filter((x) => x.id !== id));
     toast({
       title,
       action: {

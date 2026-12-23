@@ -194,6 +194,11 @@ is the made-up one in `.env.e2e`) always has its **originals**:
 the résumés marked **"Keep as my original"** (`keep: true` on the résumé). Everyone else, and every
 signed-out visitor, deletes like anywhere and keeps the blank first run.
 
+**The owner's résumé never shows Education** (the owner, 2026-12-23). `src/utils/ownerEducation.js` hides every
+Education section of a résumé whose email is one of the `DEMO_ACCOUNTS`, signed in or not. `normalizeResume()` runs
+it on each load, import, restore and sync, and `starterFrom()` on a role starter. The entries stay in the editor and
+in the backup file. Shown with its eye, the section is hidden again on the next load. Everyone else's shows as always.
+
 > **Changed 2026-09-15.** Until then what came back was five fictional samples ("Jordan Rivera",
 > ids `demo_classic` … `demo_executive`). The user: *"i want to see my original resume data
 > instead of sample one"*. The samples are gone from the app (they live on as test data in

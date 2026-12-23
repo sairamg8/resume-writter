@@ -75,14 +75,16 @@ test('checkSources: the floors and the groups can be passed in', () => {
 });
 
 // ---------------------------------------------------------------- mergeAggregatorRows
-test('mergeAggregatorRows: a source that returned under half of its previous rows keeps the previous rows', () => {
+test('mergeAggregatorRows: a source that returned under half of its previous rows keeps the others beside what it returned', () => {
   const prev = [...rows('arbeitnow', 100), ...rows('himalayas', 80)];
-  const found = [...rows('arbeitnow', 10, 'new'), ...rows('himalayas', 90, 'newh')];
+  // ten of the hundred it had (the same addresses), as they are now, and one that is new
+  const now = [...rows('arbeitnow', 10, 'new'), { ...rows('arbeitnow', 1, 'new')[0], url: 'https://x/arbeitnow/new' }];
+  const found = [...now, ...rows('himalayas', 90, 'newh')];
   const r = mergeAggregatorRows(prev, found);
-  assert.deepEqual(r.carried, { arbeitnow: { previous: 100, found: 10 } });
-  assert.deepEqual(r.rows.filter((x) => x.src === 'arbeitnow'), prev.filter((x) => x.src === 'arbeitnow'));
+  assert.deepEqual(r.carried, { arbeitnow: { previous: 100, found: 11 } });
+  assert.deepEqual(r.rows.filter((x) => x.src === 'arbeitnow'), [...now, ...prev.filter((x) => x.src === 'arbeitnow').slice(10)], 'none of them twice');
   assert.deepEqual(r.rows.filter((x) => x.src === 'himalayas'), found.filter((x) => x.src === 'himalayas'));
-  assert.equal(r.rows.length, 190);
+  assert.equal(r.rows.length, 191);
 });
 
 test('mergeAggregatorRows: a source that is down (no rows at all) is carried', () => {
@@ -462,7 +464,7 @@ test('assembleDiscovery: aggregator rows follow the per-source rule, and the com
   assert.deepEqual(names(r.discovered), ['HI new', 'AN old']);
   assert.equal(r.aggJobs.filter((x) => x.src === 'arbeitnow').length, 100);
   assert.equal(r.aggJobs.filter((x) => x.src === 'himalayas').length, 80);
-  assert.equal(r.aggJobs.some((x) => x.company.startsWith('ANN')), false);
+  assert.equal(r.aggJobs.filter((x) => x.company.startsWith('ANN')).length, 10, 'what the source returned is taken too');
   assert.deepEqual(r.report.carried, [{ src: 'arbeitnow', previous: 100, found: 10 }]);
   assert.equal(r.report.aggregatorRows, 180);
   assert.equal(r.report.aggregatorCompanies, 2);

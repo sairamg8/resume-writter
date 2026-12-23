@@ -59,6 +59,8 @@ Maps user-facing features → primary code locations.
 | Detail | `JobDetail.jsx` + job/* tabs |
 | Create/edit form | `JobForm.jsx` |
 | Status pipeline | `constants/jobs.js`, Pipeline, StatusHistory |
+| Interviews, rating, Needs action filter | `components/job/Interviews.jsx`, `Excitement.jsx`, `JobFilterChips.jsx` |
+| Job Map (accounts the owner allowed) | `JobMap.jsx`, `components/jobmap/*`, `utils/jobMap*.js`; crawler `tools/job-map` |
 | Link resume | `resumeId` field + résumés from the `store` prop |
 
 ## Boards
@@ -80,5 +82,4 @@ Maps user-facing features → primary code locations.
 
 - Collaborative multi-user editing
 - AI rewrite / tailoring (no LLM SDK in package.json; the writing helpers are rules)
-- Job and board cloud sync
 - Server-side PDF rendering

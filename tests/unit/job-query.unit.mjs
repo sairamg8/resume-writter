@@ -149,6 +149,20 @@ test('jobStats: response rate — of jobs that reached applied, the share that l
   assert.equal(jobStats([job({ status: 'saved' })], NOW).responseRate, null);
 });
 
+test('jobStats, funnelCounts: a job added already closed counts as applied to when it has an applied date', () => {
+  const jobs = [
+    job({ status: 'rejected', statusHistory: h('rejected'), appliedDate: '2026-09-01' }), // logged after the answer came
+    job({ status: 'withdrawn', statusHistory: h('withdrawn'), appliedDate: '2026-09-01' }), // no answer yet
+    job({ status: 'on_hold', statusHistory: h('saved', 'on_hold'), appliedDate: '2026-09-01' }),
+    job({ status: 'rejected', statusHistory: h('rejected') }), // no date: nothing says it was applied to
+    job({ status: 'saved', statusHistory: h('saved'), appliedDate: '2026-09-01' }), // still only saved
+    job({ status: 'rejected', statusHistory: h('applied', 'interview', 'rejected'), appliedDate: '2026-09-01' }), // counted once
+  ];
+  const s = jobStats(jobs, NOW);
+  assert.deepEqual([s.applied, s.responded, s.responseRate], [4, 2, 50]);
+  assert.deepEqual(funnelCounts(jobs).map((f) => f.count), [4, 1, 1, 0]);
+});
+
 test('jobStats: follow-ups due counts open jobs due today or earlier', () => {
   const jobs = [
     job({ followUpDate: '2026-09-22' }), job({ followUpDate: '2026-09-10', status: 'offer' }),

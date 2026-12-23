@@ -57,9 +57,11 @@ const plural = (n) => `${n} job application${n === 1 ? '' : 's'}`;
 /**
  * What the tracker says after an import, as `{ kind, text }` — kind 'success' (a status),
  * 'warning' (some of the file could not be read: an alert) or 'error' (nothing in it, an alert). A
- * successful import said nothing (J-04).
+ * successful import said nothing (J-04). Jobs the file has in another version that is not newer
+ * (`outdated`: a line corrected in the file by hand, an older backup) are named: "already in the
+ * tracker" alone read as if the file's version was in.
  */
-export function importMessage({ added = 0, updated = 0, skipped = 0, lossy = false }) {
+export function importMessage({ added = 0, updated = 0, skipped = 0, outdated = 0, lossy = false }) {
   if (!added && !updated && !skipped) return { kind: 'error', text: 'No job applications found in that file.' };
   let text;
   if (!added && !updated) {
@@ -73,6 +75,7 @@ export function importMessage({ added = 0, updated = 0, skipped = 0, lossy = fal
     if (skipped) parts.push(`skipped ${skipped} already in the tracker`);
     text = `${parts.join(', ')}.`;
   }
+  if (outdated) text += ` Kept the tracker's version of ${plural(outdated)}: the file's is different but not newer.`;
   // The wording the tracker has always used for a partial import (the Cypress regressions check it).
   if (lossy) return { kind: 'warning', text: `${text.slice(0, -1)}; what could not be read in the file was left out.` };
   return { kind: 'success', text };

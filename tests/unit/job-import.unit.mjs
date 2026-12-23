@@ -149,3 +149,71 @@ test('R5-HUNT2: the backup\'s edited demo job replaces the untouched demo a fres
   assert.equal(kept.jobs[0].role, 'Mine');
   assert.equal(kept.skipped, 1);
 });
+
+// ── A file whose times are written as text, as most tools write them in JSON ─────────────────
+
+test('a job whose times are text keeps them: it was dated the day of the import', () => {
+  const file = [
+    { id: 'x1', company: 'Acme', role: 'Dev', createdAt: '2026-01-15T10:00:00Z', updatedAt: '2026-02-01T08:30:00Z' },
+    { company: 'Beta', role: 'PM', createdAt: '1768471200000', updatedAt: 'yesterday' },
+  ];
+  const first = mergeImport([], file, 5000);
+  assert.deepEqual(first.jobs.map((j) => [j.createdAt, j.updatedAt]), [
+    [Date.UTC(2026, 0, 15, 10), Date.UTC(2026, 1, 1, 8, 30)],
+    [1768471200000, 5000], // what names no time is still the import's
+  ]);
+  assert.equal(first.lossy, false);
+  const again = mergeImport(first.jobs, file, 6000);
+  assert.deepEqual([again.added, again.updated, again.skipped], [0, 0, 2], 'the same file again adds nothing');
+});
+
+test('jobs an earlier build dated with the import, from a file with text times, are not added a second time', () => {
+  const file = [
+    { id: 'x1', company: 'Acme', role: 'Dev', createdAt: '2026-01-15T10:00:00Z', updatedAt: '2026-02-01T08:30:00Z' },
+    { company: 'Beta', role: 'PM', createdAt: '2026-01-15T10:00:00Z' },
+  ];
+  const before = mergeImport([], file, 5000).jobs.map((j) => ({ ...j, createdAt: 5000, updatedAt: 5000 }));
+  const r = mergeImport(before, file, 6000);
+  assert.deepEqual([r.added, r.updated, r.skipped], [0, 0, 2]);
+});
+
+// ── A job the file has in another version that is not newer ──────────────────────────────────
+// The company corrected in the exported file by hand, then imported: the file's copy is as new as the
+// tracker's, so it was left out, and the message said the job "is already in the tracker".
+
+test('a job the file has otherwise, but not newer, is kept as it is here, and the message says so', () => {
+  const here = [job('a', 'Acme', { updatedAt: 10 }), job('b', 'Beta', { updatedAt: 10 })];
+  const corrected = mergeImport(here, [job('a', 'Acme Robotics', { updatedAt: 10 }), here[1]], 99);
+  assert.deepEqual([corrected.skipped, corrected.outdated], [2, 1]);
+  assert.deepEqual(corrected.jobs, here);
+  assert.deepEqual(importMessage(corrected), {
+    kind: 'success',
+    text: 'Nothing new: the 2 job applications in that file are already in the tracker. '
+      + 'Kept the tracker\'s version of 1 job application: the file\'s is different but not newer.',
+  });
+  assert.equal(importMessage({ added: 1, skipped: 2, outdated: 2 }).text,
+    'Imported 1 job application, skipped 2 already in the tracker. '
+    + 'Kept the tracker\'s version of 2 job applications: the file\'s is different but not newer.');
+});
+
+test('the same job saved at another time is no other version', () => {
+  const r = mergeImport([job('a', 'Acme', { createdAt: 5, updatedAt: 10 })], [job('a', 'Acme')], 99);
+  assert.deepEqual([r.skipped, r.outdated], [1, 0]);
+});
+
+test('nor is one without the empty fields a later build gives a job', () => {
+  const here = job('a', 'Acme', { updatedAt: 10, followUpDate: '', source: '', workMode: '', excitement: 0, interviews: [], todos: [] });
+  const old = { ...job('a', 'Acme'), updatedAt: 5 };
+  for (const key of ['followUpDate', 'source', 'workMode', 'excitement', 'interviews', 'todos']) delete old[key];
+  const r = mergeImport([here], [old], 99);
+  assert.deepEqual([r.skipped, r.outdated], [1, 0], 'before: "the file\'s is different", of a job that says the same');
+});
+
+test('nor is the demo job a backup has as it was first shown', async () => {
+  const { demoJobs } = await import('../../src/utils/jobEdits.js');
+  const now = new Date(2026, 8, 29, 12);
+  const [demo] = demoJobs(now);
+  const [old] = demoJobs(new Date(2026, 7, 1, 12));
+  const fresh = mergeImport([demo], [old, job('a', 'Acme')], now.getTime());
+  assert.deepEqual([fresh.added, fresh.skipped, fresh.outdated], [1, 1, 0]);
+});

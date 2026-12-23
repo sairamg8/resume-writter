@@ -1,8 +1,10 @@
 import { Info, Briefcase, MapPin, DollarSign, Calendar, CalendarClock, User, Link2, FileText, ExternalLink, Building2, Compass } from 'lucide-react';
 import { JOB_SOURCES, WORK_MODES } from '@/constants/jobs';
-import { BOX, Field } from '@/components/job/Field';
+import { BOX, DayBox, Field } from '@/components/job/Field';
+import { Interviews } from '@/components/job/Interviews';
 import { Pipeline } from '@/components/job/Pipeline';
 import { StatusHistory } from '@/components/job/StatusHistory';
+import { useToday } from '@/hooks/useToday';
 import { deadlineState } from '@/utils/dates';
 import { isOpen, linkedResume, resumeChoices } from '@/utils/jobQuery';
 import { editorPath } from '@/utils/letters';
@@ -50,7 +52,8 @@ function Choice({ label, value, options, onChange, icon: Icon }) {
   );
 }
 
-export function OverviewTab({ job, set, resumes, navigate }) {
+export function OverviewTab({ job, set, resumes, navigate, interviewsNow }) {
+  useToday(); // drawn again when the day changes: 'Coming up soon!' is not kept past the deadline's midnight
   const isTerminal = CLOSED.includes(job.status);
   const isOnHold = job.status === 'on_hold';
   const resumeLink = linkedResume(job, resumes);
@@ -127,11 +130,10 @@ export function OverviewTab({ job, set, resumes, navigate }) {
             </p>
             <div className="flex items-center gap-2 px-3">
               <Calendar size={13} className={`shrink-0 ${isDeadlinePast ? 'text-cv-bad' : isDeadlineSoon ? 'text-cv-warn' : 'text-ink-subtlest'}`} />
-              <input
-                type="date"
-                aria-label="Deadline"
-                value={job.deadline || ''}
-                onChange={e => set('deadline', e.target.value)}
+              <DayBox
+                label="Deadline"
+                value={job.deadline}
+                onChange={day => set('deadline', day)}
                 // The kit's box, 16 px on touch screens as iOS Safari zooms the page into any smaller
                 // field it focuses (J-38), in the deadline's own colour.
                 className={`${DATE_BOX} ${BOX} ${
@@ -186,6 +188,10 @@ export function OverviewTab({ job, set, resumes, navigate }) {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="sm:col-span-2">
+        <Interviews interviews={job.interviews ?? undefined} onChange={list => set('interviews', list)} readNow={interviewsNow} />
       </div>
 
       {/* Status history — full width, shown when there's meaningful history */}

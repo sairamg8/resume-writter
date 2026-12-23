@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlignLeft, ExternalLink, Info, LayoutList, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { jobsNow, useJobStore } from '@/hooks/useJobStore';
+import { jobNow, useJobStore } from '@/hooks/useJobStore';
 import { JOB_SOURCES, JOB_STATUSES, WORK_MODES } from '@/constants/jobs';
 import { Avatar, Button, DatePill, EmptyState, IconButton, Menu, ProgressBar, TabCount, buttonClass, useConfirmOptional, useToast } from '@/components/ui';
 import { tabClass } from '@/components/ui/Tabs.jsx';
 import { PageHeader } from '@/components/shell';
 import { StatusMenu } from '@/components/tracker/Lozenge';
+import { Excitement } from '@/components/job/Excitement';
 import { TasksTab } from '@/components/job/TasksTab';
 import { OverviewTab } from '@/components/job/OverviewTab';
 import { NotesTab } from '@/components/job/NotesTab';
@@ -41,7 +42,7 @@ function Row({ label, children }) {
  * One job, laid out like a tracker issue: the company and role with the page's actions (edit,
  * open the posting, delete), the Overview · Tasks · Notes tabs on the left, and on the right the
  * status button and the Details box (applied, deadline, follow-up, location, work mode, salary,
- * contact, source, résumé), the tasks' progress and when it was created and updated.
+ * contact, source, résumé, excitement), the tasks' progress and when it was created and updated.
  */
 export function JobDetail({ store }) {
   const { id } = useParams();
@@ -72,13 +73,16 @@ export function JobDetail({ store }) {
     const label = JOB_STATUSES.find(s => s.id === change.after.status)?.label || change.after.status;
     toast({ title: `Moved to ${label}`, action: { label: 'Undo', onClick: () => undoStatus(change) } });
   }
-  // The tasks as stored now: an Undo on a deleted task can be clicked after the Tasks tab that did
-  // the delete has gone (another tab opened, then Tasks again), and must not write back the list
-  // it last saw over the tasks added or ticked since (useRemoveWithUndo).
-  const todosNow = () => {
-    const stored = jobsNow().find((j) => j.id === job.id);
-    return stored ? stored.todos || [] : undefined;
+  // The tasks, or the interviews, as stored now: each is saved as a whole list, so an edit is made on
+  // these and not on the list last drawn, which another tab may have added to since. An Undo on a
+  // deleted task needs them most: it can be clicked after the Tasks tab that did the delete has gone
+  // (another tab opened, then Tasks again), over tasks added or ticked since (useRemoveWithUndo).
+  const listNow = (key) => {
+    const stored = jobNow(job.id);
+    return stored ? stored[key] || [] : undefined;
   };
+  const todosNow = () => listNow('todos');
+  const interviewsNow = () => listNow('interviews');
 
   async function remove() {
     const name = job.company || 'this job';
@@ -153,12 +157,15 @@ export function JobDetail({ store }) {
       <div className="grid gap-8 px-4 py-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           {activeTab === 'overview' && (
-            <OverviewTab job={job} set={set} resumes={resumes} navigate={navigate} />
+            // Keyed by the job, as the tasks are: a Back from this job's page to another's keeps the page, and an open
+            // edit is saved into the job it was typed on.
+            <OverviewTab key={job.id} job={job} set={set} resumes={resumes} navigate={navigate} interviewsNow={interviewsNow} />
           )}
           {activeTab === 'tasks' && (
             <TasksTab
+              key={job.id}
               todos={todos}
-              onChange={todos => set('todos', todos)}
+              onChange={next => set('todos', next)}
               readNow={todosNow}
             />
           )}
@@ -186,6 +193,7 @@ export function JobDetail({ store }) {
               <Row label="Contact">{job.contact}</Row>
               <Row label="Source">{nameIn(JOB_SOURCES, job.source)}</Row>
               <Row label="Résumé">{link.state === 'linked' ? (link.resume.name || 'Untitled') : link.state === 'deleted' ? 'Résumé deleted' : null}</Row>
+              <Excitement value={job.excitement} onChange={(v) => set('excitement', v)} />
             </div>
             {todos.length > 0 && (
               <div className="border-t border-cv-hairline px-3 py-3">

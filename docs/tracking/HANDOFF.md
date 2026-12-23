@@ -1,23 +1,23 @@
 # Session Handoff — Resume Here
 
-## Current checkpoint — 2026-12-23 · Live portal parsing (branch `feat/ats-live-parsing`)
+## Current checkpoint — 2026-12-23 · Live portal parsing, merged for master
 
-**Goal.** The owner wants the application downloads read completely on the big career sites, Workday first, proven on the live sites. This entry covers only that branch. Another session works on the job portal in the main checkout and has its own checkpoint for this file: when the two meet in a merge, keep both.
+**Goal.** The owner wants the application downloads read completely on the big career sites, Workday first, proven on the live sites.
 
 ### Current state
 
-- Branch `feat/ats-live-parsing`, worktree `.claude/worktrees/ats-live-parsing`, started from master `bc51b3a4`, pushed. Last app commit `e3c3b851`. **Not merged, not deployed.**
+- Branch `feat/ats-live-parsing`, worktree `.claude/worktrees/ats-live-parsing`, last app commit `e3c3b851`, merged with master `63075fc1`. The owner said to put it live on 2026-12-23. It is deployed when `master` holds that merge: `git fetch && git log -1 --oneline origin/master`. The master before it is kept as `backup/master-2026-12-23-63075fc1`.
 - `a1146fe4` and `5e2ff1a4` lay out both application copies the way the live parsers read them. The rules are in [applicationCopy.js](../../src/utils/applicationCopy.js), and the portal result behind each rule is in [live-portal-results.md](../ats/live-portal-results.md). `b0ecaed5` corrects the export checker, which compared web addresses with and without their scheme.
 - `85c527f7` narrows the importer change of `5e2ff1a4`: a closing bar is dropped only from a contact line that wraps into another contact line. The wider rule also changed name lines, which the seeded comparisons with the old reader caught.
 - `e3c3b851` adds three rules, each from a live trial that compared every word: the summary prints under its own heading, the skills are called Technical Skills when the last job ends in a labelled list, and the PDF of an application copy has no page header.
 - `b88cc972` repairs the Stop hook `.claude/hooks/handoff-fresh.sh`: it needed `jq`, and on a machine without it the handoff reminder came back on every stop. The fail-first input of CI undoes only `src/` and `vite.config.js`, so the old and the new script were run side by side instead. The new test runs in [51334043231](https://github.com/sairamg8/resume-writter/actions/runs/51334043231).
 - Live, with the Workday format: seven files of one history in five wordings read word for word on Workday's own careers site (five PDF, two Word), and two on SmartRecruiters (one PDF, one Word). Lever and Ashby fill the contact fields. Greenhouse attaches the file and fills nothing from it.
-- CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green, 18 of 18 jobs, on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). It is green again, 18 of 18, on `a83917a3`, which holds the last code commit ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)).
+- CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green, 18 of 18 jobs, on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). It is green again, 18 of 18, on `a83917a3`, which holds the last code commit ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)). The gate of the merge itself is the newest run of `gh run list --workflow ci.yml --branch feat/ats-live-parsing --limit 3`.
 
 ### Next action
 
-1. Merge `origin/master` into this branch first. Master gained 108 commits after this branch started and was at `751d846a` on 2026-12-23. A trial merge showed one conflict, in this file: keep both checkpoints. Then run the full gate on the merged commit, because `a83917a3` was green without those commits.
-2. Ask the owner for two decisions. Merge to master: it deploys the site, so first save the old master as a `backup/` branch. Make the labelled Workday format the default of ATS Professional: it is the only copy that Workday and SmartRecruiters read whole.
+1. If `origin/master` is still `63075fc1`: read the gate of the merge. When every job is green, push the backup branch and then `git push origin feat/ats-live-parsing:master`. That deploys the site. If `master` has moved, merge it into the branch first and gate again.
+2. Ask the owner for one decision: make the labelled Workday format the default of ATS Professional. It is the only copy that Workday and SmartRecruiters read whole.
 3. On the next fresh Workday application, look at the phone. Its form refused a number typed with `+91` and took the ten digits with the country chosen. If the upload fills in the refused form, change the phone in the Workday copy.
 4. Not tested yet: Oracle Recruiting, SAP SuccessFactors, the MyGreenhouse autofill and iCIMS. The first three need the owner's sign-in. Career sites on `icims.com` do not open on the owner's network, whose name server returns no address for them.
 
@@ -27,6 +27,82 @@
 - The owner's real applications are tracked in `private/applications/STATUS.md` of the main checkout, which Git ignores. Never copy employers, résumé text or contact details from there into this repository, CI or a report.
 - Do not send scripted searches to Workday career sites: they answer with a bot check. Use their normal pages in the browser.
 - Tests run on GitHub Actions only.
+
+---
+
+## Previous checkpoint — 2026-12-23 · The owner's résumé never shows Education
+
+**Done.** Commit `9baae0f4`: a résumé whose email is one of the build's `VITE_DEMO_ACCOUNTS` gets every Education section hidden wherever it comes in: load, import, restore, cloud sync and a role starter ([ownerEducation.js](../../src/utils/ownerEducation.js)). Its entries stay in the editor. Everyone else's résumé is unchanged. The owner's rule: Education never shows in their résumé or in any export of it.
+
+**Live before its gate.** The owner asked to deploy this one without waiting for CI and to read the runs in a later session. It was tried by hand first, on a real résumé file: PDF, Word, text, Markdown and JSON Resume, each as stored and as both application copies. The master before it is `backup/master-2026-12-23-751d846a`.
+
+**Next action.**
+
+1. Read the runs of this push: `gh run list --workflow ci.yml --branch master --limit 3`. The push started the full gate. The other run is the fail-first check of `9baae0f4`. If this change made something red, fix it, or take it off the site with `git revert 9baae0f4`.
+2. The job portal's next actions below are still open.
+
+---
+
+## Previous checkpoint — 2026-12-23 · Job portal (Job Tracker, Job Map and its crawler)
+
+**Goal.** The owner asked to hunt for bugs and improve the job portal: the Job Tracker (`#/jobs`), the Job Map (`#/job-map`) and its crawler (`tools/job-map/`). Done: 73 fixes and 12 additions, each with its commit and tests in [job-portal-bugs-2026-12.md](job-portal-bugs-2026-12.md). How it works now: [07-job-tracker.md](../knowledge/07-job-tracker.md) and [the crawler's README](../../tools/job-map/README.md).
+
+**Where.** All of it is on `feat/job-portal`, base `bc51b3a4`. It is deployed when `master` holds this commit (`git fetch && git log -1 --oneline origin/master`). The master before it is kept as `backup/master-2026-12-23-bc51b3a4`.
+
+**Proof, on GitHub Actions only.**
+
+- Six independent reviews read all of it. Every finding is fixed or listed with its reason at the end of the tracker file.
+- Each fix's tests fail without it. The app: [58 commits](https://github.com/sairamg8/resume-writter/actions/runs/51318519305) (its red job, `b107f391`, only renames a helper and repairs tests; the two jobs it did not finish passed [here](https://github.com/sairamg8/resume-writter/actions/runs/51322226820) and [here](https://github.com/sairamg8/resume-writter/actions/runs/51322227164)), then the layout fixes on [the List and the job form](https://github.com/sairamg8/resume-writter/actions/runs/51322226820), [the List on a phone](https://github.com/sairamg8/resume-writter/actions/runs/51323143697) and [the Job Map's filters](https://github.com/sairamg8/resume-writter/actions/runs/51324349324). The browser spec `job-pages-fit` is red on the old pages, [on a laptop and a tablet](https://github.com/sairamg8/resume-writter/actions/runs/51322227255) and [on a phone](https://github.com/sairamg8/resume-writter/actions/runs/51323811049). The crawler: [25 commits](https://github.com/sairamg8/resume-writter/actions/runs/51319115642) and [the last one](https://github.com/sairamg8/resume-writter/actions/runs/51321109873), on a throwaway branch where `failfirst` also undid `tools/`.
+- A dry run of the weekly crawl on this code ([run](https://github.com/sairamg8/resume-writter/actions/runs/51321109981), it uploads nothing) passes the upload guard: 61,937 roles of 3,706 companies, against the 55,693 of 3,733 stored on 2026-12-21. France went from 943 to 2,707 roles, Britain from 2,688 to 3,640, the Netherlands from 678 to 1,881, and roles with no known country from 7,844 to under 852. One board failed.
+- The job pages were looked at in Chromium at six widths (the `shots` input of `ci.yml` on a throwaway branch with sample data). That found the last three layout bugs, which no test had seen.
+- The full gate is the newest `ci.yml` run of this exact commit: `gh run list --workflow ci.yml --branch feat/job-portal --limit 3`.
+
+**Next action.**
+
+1. If `origin/master` is still `bc51b3a4`: read that gate. When every job is green, push `backup/master-2026-12-23-bc51b3a4` and then `git push origin feat/job-portal:master`. That deploys the site. If `master` has moved, merge it into the branch first and gate again.
+2. After the first weekly crawl with this code (Monday 2026-12-28, from 03:17 UTC, often hours later): `gh run list --workflow job-map-refresh.yml --limit 1`. The upload is refused when a big country lost more than half of its roles, and the map then stays as it was. A refusal for a feed that ended is no reason to pass `--force`: read which country it names first.
+3. Then the open items of [PENDING-ALL.md](PENDING-ALL.md). ATS live parsing goes on in its own session, on `feat/ats-live-parsing`.
+
+**For the owner.** The Privacy page is dated June 27, 2026 but its text last changed on 2026-09-25. That date and the wording of the Terms are legal text and were left alone. The merged helper branches `feat/job-portal-*` and the five `.claude/worktrees/agent-*` folders hold nothing that is not on `feat/job-portal`, and can go when the owner says so.
+
+---
+
+## Previous checkpoint — 2026-12-21 · Master release and live comparison
+
+**Goal.** Compare Workday beta PDF and DOCX autofill at a different employer from the earlier trial. Never submit an application. Keep private files, employer-specific drafts, contact information and credentials out of Git and CI.
+
+- Active `master` and remote master are now `bc51b3a4` after the requested fast-forward and push. Previous master saved at `backup/master-2026-12-21-975dc51c`. [Feature CI](https://github.com/sairamg8/resume-writter/actions/runs/50824437534) passed on that exact revision. Last source change `b475f241`. [Master push CI](https://github.com/sairamg8/resume-writter/actions/runs/50829172819) still in progress at last check, 16 passed and no failures, suite (6/6) and Playwright (1/3) pending. Owner requested no further waiting. Verified the [production editor](https://resume-writter.sairamgudiputi8.workers.dev/) bundle includes the Workday beta control, filename and pagination flag. This handoff including earlier local notes is the only uncommitted edit.
+- Prepared both private Workday exports with the same content using an isolated Vite cache. Split the combined qualification into degree and major for both exports in memory only. The saved résumé was left unchanged. Temporary exports and isolated cache removed after the comparison.
+- The owner narrowed live testing to contact autofill only. The approved employer portal accepted Word first, then PDF after discarding the unedited autofill and returning to the empty upload step. Both matched 3/3 verifiable values (first name, last name and city). Email and phone were redacted. Country, dialing code and phone type could be defaults and were excluded. Street, postal code and state were absent from the source and stayed blank. No format preference follows from this comparison. Stopped at the contact step and closed the tab. Nothing submitted. The portal may retain uploads.
+
+**Next action.** If resuming release work, check the final master result. Live testing is complete for the requested scope. Employment, education and skills remain unverified for the beta on a live form. Do not reopen or submit drafts. A future [broader comparison](../ats/README.md#workday-verification-plan) needs explicit authorization and accurate required applicant answers. The separate certificate re-import issue remains open. Start with a synthetic failing case for a subtitle separated by a spaced em dash and a distinct issuer.
+
+---
+
+## Previous checkpoint — 2026-12-21 · Workday autofill
+
+**Goal.** Improve the Workday application exports while keeping the editor and standard downloads intact. Active branch `codex/workday-autofill` started from local master `9561f144`. No deployment, live upload or application submission. Keep personal data out of CI.
+
+- `21513865` passed [focused CI and fail-first](https://github.com/sairamg8/resume-writter/actions/runs/50823209832), including the existing export audit. In dedicated ATS downloads the PDF renderer now tries to keep short jobs together, with a bounded keep for long descriptions. Word requests that short job paragraphs stay together.
+- `9e2a9a1b` adds an opt-in Workday format to the ATS Professional download menu. [Focused CI and fail-first](https://github.com/sairamg8/resume-writter/actions/runs/50823748559) passed. See [Workday format](../ats/README.md#workday-format-beta) for the label, phone and quotation rules.
+- Last application code commit `b475f241` flags masked phones and missing degree or major fields, and removes misleading Workday guarantees. [Focused CI and fail-first](https://github.com/sairamg8/resume-writter/actions/runs/50824231535) passed.
+- `bc51b3a4` adds a six-job fictional case with promotions, stored months, 54 description lines and three Poppler modes. [Targeted exports](https://github.com/sairamg8/resume-writter/actions/runs/50824447128) and [all 18 active jobs](https://github.com/sairamg8/resume-writter/actions/runs/50824437534) passed on this exact pushed revision. The app recovered all six roles, employers, dates, locations and description assignments from PDF, Word and text. Poppler kept the titles, employers and description lines together in all three modes. Only this handoff is uncommitted, including the pre-existing local verification notes. Local master remains at `9561f144`.
+
+**Next action.** Follow the [Workday plan](../ats/README.md#workday-verification-plan) in an authorized clean environment. Compare the same approved résumé with the Workday option off and on, in PDF and DOCX. Check for literal labels in fields, misplaced descriptions, phone and quote validation, and degree, major and skills selections. No live employer parser was tested on this revision. A checkpoint alone gives no upload authorization. Keep the certificate re-import issue separate. Before any release, verify the exact revision to deploy. A push to master deploys the site.
+
+---
+
+## Previous checkpoint — 2026-12-21 · Local master verification
+
+**Goal.** Verify ATS Professional on local `master`. The owner asked to focus on verification and leave other worktrees alone. No push to `master` or deployment. Keep personal records, credentials and application details out of Git and CI.
+
+- Local `master` fast-forwarded from `975dc51c` to `9561f144`, matching the pushed `codex/ats-professional` tip. Remote master was still at `975dc51c`. The only pending edit is this checkpoint. The last application code change was `38836cb2` ([full suite](https://github.com/sairamg8/resume-writter/actions/runs/50759440921), [focused checks](https://github.com/sairamg8/resume-writter/actions/runs/50759461140)). The later commit only changed documentation. [Full CI on the merged revision](https://github.com/sairamg8/resume-writter/actions/runs/50763485509) passed all 18 active jobs on the identical feature branch at `9561f144`. Automated tests run only on GitHub Actions.
+- Real-data export and manual re-import review with the app's own PDF and DOCX readers preserved contact details, job order, employers, titles, date ranges, current flag, description text and skill groups. The PDF used the bundled Noto Sans fallback. Visual inspection found no clipping or overlap, and a description continued across a page break with the right role on re-import. A combined degree and major split into separate fields. Both readers misinterpreted certificate names containing spaced em dashes, moving the real issuer to Additional Information. The exported text retained it. These results concern local readers only.
+- One live Workday configuration accepted the ATS Professional PDF. Given name, family name and city populated correctly. Account email and regional defaults are not parser evidence. A masked phone field failed validation. All six job entries appeared in order with correct month ranges, current flags and locations, but only 5/6 titles and 5/6 employers matched. An unfamiliar title prefix became the employer. Around a page break, one description was blank and the following job received the preceding job's text. Straight double quotes in a description failed form validation. The university and both years matched. Degree, major and skill selections were empty. The PDF did not achieve a full match. No live DOCX comparison or second configuration yet.
+- Local Vite recovered after a second Vite process used the same dependency cache for an export. Both React module requests from the stale tab returned 504 Outdated Optimize Dep. Restarting with `npm run dev -- --host localhost --port 5173 --strictPort --force` restored the dashboard and the new URLs returned 200 text/javascript. Use an isolated temporary `cacheDir` for any separate Vite export process. Never copy personal files to CI.
+- Before the owner stopped cleanup, one stale Git worktree entry and three old ignored QA clones were removed, and a parser dependency was retained as source without nested Git metadata. Recovery archives were verified before removal but their parent directory later disappeared. Do not assume those archives are available. No further cleanup requested.
+
+**Next action.** Keep the [Workday verification plan](../ats/README.md#workday-verification-plan) separate from the local reader finding. Capture synthetic cases for an unusual title prefix, a job heading just before a page break and quoted text. Compare PDF and DOCX in an authorized clean configuration before recommending a format. Use a fictional certificate with a subtitle and issuer in a fail-first regression case before changing `certFields` in `src/utils/importText.js`. Do not rely on this checkpoint to authorize external actions.
 
 ---
 

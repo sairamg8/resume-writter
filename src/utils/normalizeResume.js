@@ -13,6 +13,7 @@ import { DEFAULT_ITEM_GAP_PX, SECTION_SPACING_PX } from '@/templates/pdf/shared/
 import { withTextFields } from '@/utils/textFields';
 import { withSkillLevels, withSkillNames } from '@/utils/skills';
 import { withSectionShapes } from '@/utils/sectionShapes';
+import { withOwnerEducationHidden } from '@/utils/ownerEducation';
 import { LETTER_KIND, LETTER_NAME } from '@/utils/letters';
 
 import { DATA_VERSION } from '@/utils/dataVersion';
@@ -376,7 +377,8 @@ function withSettingsObject(r) {
 
 /**
  * `resume` made current: settings that are an object (withSettingsObject), a template the app offers (withKnownTemplate), sections and entries that
- * are objects with unique ids, a title and Grids Section Options offers (withSectionShapes), the
+ * are objects with unique ids, a title and Grids Section Options offers (withSectionShapes), Education
+ * hidden on the site owner's own résumé (withOwnerEducationHidden), the
  * Design panel's numbers stored as numbers in their controls' ranges (withDesignNumbers), the Sidebar's
  * column layout as choices the panel offers and a width in its range (withLayoutSettings), valid colors
  * stored as '#rrggbb' (withNormalizedColors), Name Font and Heading Font as text (withFontChoices),
@@ -403,7 +405,7 @@ function withSettingsObject(r) {
  */
 export function normalizeResume(resume) {
   if (!resume || typeof resume !== 'object') return resume;
-  const known = withSectionShapes(withKnownTemplate(withSettingsObject(resume)));
+  const known = withOwnerEducationHidden(withSectionShapes(withKnownTemplate(withSettingsObject(resume))));
   const r = withBulletsInDescription(withSkillLevels(withSkillNames(withProjectRoles(withProjectUrls(withTextFields(withFontChoices(withNormalizedColors(withLayoutSettings(withDesignNumbers(offersTemplate(resume.template) ? known : withHeaderReadableOnClassic(known)))))))))));
   const ahead = aheadOf(r);
   const from = versionOf(r);

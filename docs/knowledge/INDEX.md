@@ -22,7 +22,7 @@
 | [04-features.md](04-features.md) | Feature inventory mapped to code |
 | [05-state-auth-sync.md](05-state-auth-sync.md) | localStorage, Firebase Auth, Firestore sync |
 | [06-templates-export.md](06-templates-export.md) | Templates, design system, PDF / Word / Markdown / ATS text / JSON |
-| [07-job-tracker.md](07-job-tracker.md) | Job pipeline, statuses, local store |
+| [07-job-tracker.md](07-job-tracker.md) | Job pipeline, statuses, interviews, local store, the Job Map |
 | [08-testing.md](08-testing.md) | The node:test PDF and unit suites, Playwright, Cypress, CI |
 | [09-file-map.md](09-file-map.md) | Directory map |
 | [10-open-source-goals.md](10-open-source-goals.md) | Sharing plan, repo hygiene, community checklist |
@@ -56,6 +56,6 @@ Browser (HashRouter)
 
 State:
   Resumes → localStorage `cpwtcv_v1`  (+ optional Firestore users/{uid}/resumes)
-  Jobs    → localStorage `cpwtcv_jobs_v1`  (no cloud sync yet)
-  Boards  → localStorage `cpwtcv_boards_v2`  (no cloud sync yet)
+  Jobs    → localStorage `cpwtcv_jobs_v1`  (+ optional Firestore users/{uid}/jobs)
+  Boards  → localStorage `cpwtcv_boards_v2`  (+ optional Firestore users/{uid}/boards)
 ```

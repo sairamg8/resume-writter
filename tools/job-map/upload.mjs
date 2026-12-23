@@ -2,16 +2,17 @@
 // Usage: node upload.mjs [--dry] [--force]
 //   FIREBASE_SERVICE_ACCOUNT  the service-account JSON (one secret in the workflow); it bypasses firestore.rules.
 //   --dry    check the file and the shrink guards, write nothing.   --force  skip the shrink guards (never the document size check).
-// The meta document is written last, so a reader never sees new counts without their chunks.
+// Every upload writes documents of its own (docs.mjs buildId) and the meta that names them last, so a reader sees one whole crawl or the
+// other, never a mix. The build it replaces stays until the next upload, for pages open on it; older ones are removed.
 import { readFileSync } from 'node:fs';
-import { dataToDocs, staleIds, shrinkProblems, oversizedDocs, total } from './docs.mjs';
+import { buildId, dataToDocs, docId, staleIds, shrinkProblems, oversizedDocs, total } from './docs.mjs';
 
 const argv = process.argv.slice(2);
 const args = new Set(argv);
 const skipAtsArg = argv.find((a) => a.startsWith('--skip-ats='));
 const skipAts = skipAtsArg ? skipAtsArg.slice('--skip-ats='.length).split(',').map((s) => s.trim()).filter(Boolean) : [];
 const data = JSON.parse(readFileSync(new URL('./jobmap-data.json', import.meta.url), 'utf8'));
-const docs = dataToDocs(data);
+const docs = dataToDocs(data, buildId());
 console.log(`${docs.length} documents, ${total(data.meta.counts)} roles, ${data.meta.companies.length} companies, crawled ${data.meta.crawled}`);
 
 // A document over Firestore's size limit cannot be written, not even with --force.
@@ -34,21 +35,24 @@ const db = getFirestore();
 const col = db.collection('jobmap');
 
 const prev = await col.doc('meta').get();
+// The build this upload replaces ('' for data without a build name). Nothing stored: none, and what a first upload that stopped half way left goes.
+const replaced = prev.exists ? prev.data().build ?? '' : undefined;
 if (prev.exists && !args.has('--force')) {
   // the stored companies (null when a chunk is missing or unreadable) let the guard also look per ATS
   let stored = null;
   try {
-    const n = prev.data().companyChunks;
+    const { companyChunks: n, build } = prev.data();
     if (Number.isInteger(n)) {
       stored = [];
       for (let i = 0; i < n; i++) {
-        const d = await col.doc(`companies-${i}`).get();
+        const d = await col.doc(docId(build, `companies-${i}`)).get();
         if (!d.exists) throw new Error(`companies-${i} is missing`);
         stored.push(...JSON.parse(d.data().json));
       }
     }
   } catch (e) { stored = null; console.error(`Stored companies not readable (${e.message}); the per-ATS check is skipped.`); }
-  const problems = shrinkProblems({ previous: { counts: prev.data().counts, companies: stored }, next: { counts: data.meta.counts, companies: data.meta.companies } }, { skipAts });
+  const { counts, feeds } = prev.data();
+  const problems = shrinkProblems({ previous: { counts, feeds, companies: stored }, next: data.meta }, { skipAts });
   for (const p of problems) console.error(`Refusing to upload: ${p}`);
   if (problems.length) { console.error('Check the crawl, or pass --force.'); process.exit(1); }
 }
@@ -65,6 +69,6 @@ const write = async (id, body) => {
   }
 };
 for (const { id, data: body } of docs) await write(id, body);
-const stale = staleIds((await col.listDocuments()).map((d) => d.id), docs);
+const stale = staleIds((await col.listDocuments()).map((d) => d.id), docs, replaced);
 for (const id of stale) await col.doc(id).delete();
 console.log(`Uploaded ${docs.length} documents, removed ${stale.length} stale.`);

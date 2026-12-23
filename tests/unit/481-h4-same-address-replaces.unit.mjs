@@ -46,7 +46,7 @@ test('a link to another page, or the same page with another search or hash, stil
   assert.equal(at(router), '/');
 });
 
-test('a second press that carries a state replaces too, with the state; an explicit replace, a number or an address that is not text are left as asked', async () => {
+test('a second press that carries a state replaces too, with the state; an explicit replace, a number or another address are left as asked', async () => {
   const router = open('/');
   await router.navigate('/jobs/a', { replace: false, state: { fromTracker: true } });
   await router.navigate('/jobs/a', { replace: false, state: { fromTracker: true } });

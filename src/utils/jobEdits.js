@@ -4,6 +4,7 @@
 import { todayLocalISO } from './dates.js';
 import { newId } from './ids.js';
 import { statusId } from './normalizeJob.js';
+import { DAY_FIELDS, jobDay } from './jobDays.js';
 import { PIPELINE_STATUSES } from '../constants/jobs.js';
 
 /** The fields the job form edits — the only ones its save may write (J-02). */
@@ -34,15 +35,18 @@ export function newJobDefaults(status = 'saved', now = new Date()) {
 /**
  * `job` moved to `status` (an id or a label, statusId). The same job when it names no tracker
  * status or the job is already there; else a copy whose history gains exactly one entry — a job
- * with none starts it from its own status — with `updatedAt` now, and, when it moves past Saved
- * with no applied date, that day as the date: moving to Applied never set it (J-10).
+ * with none starts it from its own status, and one behind the job (another tool's file, an older
+ * build) gains that status first, or the step was in no count once the job left it — with
+ * `updatedAt` now, and, when it moves past Saved with no applied date, that day as the date:
+ * moving to Applied never set it (J-10).
  */
 export function applyStatusChange(job, status, now = Date.now()) {
   const id = statusId(status);
   if (!id || id === job.status) return job;
-  const history = Array.isArray(job.statusHistory) && job.statusHistory.length
-    ? job.statusHistory
-    : [{ status: job.status, changedAt: job.createdAt || now }];
+  const known = Array.isArray(job.statusHistory) ? job.statusHistory : [];
+  const history = known.at(-1)?.status === job.status
+    ? known
+    : [...known, { status: job.status, changedAt: (known.length ? job.updatedAt : job.createdAt) || now }];
   const out = { ...job, status: id, statusHistory: [...history, { status: id, changedAt: now }], updatedAt: now };
   if (hasApplied(id) && !job.appliedDate) out.appliedDate = todayLocalISO(new Date(now));
   return out;
@@ -72,12 +76,14 @@ const NOT_EDITABLE = new Set(['id', 'createdAt', 'updatedAt', 'statusHistory', '
 /**
  * `job` with `updates` merged in, `updatedAt` now — or `job` itself when no value changes. `id`, `createdAt` and `statusHistory` are never
  * taken from an edit — a stale copy of the history wrote a false entry (J-02) — and a `status`
- * goes through applyStatusChange, so history and the applied date stay consistent.
+ * goes through applyStatusChange, so history and the applied date stay consistent. A day is stored
+ * as the pages read one (jobDay).
  */
 export function applyEdits(job, updates, now = Date.now()) {
   const out = { ...job };
   let changed = false;
-  for (const [key, value] of Object.entries(updates || {})) {
+  for (const [key, given] of Object.entries(updates || {})) {
+    const value = DAY_FIELDS.includes(key) ? jobDay(given) : given;
     if (NOT_EDITABLE.has(key) || (key in job && Object.is(job[key], value))) continue;
     out[key] = value;
     changed = true;
@@ -86,8 +92,8 @@ export function applyEdits(job, updates, now = Date.now()) {
   // Nothing new — the current pipeline step clicked, a form saved unchanged — is not an edit: a
   // fresh updatedAt put the job first in "last updated" and made a backup of it look older.
   if (!changed && (!status || status === job.status)) return job;
-  out.updatedAt = now;
-  return status ? applyStatusChange(out, status, now) : out;
+  // The time last: a step the history lacks is dated by the job's last save, which `out` still carries.
+  return { ...(status ? applyStatusChange(out, status, now) : out), updatedAt: now };
 }
 
 /**
