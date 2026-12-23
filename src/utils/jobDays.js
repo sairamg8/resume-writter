@@ -16,8 +16,9 @@ const pad2 = (n) => String(n).padStart(2, '0');
  */
 export function jobDay(v) {
   if (typeof v !== 'string') return v;
-  // A date box stores a year typed with two digits as the year 26 ('0026-10-15'): this century's is meant.
-  const t = v.trim().replace(/^00(?=\d\d-\d\d-\d\d)/, '20');
+  // A date box stores a year typed with two digits as the year 26 ('0026-10-15'): this century's is meant. One digit
+  // ('0002-10-15') is a year half typed, not 2002.
+  const t = v.trim().replace(/^00(?=[1-9]\d-\d\d-\d\d)/, '20');
   if (!t) return v;
   // ' 2026-10-15 ' as '2026-10-15': jobQuery (isFollowUpDue, sorts) and the Summary read only the bare day.
   if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;

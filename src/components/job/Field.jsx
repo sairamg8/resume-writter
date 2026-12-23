@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { Pencil } from 'lucide-react';
 import { isImeKey } from '@/components/ui/compose';
-import { controlClass, cx } from '@/components/ui';
+import { controlClass, cx, dropUnreadable } from '@/components/ui';
 import { jobDay } from '@/utils/normalizeJob';
 import { parseISODay } from '@/utils/uiFormat';
 
@@ -24,6 +24,18 @@ export function useCommitOnUnmount(commit) {
   useEffect(() => () => latest.current(), []);
 }
 
+/** What a date box holds is a day to save: '' (cleared) or a real day in a four-digit year. */
+const isWholeDay = (v) => v === '' || Boolean(parseISODay(v) && Number(v.slice(0, 4)) >= 1000);
+
+/** A date box's text as its edit ends: a year typed in two digits is 20xx (jobDay), but '20' alone is 2026 half typed. */
+const typedDay = (v) => (v.startsWith('0020-') ? v : jobDay(v));
+
+/** Whether a date box's text is a day to save as its edit ends, '' too. */
+export const isTypedDay = (v) => isWholeDay(typedDay(v));
+
+/** The date box of event `e` reads as '' with part of a day still in it: one Backspace in a saved day is no clear. */
+const hasPart = (e) => Boolean(e.target?.validity?.badInput);
+
 export function Field({ label, value, onChange, type = 'text', icon: Icon, placeholder, readOnly = false }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value || '');
@@ -32,15 +44,19 @@ export function Field({ label, value, onChange, type = 'text', icon: Icon, place
   const opened = useRef('');
   // An edit still to be saved: one commit (or Escape) ends it, whatever comes after it — a blur, then the unmount.
   const pending = useRef(false);
+  // A date box had part of a day in it at its last change (hasPart): leaving the page, it has no event to ask.
+  const part = useRef(false);
 
   useEffect(() => { if (editing) ref.current?.focus(); }, [editing]);
   // Only while closed: another tab's write or a sync replaced what was being typed (R5-JOB-07).
   useEffect(() => { if (!editing) setDraft(value || ''); }, [value, editing]);
 
-  function commit() {
+  function commit(e) {
     if (!pending.current) return;
     pending.current = false;
     setEditing(false);
+    // Half a day, a part of it blank or its year not typed out, is no edit: the saved one stays, as in DayBox.
+    if (type === 'date' && ((e ? hasPart(e) : part.current) || !isTypedDay(draft))) return;
     // Shown as '' when the job has no value: closing it untouched wrote '' — an edit of nothing.
     // Untouched while another tab changed the job: nothing either, so its newer value stays.
     if (draft !== opened.current && draft !== (value || '')) onChange(draft);
@@ -74,10 +90,10 @@ export function Field({ label, value, onChange, type = 'text', icon: Icon, place
             aria-label={label}
             type={type}
             value={draft}
-            onChange={e => setDraft(e.target.value)}
+            onChange={e => { part.current = hasPart(e); setDraft(e.target.value); }}
             onBlur={commit}
             onKeyDown={e => {
-              if (e.key === 'Enter' && !isImeKey(e)) { e.preventDefault(); commit(); }
+              if (e.key === 'Enter' && !isImeKey(e)) { e.preventDefault(); commit(e); }
               if (e.key === 'Escape' && !isImeKey(e)) { pending.current = false; setDraft(value || ''); setEditing(false); }
             }}
             // controlClass keeps 16 px on touch screens: iOS Safari zooms into any smaller field (J-38).
@@ -106,26 +122,29 @@ export function Field({ label, value, onChange, type = 'text', icon: Icon, place
   );
 }
 
-/** What DayBox saves as it is typed: '' (cleared) or a real day in a four-digit year. */
-const isWholeDay = (v) => v === '' || Boolean(parseISODay(v) && Number(v.slice(0, 4)) >= 1000);
-
 /**
  * A day ('YYYY-MM-DD') in a box that is always live, saved as soon as it is whole; '' clears it at once. While a year
- * is typed, Chrome and Edge report every keystroke as a day ('0002-10-15' after the first digit): saved one by one,
- * each was a deadline long passed that another tab or the sync could take. So what is typed stays here (as the
- * board's DateInput). Leaving the box, Enter or the browser's Back ends the edit: a year typed in two digits is read
- * as 20xx (jobDay), and any other half-typed one puts the saved day back. Until then a new `value` from outside
- * (another tab, an undo) does not replace what is typed.
+ * is typed, Chrome and Edge report every keystroke as a day ('0002-10-15' after the first digit), and '' once a part
+ * of the day is taken out: saved one by one, each was a deadline long passed, or none, that another tab or the sync
+ * could take. So what is typed stays here (as the board's DateInput). Leaving the box, Enter or the browser's Back
+ * ends the edit: a year typed in two digits is read as 20xx (typedDay), and any other half-typed day puts the saved one
+ * back. Until then a new `value` from outside (another tab, an undo) does not replace what is typed.
  */
 export function DayBox({ value, onChange, label, className }) {
   const [draft, setDraft] = useState(null);
+  // The draft is half a day, not saved yet.
+  const half = useRef(false);
 
-  function leave() {
+  /** `e` is the blur or the Enter that ends the edit; none as the box leaves the page. */
+  function leave(e) {
+    const part = dropUnreadable(e);
     if (draft === null) return;
     setDraft(null);
-    if (isWholeDay(draft)) return; // saved as it was typed
-    const day = jobDay(draft);
-    if (isWholeDay(day) && day !== value) onChange(day);
+    if (!half.current) return; // saved as it was typed
+    const day = typedDay(draft);
+    // Emptied part by part: the last parts going send no change, so only the box as it is left can tell.
+    const whole = day === '' ? Boolean(e) && !part : isWholeDay(day);
+    if (whole && day !== (value || '')) onChange(day);
   }
   useCommitOnUnmount(leave);
 
@@ -137,10 +156,11 @@ export function DayBox({ value, onChange, label, className }) {
       onChange={(e) => {
         const day = e.target.value;
         setDraft(day);
-        if (isWholeDay(day)) onChange(day);
+        half.current = hasPart(e) || !isWholeDay(day);
+        if (!half.current) onChange(day);
       }}
       onBlur={leave}
-      onKeyDown={(e) => { if (e.key === 'Enter' && !isImeKey(e)) leave(); }}
+      onKeyDown={(e) => { if (e.key === 'Enter' && !isImeKey(e)) leave(e); }}
       className={className}
     />
   );

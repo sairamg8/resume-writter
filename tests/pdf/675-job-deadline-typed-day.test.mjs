@@ -3,7 +3,9 @@
 // 'Deadline has passed' flashed meanwhile, and another tab or the sync could take a half-typed one. Pinned: only a
 // whole day (year 1000 or later) or a cleared box is saved as it is typed; leaving the box or Enter puts the saved
 // day back over a half-typed year, and saves a two-digit one as 20xx; and another tab's day waits for the edit to
-// end. On the real OverviewTab (tests/pdf/fake-dom.mjs, loaded through Vite).
+// end. A Backspace in one part of a day makes the box read as '' (validity.badInput), which was saved as a clear: it is
+// half a day too, in this box and in the Applied and Follow-up ones (Field). On the real OverviewTab and Field
+// (tests/pdf/fake-dom.mjs, loaded through Vite).
 import { before, after, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, teardown, loadModule } from './harness.mjs';
@@ -11,6 +13,10 @@ import { acme, render } from './100-r4-job-helpers.mjs';
 
 before(setup);
 after(teardown);
+
+/** The event of a date box with one part of its day taken out, and of one with every part gone. */
+const PART = { target: { value: '', validity: { badInput: true } } };
+const EMPTY = { target: { value: '', validity: { badInput: false } } };
 
 /** The Overview of a job due on `deadline`; what the box saves is stored, and drawn, as the job page does. */
 async function deadlineBox(deadline = '') {
@@ -26,8 +32,9 @@ async function deadlineBox(deadline = '') {
     text: page.text,
     shown: () => page.props(box()).value,
     type: (...days) => days.forEach((value) => fire('onChange', { target: { value } })),
-    blur: () => fire('onBlur'),
-    key: (key) => fire('onKeyDown', { key }),
+    backspace: () => fire('onChange', PART),
+    blur: (e) => fire('onBlur', e),
+    key: (key, e) => fire('onKeyDown', { key, ...e }),
     /** Another tab's save, or an undo. */
     outside: (value) => { job = { ...job, deadline: value }; page.view.update(props()); },
     close: () => page.view.unmount(),
@@ -108,4 +115,69 @@ it('a day from another tab waits while the box is being edited, and is shown onc
   } finally {
     await box.close();
   }
+});
+
+it('a Backspace in a saved day clears nothing, and leaving the box, Enter or the page going keeps the day', async () => {
+  const box = await deadlineBox('2099-10-15');
+  try {
+    box.backspace();
+    assert.equal(box.shown(), '', 'the box is left as it is typed in');
+    box.blur(PART);
+    assert.equal(box.shown(), '2099-10-15');
+    box.backspace();
+    box.key('Enter', PART);
+    assert.equal(box.shown(), '2099-10-15');
+    box.backspace();
+  } finally {
+    await box.close();
+  }
+  assert.deepEqual(box.saved, [], 'before: the deadline was gone at the first Backspace');
+});
+
+it('a day emptied part by part is cleared once the box is left', async () => {
+  const box = await deadlineBox('2099-10-15');
+  try {
+    box.backspace();
+    box.blur(EMPTY);
+    assert.deepEqual(box.saved, ['']);
+    assert.equal(box.shown(), '');
+  } finally {
+    await box.close();
+  }
+});
+
+/** What an opened date value (Applied Date, Follow-up Date) writes after `steps`, with the page left at the end. */
+async function written(steps) {
+  const { Field } = await loadModule('/src/components/job/Field.jsx');
+  const saved = [];
+  const page = await render(Field, { label: 'Applied Date', type: 'date', value: '2026-10-15', onChange: (v) => saved.push(v) });
+  const input = () => page.all().find((el) => el.tagName === 'INPUT');
+  try {
+    page.fire(page.all().find((el) => el.getAttribute('title') === 'Edit'), 'onClick');
+    steps({
+      change: (e) => page.fire(input(), 'onChange', typeof e === 'string' ? { target: { value: e } } : e),
+      blur: (e) => page.fire(input(), 'onBlur', e),
+      key: (key, e) => page.fire(input(), 'onKeyDown', { key, ...e }),
+    });
+  } finally {
+    await page.view.unmount();
+  }
+  return saved;
+}
+
+it('half a day in the Applied or Follow-up box is no edit, however the box is left', async () => {
+  // '0020': the first half of 2026, not the year 2020.
+  for (const half of [PART, '0002-10-15', '0020-10-15', '0202-10-15']) {
+    const e = typeof half === 'string' ? { target: { value: half } } : half;
+    assert.deepEqual(await written((b) => b.change(half)), [], 'the page goes');
+    assert.deepEqual(await written((b) => { b.change(half); b.blur(e); }), [], 'a blur');
+    assert.deepEqual(await written((b) => { b.change(half); b.key('Enter', e); }), [], 'Enter');
+  }
+});
+
+it('a whole day in it is saved, and so is a cleared one', async () => {
+  assert.deepEqual(await written((b) => { b.change(PART); b.change('2026-11-02'); }), ['2026-11-02']);
+  assert.deepEqual(await written((b) => { b.change('2026-11-02'); b.blur({ target: { value: '2026-11-02' } }); }), ['2026-11-02']);
+  assert.deepEqual(await written((b) => { b.change(EMPTY); }), ['']);
+  assert.deepEqual(await written((b) => { b.change(PART); b.blur(EMPTY); }), [''], 'emptied part by part');
 });

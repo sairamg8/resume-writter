@@ -15,8 +15,12 @@ const job = (extra = {}) => ({
 
 test('a year typed with two digits is this century\'s; any other day stays as it is', () => {
   assert.equal(jobDay('0026-10-15'), '2026-10-15');
-  assert.equal(jobDay('0000-01-31'), '2000-01-31');
+  assert.equal(jobDay('0010-01-31'), '2010-01-31');
   for (const day of ['2026-10-15', '1999-12-31', '0202-10-15', '']) assert.equal(jobDay(day), day);
+});
+
+test('one digit is a year half typed, not a year of the 2000s', () => {
+  for (const day of ['0002-10-15', '0009-10-15']) assert.equal(jobDay(day), day);
 });
 
 test('an edit stores each of the job\'s days so, and text that looks like one as typed', () => {
