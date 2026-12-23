@@ -2,10 +2,13 @@ import { ATS_PROFESSIONAL, applicationSection } from '@/constants/atsProfessiona
 import { defaultSettings } from '@/utils/defaultData';
 import { standardizeSectionsForAts } from '@/utils/atsChecker';
 import { CONTACT_FIELDS, contactHref } from '@/utils/contacts';
-import { sectionPrints } from '@/utils/entryPrints';
-import { sanitizeRichText } from '@/utils/richText';
+import { printedEntries, sectionPrints } from '@/utils/entryPrints';
+import { hasRichText, parseRichText, sanitizeRichText } from '@/utils/richText';
+import { SECTION_TYPE_DEFAULTS } from '@/utils/defaultDataSectionTypes';
 
 // Every rule here was seen on a live portal: docs/ats/live-portal-results.md.
+
+const LABELLED_LIST = /^[^:,.]{2,40}: [^,]+,/; // "Tech: React, Node.js"
 
 // Labels are opt-in. Preserve the original values, even for a title that
 // looks like a company followed by a dash and a more familiar title.
@@ -41,7 +44,7 @@ function workdaySection(section) {
   // The employer leads: from a title line first, "SPX - Engineer", portals took "SPX" for the employer.
   if (section.type === 'experience') return { ...section, title: 'Work Experience', settings: { ...section.settings, alignment: 'left', titleOrder: 'company' }, items: items.map(workdayJob) };
   if (section.type === 'education') return { ...section, title: 'Education', settings: { ...section.settings, alignment: 'left' } };
-  if (section.type === 'skills') return { ...section, title: 'Skills' };
+  if (section.type === 'skills' && !/^\s*technical skills\s*$/i.test(section.title)) return { ...section, title: 'Skills' };
   return section;
 }
 
@@ -77,7 +80,7 @@ function listLabelledLines(item) {
   let lists = 0; // open around the tag: a list item's own paragraph stays in its item
   const description = item.description.replace(/<(\/?)[uo]l\b[^>]*>|<p(?: [^>]*)?>([^]*?)<\/p>/g, (tag, close, line) => {
     if (line === undefined) lists += close ? -1 : 1;
-    else if (!lists && /^[^:,.]{2,40}: [^,]+,/.test(line.replace(/<[^>]+>/g, ''))) return `<ul><li>${line}</li></ul>`;
+    else if (!lists && LABELLED_LIST.test(line.replace(/<[^>]+>/g, ''))) return `<ul><li>${line}</li></ul>`;
     return tag;
   });
   return { ...item, description };
@@ -103,17 +106,40 @@ function endTheJobs(sections) {
   return sections.filter((s) => s !== own).flatMap((s) => (s === sections[jobs] ? [s, own] : [s]));
 }
 
+// Under a last job that ends in a labelled list, Workday missed the heading "Skills" of one résumé and read every skill
+// into that job. "Key Skills" and "Professional Skills" cost another the list. "Technical Skills" kept all six tried whole.
+function technicalSkills(sections) {
+  const printed = sections.filter(sectionPrints);
+  const jobs = printed.findLastIndex((s) => s.type === 'experience');
+  const skills = printed[jobs + 1];
+  if (jobs < 0 || skills?.type !== 'skills') return sections;
+  const last = printedEntries(printed[jobs]).at(-1);
+  const line = last.hiddenFields?.includes('description') ? null : parseRichText(last.description).at(-1);
+  if (!line || !LABELLED_LIST.test(line.runs.map((r) => r.text).join('').trim())) return sections;
+  return sections.map((s) => (s === skills ? { ...s, title: 'Technical Skills' } : s));
+}
+
+// Workday read a summary under no heading as one more job, and left the phone and email empty.
+function headedSummary(personal) {
+  if (!hasRichText(personal.summary) || personal.hiddenFields?.includes('summary')) return [];
+  const section = SECTION_TYPE_DEFAULTS.custom('application_summary');
+  return [applicationSection({ ...section, title: 'Summary', items: [{ ...section.items[0], description: personal.summary }] })];
+}
+
 /** A temporary download from any design. Keep the original photo, paper, content and preferences in the editor. */
 export function applicationCopy(r, { workday = false } = {}) {
   const preset = { templatePreset: ATS_PROFESSIONAL };
-  // plainText: no link targets in the PDF, which Workday pastes into the page's last job; typed bullets in Word.
+  // plainText: no link targets in the PDF, which Workday pastes into the page's last job, and no "Name · Page 2", which
+  // SmartRecruiters pastes into the job that crosses the page; typed bullets in Word.
   // Contacts share a line: on a line of its own, SmartRecruiters missed the city.
   const settings = { ...defaultSettings('classic', preset), ...preset, contactLayout: 'justify', keepJobTogether: true, plainText: true };
   if (r.settings?.pageSize) settings.pageSize = r.settings.pageSize;
   if (workday) settings.workday = true;
   const personal = { ...wholeAddresses(r.personal), photo: null };
   if (personal.phone) personal.phone = compactPhone(personal.phone);
-  const sections = endTheJobs(standardizeSectionsForAts((r.sections || []).map(applicationSection)).map(readableItems));
+  const summary = headedSummary(personal);
+  if (summary.length) personal.summary = '';
+  const sections = [...summary, ...technicalSkills(endTheJobs(standardizeSectionsForAts((r.sections || []).map(applicationSection)).map(readableItems)))];
   return {
     ...r, template: 'classic', settings, personal,
     sections: workday ? sections.map(workdaySection) : sections,

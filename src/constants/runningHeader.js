@@ -8,7 +8,8 @@
 //
 // It prints in the top margin, so it never moves the page's text: where the margin has no room for it
 // (a margin of a few mm) it is left out. The PDF (PdfRunningHeader) and Word (a page header on every page
-// but the first) print the same line.
+// but the first) print the same line. An application copy's PDF leaves it out (applicationCopy.js): SmartRecruiters
+// pasted it into the job that crosses the page, and Workday read a job that opens a page without it.
 
 const PT_PER_MM = 72 / 25.4;
 

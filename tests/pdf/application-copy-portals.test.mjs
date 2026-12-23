@@ -105,6 +105,38 @@ it('ends the jobs with Education or Skills, moving one there only when neither f
   assert.deepEqual(blank.sections.map((s) => s.type), ['experience', 'education', 'skills', 'certifications']);
 });
 
+it('prints the summary under its own heading, and no page header over a job that crosses the page', async () => {
+  const bullets = Array.from({ length: 70 }, (_, i) => `<li>Shipped release ${i + 1}.</li>`).join('');
+  const long = experience([job({ description: `<ul>${bullets}</ul>` })]);
+  const cv = resume({ personal: { summary: '<p>Engineer with ten years of experience.</p>' }, sections: [long] });
+  assert.match(allText(await read(await render(cv))), /Test Person · Page 2/);
+  for (const options of both) {
+    const copy = applicationCopy(cv, options);
+    const pages = await read(await render(copy));
+    assert.ok(pages.length > 1);
+    assert.doesNotMatch(allText(pages), /· Page \d/);
+    for (const text of [allText(pages), (await renderDocx(copy)).texts.join(' '), generateAtsPlainText(copy)]) assert.match(text, /\bSUMMARY\b\W+Engineer with ten years/i);
+    const back = resumeFromText(generateAtsPlainText(copy));
+    assert.match(back.personal.summary, /Engineer with ten years of experience\./);
+    assert.deepEqual(back.sections.map((s) => s.type), ['experience']);
+    assert.deepEqual(applicationCopy(copy, options), copy);
+  }
+  const hidden = applicationCopy(resume({ personal: { summary: '<p>Private words.</p>', hiddenFields: ['summary'] }, sections: [long] }));
+  assert.deepEqual(hidden.sections.map((s) => s.type), ['experience']);
+});
+
+it('calls the skills under a job that ends in a labelled list "Technical Skills", and no others', () => {
+  const skills = section('skills', [{ category: 'Tools', skills: 'Git, SQL' }], {}, { title: 'Skills' });
+  const listed = job({ description: '<ul><li>Built services.</li></ul><p><em>Tech: React, Node.js</em></p>' });
+  const title = (options, ...sections) => applicationCopy(resume({ sections }), options).sections.find((s) => s.type === 'skills').title;
+  for (const options of both) {
+    assert.equal(title(options, experience([job(), listed]), skills), 'Technical Skills');
+    assert.equal(title(options, experience([job()]), { ...skills, title: 'Technical Skills' }), 'Technical Skills');
+    for (const kept of [[experience([listed, job()]), skills], [skills, experience([listed]), section('education', [school()])],
+      [experience([{ ...listed, hiddenFields: ['description'] }]), skills]]) assert.equal(title(options, ...kept), 'Skills');
+  }
+});
+
 it('imports labelled jobs with either line first', () => {
   for (const lines of [['Employer: Northwind Labs\tApr 2023 - Mar 2024', 'Job Title: ZQX - Engineer\tPortland, OR'], ['Job Title: ZQX - Engineer\tApr 2023 - Mar 2024', 'Employer: Northwind Labs\tPortland, OR']]) {
     const { sections } = resumeFromText(['AVERY QUINN', '', 'WORK EXPERIENCE', ...lines, '* Built services.'].join('\n'));

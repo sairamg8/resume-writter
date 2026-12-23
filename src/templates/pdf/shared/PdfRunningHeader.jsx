@@ -18,7 +18,8 @@ import { textShades } from './pdfColors';
 export function PdfRunningHeader({ personal, settings, insetPt = 0, left, right }) {
   const { v, h } = pageMargins(settings);
   const top = runningHeaderTop(v, insetPt);
-  if (top == null) return null;
+  // An application copy has none: a portal read the line into the job that crosses the page.
+  if (top == null || settings.plainText) return null;
   return (
     <Text
       fixed
