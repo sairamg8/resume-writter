@@ -45,13 +45,17 @@ for (const width of [1280, 1440]) {
 }
 
 test('the List on a phone shows a job\'s status, with no button\'s cell over it', async ({ page }) => {
-  await open(page, 390, '/jobs?view=list', { ...JOB, status: 'applied', statusHistory: [{ status: 'applied', changedAt: 1757000000000 }] });
-  const row = page.getByRole('row').filter({ hasText: 'Acme Corp' });
+  // Long words, as companies and roles have: they push the status to where the button's cell would lie over it.
+  const words = { company: 'Consolidated Instruments', role: 'Observability Engineer' };
+  await open(page, 390, '/jobs?view=list', { ...JOB, ...words, status: 'applied', statusHistory: [{ status: 'applied', changedAt: 1757000000000 }] });
+  const row = page.getByRole('row').filter({ hasText: words.company });
   await row.waitFor({ timeout: 20_000 });
   const status = row.getByText('Applied', { exact: true });
   await expect(status).toBeInViewport({ ratio: 0.9 });
   const badge = await status.boundingBox();
   const last = await row.getByRole('cell').last().boundingBox();
+  const box = await page.getByRole('table').locator('..').boundingBox();
+  expect(badge.x + badge.width, 'the status reaches the last 44 px of the table\'s box').toBeGreaterThan(box.x + box.width - last.width);
   expect(badge.x + badge.width, 'the status ends before the delete button\'s cell').toBeLessThanOrEqual(last.x);
 });
 
