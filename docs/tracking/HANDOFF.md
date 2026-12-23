@@ -11,12 +11,12 @@
 - `85c527f7` narrows the importer change of `5e2ff1a4`: a closing bar is dropped only from a contact line that wraps into another contact line. The wider rule also changed name lines, which the seeded comparisons with the old reader caught.
 - `e3c3b851` adds three rules, each from a live trial that compared every word: the summary prints under its own heading, the skills are called Technical Skills when the last job ends in a labelled list, and the PDF of an application copy has no page header.
 - Live, with the Workday format: seven files of one history in five wordings read word for word on Workday's own careers site (five PDF, two Word), and two on SmartRecruiters (one PDF, one Word). Lever and Ashby fill the contact fields. Greenhouse attaches the file and fills nothing from it.
-- CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). On `a83917a3`, which holds the last code commit, it had 17 of 18 jobs green and one browser job still running when this was written ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)).
+- CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green, 18 of 18 jobs, on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). It is green again, 18 of 18, on `a83917a3`, which holds the last code commit ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)).
 
 ### Next action
 
-1. Read the full gate on `a83917a3`: `gh run view 51329443439 --json status,conclusion,jobs`. Fix anything red on the branch, with a fail-first run. Only documentation follows that commit.
-2. When it is green, ask the owner for two decisions. Merge to master: it deploys the site, so first save the old master as a `backup/` branch. Make the labelled Workday format the default of ATS Professional: it is the only copy that Workday and SmartRecruiters read whole.
+1. Commit `a83917a3` is green and ready to merge. Only documentation follows it.
+2. Ask the owner for two decisions. Merge to master: it deploys the site, so first save the old master as a `backup/` branch. Make the labelled Workday format the default of ATS Professional: it is the only copy that Workday and SmartRecruiters read whole.
 3. On the next fresh Workday application, look at the phone. Its form refused a number typed with `+91` and took the ten digits with the country chosen. If the upload fills in the refused form, change the phone in the Workday copy.
 4. Not tested yet: Oracle Recruiting, SAP SuccessFactors, the MyGreenhouse autofill and iCIMS. The first three need the owner's sign-in. Career sites on `icims.com` do not open on the owner's network, whose name server returns no address for them.
 
