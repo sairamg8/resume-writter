@@ -48,6 +48,16 @@ test('countryOf: a region or a town with no country beside it', () => {
   assert.equal(countryOf('Cambridge'), 'OTHER', 'a town in two countries is not guessed');
 });
 
+test('countryOf: the small towns of a feed that names no country', () => {
+  check({
+    Lampertheim: 'DE', // "perth" inside it once made it Australian
+    Perth: 'AU', Ebersberg: 'DE', Erkrath: 'DE', 'Föhren': 'DE', 'Weßling': 'DE', 'Wyk auf Föhr': 'DE', 'Bad Wörishofen': 'DE', 'Hückelhoven': 'DE', 'Marbach am Neckar': 'DE',
+    Aesch: 'CH', 'Büren an der Aare': 'CH', 'Wängi': 'CH', Klundert: 'NL', Denekamp: 'NL', 'Châteaubriant': 'FR', "Berre-l'Étang": 'FR',
+  });
+  // a name that two countries share, or that is no place at all, stays unknown: the feed decides what to do with it
+  check({ Halle: 'OTHER', Emmen: 'OTHER', Cham: 'OTHER', Laufenburg: 'OTHER', 'Welcome Building': 'OTHER' });
+});
+
 test('countryOf: codes before a dash or in brackets', () => {
   check({ 'NL-Delft': 'NL', 'IT-Florence Lavagnini': 'IT', 'Ancarano (IT)': 'IT', 'Rennes (FR)': 'FR', 'KOHO (CAN)': 'CA', 'GB-London': 'GB', 'UK-Remote': 'GB' });
 });
