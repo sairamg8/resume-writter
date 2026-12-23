@@ -2,16 +2,29 @@
 // relative imports only: Node's test runner loads this file as it is (tests/unit/job-map-track.unit.mjs).
 import { COMPANY, ROW, isRemoteRow, roleHref } from './jobMapData.js';
 
+/** The sites that list other employers' roles and that the crawler reads (tools/job-map/aggregators.mjs). */
+const JOB_BOARD_HOST = /(?:^|\.)(?:arbeitnow\.(?:co\.)?[a-z]+|remotive\.com|remoteok\.com|himalayas\.app|jobicy\.com|workingnomads\.com|themuse\.com)$/;
+
+/**
+ * Whether a role was read off a job board, not its employer's own site: its company is known from such a board alone
+ * ('aggregator'), or its posting is on one. A company with a site of its own has roles from a board as well while that
+ * site lists none; they were saved as found on the company's site.
+ */
+function isBoardRole(href, company) {
+  if (company?.[COMPANY.ats] === 'aggregator') return true;
+  try { return JOB_BOARD_HOST.test(new URL(href).hostname); } catch { return false; }
+}
+
 /** The tracker job (constants/jobs.js: status, source and work mode ids) for `row`, a role of `company` (`meta.companies`' entry). */
 export function roleToJob(row, company) {
+  const url = roleHref(row[ROW.url]) ?? '';
   return {
     company: company?.[COMPANY.name] ?? '',
     role: row[ROW.title] ?? '',
-    url: roleHref(row[ROW.url]) ?? '',
+    url,
     location: row[ROW.location] ?? '',
     status: 'saved',
-    // An "aggregator" company's roles were read off a job board that lists other employers' roles, not its own site.
-    source: company?.[COMPANY.ats] === 'aggregator' ? 'board' : 'company',
+    source: isBoardRole(url, company) ? 'board' : 'company',
     workMode: isRemoteRow(row) ? 'remote' : '',
   };
 }

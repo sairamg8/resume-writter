@@ -25,6 +25,12 @@ test('a role read off a job board, and a remote one, are marked so, with ids the
   assert.ok(WORK_MODES.some((m) => m.id === job.workMode));
 });
 
+test('a role listed on a job board is marked so for a company with a site of its own too', () => {
+  const sourceOf = (url) => roleToJob(role('Engineer', '', url), own).source;
+  for (const url of ['https://www.arbeitnow.com/jobs/companies/acme/engineer-1', 'https://www.arbeitnow.co.uk/jobs/2', 'https://remotive.com/remote-jobs/3', 'https://himalayas.app/companies/acme/jobs/4']) assert.equal(sourceOf(url), 'board', url);
+  for (const url of ['https://acme.example/jobs/1', 'https://boards.greenhouse.io/acme/jobs/1', 'https://notremotive.com/jobs/1', 'https://acme.example/?from=remotive.com']) assert.equal(sourceOf(url), 'company', url);
+});
+
 test('a role with fields missing, or an address that must not be a link, still makes a job of texts', () => {
   const job = roleToJob([0, 'engineering', '', '', 'Engineer', null, 'javascript:alert(1)'], undefined);
   assert.deepEqual(job, { company: '', role: 'Engineer', url: '', location: '', status: 'saved', source: 'company', workMode: '' });
