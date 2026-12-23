@@ -1,6 +1,19 @@
 # Session Handoff — Resume Here
 
-## Current checkpoint — 2026-12-23 · Job portal (Job Tracker, Job Map and its crawler)
+## Current checkpoint — 2026-12-23 · The owner's résumé never shows Education
+
+**Done.** Commit `9baae0f4`: a résumé whose email is one of the build's `VITE_DEMO_ACCOUNTS` gets every Education section hidden wherever it comes in: load, import, restore, cloud sync and a role starter ([ownerEducation.js](../../src/utils/ownerEducation.js)). Its entries stay in the editor. Everyone else's résumé is unchanged. The owner's rule: Education never shows in their résumé or in any export of it.
+
+**Live before its gate.** The owner asked to deploy this one without waiting for CI and to read the runs in a later session. It was tried by hand first, on a real résumé file: PDF, Word, text, Markdown and JSON Resume, each as stored and as both application copies. The master before it is `backup/master-2026-12-23-751d846a`.
+
+**Next action.**
+
+1. Read the runs of this push: `gh run list --workflow ci.yml --branch master --limit 3`. The push started the full gate. The other run is the fail-first check of `9baae0f4`. If this change made something red, fix it, or take it off the site with `git revert 9baae0f4`.
+2. The job portal's next actions below are still open.
+
+---
+
+## Previous checkpoint — 2026-12-23 · Job portal (Job Tracker, Job Map and its crawler)
 
 **Goal.** The owner asked to hunt for bugs and improve the job portal: the Job Tracker (`#/jobs`), the Job Map (`#/job-map`) and its crawler (`tools/job-map/`). Done: 73 fixes and 12 additions, each with its commit and tests in [job-portal-bugs-2026-12.md](job-portal-bugs-2026-12.md). How it works now: [07-job-tracker.md](../knowledge/07-job-tracker.md) and [the crawler's README](../../tools/job-map/README.md).
 
