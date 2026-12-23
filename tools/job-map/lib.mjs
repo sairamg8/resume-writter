@@ -184,8 +184,10 @@ const functionOf = (t) => FUNCTIONS.find(([, rx]) => rx.test(t))?.[0] ?? 'other'
 const INTERN = /\b(interns?|internship|stagiaire|apprenti|apprentice|apprenticeship|working student|werkstudent\w*|\w*praktik(um|a|ant\w*)|(berufs)?ausbildung|trainee|vie|graduate programme)\b|^\W*stage\b/i;
 const DIRECTOR = /\b(director|[aers]?vp|vice[- ]president|head of|general counsel|chief( [\w&,]+){1,4} officer)\b/i;
 const NOT_THE_JOB = /\b(assistant to|office of|chief of staff)\b.*/i; // "Executive Assistant to the VP", "Engineer, Office of the VP"
-const STAFF_FN = new Set(['engineering', 'data', 'design', 'product']); // elsewhere "Staff Nurse" is a member of staff, not a rank
-const JUNIOR = /\b(sde[- ]?1|junior|jr|jnr|associates?|graduates?|new grads?|early career|fresher|entry)\b/i;
+// "Staff" is a rank above senior, but not for these, who are on the staff
+const ON_THE_STAFF = /\b(chief[- ]of|member of( \w+)+)[- ]staff\b|\bstaff( \w+)? (psychiatr\w*|nurse|physician|therapist|pharmacist|accountant|auditor|attorney)\b/gi;
+const STAFF_FN = new Set(['engineering', 'data', 'design', 'product']); // elsewhere it must stand before the job: "Staff Recruiter", not "Event Staff"
+const JUNIOR = /\b(sde[- ]?1|junior|jr|jnr|associates?|graduates?|new grads?|early career|fresher|(?<!data )entry)\b/i;
 // "Engineer II": upper case, after a word. A lone I or V must end its phrase: "I" and "V" are also Slavic words ("PRODEJE V PRODEJNE").
 const NUMERAL = / (?:(II|III|IV)(?=$|[\s,)/:-])|(I|V)(?= ?(?:$|[,)/:(-])))/;
 const BY_NUMERAL = { I: 'junior', II: 'mid', III: 'senior', IV: 'senior', V: 'senior' };
@@ -195,7 +197,7 @@ function level(t, fn) {
   if (INTERN.test(t)) return 'intern';
   if (DIRECTOR.test(t.replace(NOT_THE_JOB, ''))) return 'director+';
   if (/\b(principal|architect)\b/i.test(t)) return 'staff+';
-  if (STAFF_FN.has(fn) && /\bstaff\b/i.test(t.replace(/\b(chief of|member of technical) staff\b/gi, ''))) return 'staff+';
+  if ((STAFF_FN.has(fn) ? /\bstaff\b/i : /(^\s*|[^\w\s] ?|\b(sr|senior) )staff\b/i).test(t.replace(ON_THE_STAFF, ''))) return 'staff+';
   if (/\b(sr|senior|lead)\b(?! gen(eration)?\b)/i.test(t)) return 'senior';
   const [, many, one] = NUMERAL.exec(t) ?? [];
   if (many || one) return BY_NUMERAL[many || one];

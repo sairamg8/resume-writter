@@ -77,10 +77,12 @@ test('level: directors, vice presidents, heads and officers are above staff, wha
   });
 });
 
-test('level: "staff" is a rank only in engineering, data, design and product', () => {
+test('level: "staff" before the job is a rank, someone on the staff has none', () => {
   check('level', {
-    'staff+': ['Staff Software Engineer', 'Senior Staff Data Scientist', 'Staff Product Designer', 'Staff Product Manager', 'Principal Recruiter', 'Solutions Architect'],
-    unspecified: ['Staff Nurse', 'Staff Psychiatrist', 'Staff Accountant', 'Member of Technical Staff (Software Engineer)', 'Production Staff'],
+    'staff+': ['Staff Software Engineer', 'Senior Staff Data Scientist', 'Staff Product Designer', 'Staff Product Manager', 'Principal Recruiter', 'Solutions Architect',
+      'Platform Staff Engineer', 'Staff Recruiter', 'Senior Staff Product Marketing Manager', 'Staff, Fraud Risk Strategy', ' Staff Technical Writer', 'Social Media Specialist (Senior/Staff)', 'Staff Security Compliance Analyst'],
+    unspecified: ['Staff Nurse', 'Staff Psychiatrist', 'Staff Accountant', 'Member of Technical Staff (Software Engineer)', 'Production Staff',
+      'Staff Property Accountant', 'Event Marketing Staff', 'Member of Operations Staff', 'Member of Data Staff (Data Scientist)', 'Chief-of-Staff'],
     senior: ['Senior Member of Technical Staff'],
   });
 });
@@ -88,9 +90,9 @@ test('level: "staff" is a rank only in engineering, data, design and product', (
 test('level: students and first jobs', () => {
   check('level', {
     intern: ['Working Student - Marketing', 'Werkstudent (m/w/d) IT', 'Praktikum Maschinenbau', 'Praktikantin Marketing', 'Pflichtpraktikum HR', 'Berufsausbildung Kaufmann (m/w/d)', 'Stage - Account Manager', 'Software Engineer Intern'],
-    junior: ['Jr. Developer', 'Analista de Compras Jr', 'Software Engineer, New Grad', 'Graduate Analyst', 'Engineer, Early Career', 'Sales Associate'],
+    junior: ['Entry Level Analyst', 'Jr. Developer', 'Analista de Compras Jr', 'Software Engineer, New Grad', 'Graduate Analyst', 'Engineer, Early Career', 'Sales Associate'],
     senior: ['Senior Associate, Audit', 'Early Stage Lead Engineer'],
-    unspecified: ['Internal Auditor', 'Early Stage Histopathology Manager'],
+    unspecified: ['Internal Auditor', 'Early Stage Histopathology Manager', 'Data Entry Clerk'],
   });
 });
 
