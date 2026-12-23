@@ -32,6 +32,28 @@ test('a day or a time another tool wrote its own way is read, and one that canno
   assert.deepEqual(interviewValues(null), { date: '', time: '', kind: '', notes: '' });
 });
 
+// An imported interview's day and time written as one: the time was shown nowhere, and the day was the one in Greenwich.
+test("a day and time written as one timestamp are the user's own day and time, and one at midnight is a day alone", () => {
+  for (const date of [new Date(2026, 8, 24, 14, 30).toISOString(), '2026-09-24T14:30', '2026-09-24 14:30:00']) {
+    const one = iv('x', date);
+    assert.deepEqual(interviewValues(one), { date: '2026-09-24', time: '14:30', kind: '', notes: '' }, date);
+    assert.match(interviewWhen(one), /24 Sep.*, 14:30$/);
+    assert.deepEqual([isInterviewOver(one, NOW), isInterviewOver(one, new Date(2026, 8, 24, 14, 31))], [false, true], date);
+  }
+  for (const date of ['2026-09-24T00:00:00.000Z', '2026-09-24 00:00']) {
+    assert.deepEqual(interviewValues(iv('x', date)), { date: '2026-09-24', time: '', kind: '', notes: '' }, date);
+  }
+  assert.equal(interviewValues(iv('x', '2026-09-24T14:30:00Z', '9:00')).time, '09:00', 'a time of its own is the one');
+});
+
+test('a change to an interview written as one timestamp keeps the day and time it does not name', () => {
+  const one = iv('x', new Date(2026, 8, 24, 14, 30).toISOString(), '', { kind: 'HR Round' });
+  const saved = (values) => withInterview([one], { id: 'x', ...values })[0];
+  assert.deepEqual(saved({ notes: 'Room 4' }), { ...one, date: '2026-09-24', time: '14:30', notes: 'Room 4' });
+  assert.deepEqual(saved({ date: '2026-09-25' }), { ...one, date: '2026-09-25', time: '14:30' });
+  assert.deepEqual(saved({ time: '' }), { ...one, date: '2026-09-24', time: '' }, 'a time taken out stays out');
+});
+
 test('an interview is over once its day is, or today once its time has passed; undated or untimed today it is not', () => {
   const over = (date, time) => isInterviewOver(iv('x', date, time), NOW);
   assert.deepEqual([over('2026-09-23'), over('2026-09-23', '23:59'), over('2026-09-24', '10:29')], [true, true, true]);

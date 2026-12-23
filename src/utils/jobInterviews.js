@@ -1,8 +1,9 @@
 // A job's interviews — `interviews: [{ id, date: 'YYYY-MM-DD', time: 'HH:MM', kind, notes }]` — as the job page, the
 // board's cards and the Summary read them, and the edits the job page makes. A file from another tool may write a day
-// or a time its own way, and only the job's own days are put right as it is imported (normalizeJob), so both are read
-// here ('24 Sep 2026', '2:30 PM'); what cannot be read counts as not set, and is shown as written. No React and no
-// path aliases: Node's test runner loads this file as it is (tests/unit/job-interviews.unit.mjs).
+// or a time its own way, or both as one timestamp, and only the job's own days are put right as it is imported
+// (normalizeJob), so they are read here ('24 Sep 2026', '2:30 PM', '2026-09-24T14:30:00Z'); what cannot be read counts
+// as not set, and is shown as written. No React and no path aliases: Node's test runner loads this file as it is
+// (tests/unit/job-interviews.unit.mjs).
 import { todayLocalISO } from './dates.js';
 import { newId } from './ids.js';
 import { isOpen } from './jobQuery.js';
@@ -13,14 +14,30 @@ const text = (v) => (typeof v === 'string' ? v.trim() : '');
 const listOf = (interviews) => (Array.isArray(interviews) ? interviews : []);
 const pad2 = (n) => String(n).padStart(2, '0');
 
+const clockTime = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+/**
+ * The day and the time of an interview whose `date` holds both, `{ date, time }` on the user's own clock: its time was
+ * shown nowhere, and its day was the one in Greenwich. null for any other: with a time of its own, or at midnight, which
+ * is how a tool writes a day alone (jobDay).
+ */
+function stampOf(interview) {
+  const at = text(interview?.date);
+  if (text(interview?.time) || !/^\d{4}-\d{2}-\d{2}[T ](?!00:00)\d{2}:\d{2}/.test(at)) return null;
+  const when = new Date(at.replace(' ', 'T'));
+  return Number.isNaN(when.getTime()) ? null : { date: todayLocalISO(when), time: clockTime(when) };
+}
+
 /** The interview's day as 'YYYY-MM-DD'; '' for none, or one that cannot be read. */
 function dayOf(interview) {
-  const day = jobDay(text(interview?.date));
+  const day = stampOf(interview)?.date ?? jobDay(text(interview?.date));
   return parseISODay(day) ? day : '';
 }
 
 /** The interview's time as 'HH:MM', from '9:30', '09:30:00' or '2:30 PM' too; '' for none, or one that cannot be read. */
 function timeOf(interview) {
+  const stamp = stampOf(interview);
+  if (stamp) return stamp.time;
   const m = /^(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*([ap])\.?m\.?)?$/i.exec(text(interview?.time));
   if (!m) return '';
   const half = m[3]?.toLowerCase();
@@ -46,7 +63,7 @@ export function isInterviewOver(interview, now = new Date()) {
   const today = todayLocalISO(now);
   if (day !== today) return day < today;
   const time = timeOf(interview);
-  return Boolean(time) && time < `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+  return Boolean(time) && time < clockTime(now);
 }
 
 /** The interviews of `job` still ahead at `now`, soonest first: none for a closed job, and none without a day. */
@@ -101,14 +118,15 @@ export const isBlankInterview = (values) => !text(values?.date) && !text(values?
 /**
  * `list` with `values` (`{ id?, date, time, kind, notes }`) saved in it: laid over the interview with that id, which
  * keeps the fields `values` does not name, or, with no id, added at the end with one of its own. Its day is saved as the
- * job's own days are (jobDay), one that cannot be read as written. The same list when what would be saved is blank
- * (isBlankInterview), or when the one with that id is gone: the few fields changed on it are no interview.
+ * job's own days are (jobDay), one that cannot be read as written, and one written with its time as the two (stampOf).
+ * The same list when what would be saved is blank (isBlankInterview), or when the one with that id is gone: the few
+ * fields changed on it are no interview.
  */
 export function withInterview(list, values) {
   const all = listOf(list);
   const at = values?.id ? all.findIndex((iv) => iv.id === values.id) : -1;
   if (values?.id && at < 0) return list;
-  const next = { date: '', time: '', kind: '', notes: '', ...all[at], ...values, id: at < 0 ? newId('iv') : values.id };
+  const next = { date: '', time: '', kind: '', notes: '', ...all[at], ...stampOf(all[at]), ...values, id: at < 0 ? newId('iv') : values.id };
   for (const key of ['date', 'time', 'kind', 'notes']) next[key] = text(next[key]);
   next.date = jobDay(next.date);
   if (isBlankInterview(next)) return list;
