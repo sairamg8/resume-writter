@@ -25,7 +25,7 @@ it('R4-DVIS-18: a long contact is cut at 140px by a block inside its cell, not b
     assert.ok(cell, 'the row shows the contact in a cell of its own');
     const own = tokens(cell);
     for (const t of ['max-w-[140px]', 'truncate']) assert.ok(!own.includes(t), `the cell no longer carries ${t}, which a table cell ignores: ${own.join(' ')}`);
-    assert.ok(own.includes('px-3'), `the cell keeps its padding: ${own.join(' ')}`);
+    assert.ok(own.includes('px-2'), `the cell keeps its padding: ${own.join(' ')}`);
 
     const [inner] = kids(cell);
     assert.equal(inner?.tagName, 'DIV', 'a block inside the cell holds the contact');

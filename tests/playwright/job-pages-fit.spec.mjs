@@ -1,8 +1,8 @@
 // What ran out of its box on the job pages, measured in Chromium (the DOM of the other tests has no layout):
 //   - the Job Tracker's List at a laptop's width: the table is wider than its box there, and its last column, the delete button, was past
 //     the box's right edge, the follow-up date half past it. The button's cell is held at that edge now, and the dates end before it;
-//   - the job form from a tablet's width to a small laptop's: the box for a stage of one's own kept its full width in half a section, and
-//     pushed its Add button out of it.
+//   - the job form on a tablet (768 px, where the sidebar appears): the box for a stage of one's own kept its full width in half a section,
+//     and pushed its Add button out of it.
 // Run: playwright: tests/playwright/job-pages-fit.spec.mjs
 import { test, expect } from '@playwright/test';
 

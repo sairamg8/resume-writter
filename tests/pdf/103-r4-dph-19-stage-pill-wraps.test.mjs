@@ -69,7 +69,7 @@ it('the box for a stage of one\'s own shrinks to its half of the section, so its
   try {
     const input = [...dom.elements(view.container)].find((el) => el.tagName === 'INPUT');
     const own = (input.getAttribute('class') || '').split(/\s+/);
-    // Measured in tests/playwright/job-pages-fit.spec.mjs: from 640 to 900 px Add was past the section's edge.
+    // Measured in tests/playwright/job-pages-fit.spec.mjs: at 768 px, beside the sidebar, Add was 61 px past the section's edge.
     assert.ok(own.includes('min-w-0') && own.includes('flex-1'), own.join(' '));
   } finally {
     await view.unmount();
