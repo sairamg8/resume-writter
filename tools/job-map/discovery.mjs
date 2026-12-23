@@ -6,7 +6,7 @@
 //                        (ats, slug) board), new ones are appended; aggregator companies are rebuilt from this run, except for
 //                        sources whose rows were carried forward;
 //                        a stored entry whose board turns out to be another company's becomes that company, without the old one's details
-//   mergeAggregatorRows  a source that returned less than half of its previous rows (it was down) keeps its previous rows;
+//   mergeAggregatorRows  a source that returned less than half of its previous rows (it was down) keeps the others beside what it gave;
 //                        one that returned less than 90% of them is replaced but reported as shrunk. Given `today`, a row is stamped with
 //                        the day its feed last returned it (`seen`), and a kept row goes 45 days after that: a feed can be down for good
 //   siteLabel            the name in a website's address (new.acme.com and acme.co.uk are both "acme"), the first guess for a board
@@ -89,9 +89,11 @@ export function mergeAggregatorRows(previousRows, foundRows, { minShare = 0.5, m
   for (const s of new Set([...found.keys(), ...prev.keys()])) {
     const p = prev.get(s) ?? [], f = found.get(s) ?? [];
     if (p.length >= minPrevious && f.length < minShare * p.length) {
-      const left = p.map(kept).filter(live), expired = p.length - left.length;
-      // all of them too old: what little the feed gives now is better than nothing
-      rows.push(...(left.length ? left : f.map(stamp)));
+      // What it gave are roles that are open now: they were thrown away for the stored ones.
+      const again = new Set(f.map((r) => r.url));
+      const others = p.filter((r) => !again.has(r.url)).map(kept), left = others.filter(live);
+      const expired = left.length ? others.length - left.length : p.length; // none left to keep: the feed is what it gives now
+      rows.push(...f.map(stamp), ...left);
       carried[s] = { previous: p.length, found: f.length, ...(expired ? { expired } : {}) };
     } else { rows.push(...f.map(stamp)); if (p.length >= minPrevious && f.length < warnShare * p.length) shrunk[s] = { previous: p.length, found: f.length }; }
   }
