@@ -13,6 +13,7 @@ The CI checks in [ats-professional.test.mjs](../../tests/pdf/ats-professional.te
 Use it for Workday and SmartRecruiters: in the [live trials](live-portal-results.md) it was the only layout that kept all six jobs whole on both. In **Export → ATS Professional**, check **Workday format (beta)** before choosing PDF, Word or Text. Leave it unchecked for the standard application copy. The beta download has a `_Workday` filename suffix. Neither option uploads a file or edits the saved résumé.
 
 - Both application PDF variants try to keep a short job on one page. Long descriptions can continue onto another page. Word requests that short description paragraphs stay together. Its final pagination depends on the reader.
+- Both copies print the summary under the heading Summary, and the PDF has no page header. When the last job ends in a list such as `Tech: React, Node.js`, the skills below it get the heading Technical Skills.
 - The beta uses the headings Work Experience, Education and Skills. Each job starts with its labelled employer, then its labelled job title. An unusual prefix stays in the title. Enter degree and field of study separately if applicable. The exporter does not infer a missing major from a degree name.
 - The beta changes straight double quotes in job descriptions to curly quotes. Check quotes in measurements and code samples.
 - Both copies remove common separators from a simple international phone number beginning with `+`. A masked number, extension or optional trunk prefix needs review. The app cannot recover missing digits.
