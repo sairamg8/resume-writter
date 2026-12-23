@@ -18,7 +18,7 @@ it('the first load says it is loading, not that there are no roles', async () =>
   const open = io.gate('US');
   const page = await openPage(io);
   try {
-    assert.match(page.text(), /Loading the roles in/);
+    assert.match(page.text(), /Loading the roles for/);
     assert.doesNotMatch(page.text(), /No roles match|0 roles/);
     open();
     await settle();
@@ -37,7 +37,7 @@ it('picking a country takes the last one\'s roles away at once, and lists the ne
     const open = io.gate('DE');
     await page.choose('Country', 'DE');
     assert.deepEqual(page.cards(), [], 'no US role under Germany');
-    assert.match(page.text(), /Loading the roles in/);
+    assert.match(page.text(), /Loading the roles for/);
     assert.doesNotMatch(page.text(), /No roles match/);
     open();
     await settle();
@@ -69,7 +69,7 @@ it('a country that failed to load says so in plain words, and Retry loads it', a
   try {
     io.fail.DE = new Error('Failed to get document because the client is offline.');
     await page.choose('Country', 'DE');
-    assert.match(page.text(), /Could not load the roles in/);
+    assert.match(page.text(), /Could not load the roles for/);
     assert.doesNotMatch(page.text(), /client is offline|No roles match/);
     io.fail.DE = null;
     await page.click('Retry');
@@ -105,7 +105,7 @@ it('still replaced after that one retry: the failed state, no endless loop, and 
   const page = await openPage(io);
   try {
     assert.equal(io.calls.length, 4, 'the index and the country, twice');
-    assert.match(page.text(), /Could not load the roles in/);
+    assert.match(page.text(), /Could not load the roles for/);
     io.fail.US = null;
     await page.click('Retry');
     assert.deepEqual(page.cards(), ['Backend Engineer', 'Paralegal']);

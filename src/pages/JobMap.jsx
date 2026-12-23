@@ -21,7 +21,7 @@ import { ResultsBar } from '@/components/jobmap/ResultsBar';
 import { RoleBadges } from '@/components/jobmap/RoleBadges';
 import { SaveRole } from '@/components/jobmap/SaveRole';
 import { useTrackRoles } from '@/components/jobmap/useTrackRoles';
-import { postedLabel } from '@/components/jobmap/labels';
+import { countryName, postedLabel } from '@/components/jobmap/labels';
 import { hasFilters, mergeOptions, useRoleFilters } from '@/components/jobmap/useRoleFilters';
 import { useRoleOrder } from '@/components/jobmap/useRoleOrder';
 import { ROW, distinctTags, filterPortals, filterRows, filtersFor, postedOn, roleHref } from '@/utils/jobMapData';
@@ -196,9 +196,9 @@ export function JobMapBody({ store, children, load }) {
           {rowsPhase === 'ready' && <ResultsBar count={shown.length} order={order} />}
 
           {rowsPhase === 'loading' ? (
-            <p aria-live="polite" className="py-14 text-center text-sm text-cv-faint">Loading the roles in {country}…</p>
+            <p aria-live="polite" className="py-14 text-center text-sm text-cv-faint">Loading the roles for {countryName(country)}…</p>
           ) : rowsPhase === 'failed' ? (
-            <LoadFailed title={`Could not load the roles in ${country}`} onRetry={retry} />
+            <LoadFailed title={`Could not load the roles for ${countryName(country)}`} onRetry={retry} />
           ) : shown.length === 0 ? (
             <EmptyState
               icon={SearchX}

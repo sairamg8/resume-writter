@@ -1,10 +1,16 @@
-// The Job Map's words for dates (src/components/jobmap/labels.js), read on a fixed day.
+// The Job Map's words for countries and dates (src/components/jobmap/labels.js), the dates read on a fixed day.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ago, postedLabel } from '../../src/components/jobmap/labels.js';
+import { ago, countryName, postedLabel } from '../../src/components/jobmap/labels.js';
 
 const TODAY = '2026-12-23';
 const row = (posted) => [0, 'engineering', 'ui', 'senior', 'Engineer', 'Springfield', 'https://acme.example/1', '', 0, [], [], posted];
+
+test('countryName: names for codes, words for the crawler\'s own groups, else the code itself', () => {
+  assert.deepEqual(['DE', 'IN', 'US', 'GB'].map(countryName), ['Germany', 'India', 'United States', 'United Kingdom']);
+  assert.deepEqual(['EUROPE', 'REMOTE', 'OTHER'].map(countryName), ['Europe (country not stated)', 'Remote (anywhere)', 'Other']);
+  assert.deepEqual(['ATLANTIS', '', 'constructor'].map(countryName), ['ATLANTIS', '', 'constructor']);
+});
 
 test('ago says days in words, and months past two of them', () => {
   assert.deepEqual([0, 1, 2, 14, 59, 60, 200].map(ago), ['today', 'yesterday', '2 days ago', '14 days ago', '59 days ago', '2 months ago', '6 months ago']);

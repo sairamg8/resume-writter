@@ -1,6 +1,21 @@
-// The Job Map's words for dates. Pure, relative imports only: Node's test runner loads this file as it is
+// The Job Map's words for countries and dates. Pure, relative imports only: Node's test runner loads this file as it is
 // (tests/unit/job-map-labels.unit.mjs).
 import { daysSince, postedOn } from '../../utils/jobMapData.js';
+
+/** The crawler's own groups beside the two-letter country codes. */
+const GROUPS = { EUROPE: 'Europe (country not stated)', REMOTE: 'Remote (anywhere)', OTHER: 'Other' };
+let regions = null;
+
+/** A country as the user knows it: "Germany" for DE; the code itself when the browser has no name for it. */
+export function countryName(code) {
+  if (Object.hasOwn(GROUPS, code)) return GROUPS[code];
+  try {
+    regions ??= new Intl.DisplayNames(['en'], { type: 'region' });
+    return regions.of(code) ?? code;
+  } catch {
+    return code; // not shaped like a country code, or a browser without the names
+  }
+}
 
 /** `days` ago in words: "today", "yesterday", "3 days ago", past two months "4 months ago". */
 export function ago(days) {

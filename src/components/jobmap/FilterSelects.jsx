@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Select, cx } from '@/components/ui';
 import { FUNCTION_LABELS, ROW, distinct } from '@/utils/jobMapData';
-import { POSTED_LABELS } from './labels.js';
+import { POSTED_LABELS, countryName } from './labels.js';
 
 /** The Country, Function, Level and Stack selects; the last three list only the values the country's `rows` have. With `hasDates` also when a role was posted. */
 export function FilterSelects({ counts, country, onCountry, rows, hasDates, active, setVal }) {
@@ -12,7 +12,7 @@ export function FilterSelects({ counts, country, onCountry, rows, hasDates, acti
   return (
     <div className={cx('grid grid-cols-2 gap-2 mb-3', hasDates ? 'sm:grid-cols-5' : 'sm:grid-cols-4')}>
       <Select size="sm" value={country} onChange={(e) => onCountry(e.target.value)} aria-label="Country" className="min-w-0">
-        {countries.map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}
+        {countries.map(([c, n]) => <option key={c} value={c}>{countryName(c)} ({n})</option>)}
       </Select>
       <Select size="sm" value={active.fn} onChange={set('fn')} aria-label="Function" className="min-w-0">
         <option value="">Any function</option>
