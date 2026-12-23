@@ -90,7 +90,7 @@ ExportDropdown → useEditorExports
 
 - `useAuth` owns Firebase user lifecycle.
 - `useCloudSync` only activated when `user` is non-null; merges cloud/local once, then watches mutations.
-- Dashboard and Editor receive `{ store, auth, sync }` props; Job pages currently **do not** use cloud sync.
+- Dashboard and Editor receive `{ store, auth, sync }` props; the jobs and boards sync on their own (`useCollectionSync`), over their stores.
 
 ## Build architecture
 

@@ -32,7 +32,8 @@ resume-writter/
 │   │   ├── ResumeCard.jsx, ResumeThumbnail.jsx, StarterTemplateModal.jsx
 │   │   ├── TemplateGallery.jsx, TemplateThumb.jsx  # Browse templates, and each card's page picture
 │   │   ├── ErrorBoundary.jsx, RecoveryNotice.jsx
-│   │   ├── job/               # Job Tracker pieces (kanban, list, detail tabs)
+│   │   ├── job/               # Job Tracker pieces (kanban, list, detail tabs, the form's parts)
+│   │   ├── jobmap/            # Job Map pieces (filters, results bar, saving a role)
 │   │   ├── board/             # Boards pieces (cards, columns, labels)
 │   │   ├── shell/             # the workspace shell around the Job Tracker and Boards (TopBar fills the AppBar's slots)
 │   │   └── ui/                # the shared UI kit (dialogs, menus, toasts, fields…)
@@ -44,11 +45,12 @@ resume-writter/
 │   │   ├── useResumeStore.js, useResumeSectionActions.js, useResumeSyncActions.js, useResumeDesignActions.js
 │   │   ├── usePickCard.js, usePicture.js  # a picker card picked (with Undo); a page picture once on screen
 │   │   ├── useAuth.js, useCloudSync.js, useCollectionSync.js (jobs + boards sync), useDemoSeed.js
-│   │   ├── useJobStore.js, useJobStages.js, useBoardStore.js
+│   │   ├── useJobStore.js + jobStoreState.js, useJobStages.js, useBoardStore.js
+│   │   ├── useJobMapAccess.js, useJobMapData.js  # who may open the Job Map; its data
 │   │   ├── useEditorExports.js, useEditorTab.js, usePanelResize.js, useOpenResume.js
 │   │   ├── useOverlayClose.js  # a modal's backdrop: a click beside the box closes it
 │   │   └── useMediaQuery.js, useHotkeys.js, useSmallerPhotos.js, …
-│   ├── pages/                 # Dashboard, Editor, JobTracker, JobDetail, JobForm, Boards, Board,
+│   ├── pages/                 # Dashboard, Editor, JobTracker, JobDetail, JobForm, JobMap, Boards, Board,
 │   │                          # Backlog, BoardSettings, YourWork, PrivacyPage, TermsPage,
 │   │                          # PublicResume (#/r/:shareId), NewResume (#/new: every look drawn
 │   │                          # with the user's own résumé; a click starts a copy of it on that look)
