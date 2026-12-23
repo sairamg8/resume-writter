@@ -2,11 +2,29 @@
 // firestore.rules). Pure functions, relative imports only: Node's test runner loads this file as it is
 // (tests/unit/job-map.unit.mjs). The rows are written by tools/job-map/build-data.mjs.
 
+import { todayLocalISO } from './dates.js';
 import { safeHref } from './richText.js';
 import { extractTagsFromText, isKnownTag, isSpokenLanguage } from './jobMapTags.js';
 
-/** A row's fields, by position (build-data.mjs). `skills` and `langs` are optional (rows built earlier have 9 fields). */
-export const ROW = { company: 0, fn: 1, track: 2, level: 3, title: 4, location: 5, url: 6, position: 7, careers: 8, skills: 9, langs: 10 };
+/** A row's fields, by position (build-data.mjs). `skills`, `langs` and `posted` are optional (rows built earlier have 9 or 11 fields). */
+export const ROW = { company: 0, fn: 1, track: 2, level: 3, title: 4, location: 5, url: 6, position: 7, careers: 8, skills: 9, langs: 10, posted: 11 };
+
+const dayMs = (day) => (/^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00Z`) : NaN);
+
+/** The day a role was posted ('YYYY-MM-DD'), or '' when its row does not say (an earlier crawl, a board that gives no date). */
+export const postedOn = (r) => (Number.isFinite(dayMs(r[ROW.posted])) ? r[ROW.posted] : '');
+
+/** Whole days from `day` to `today` (both 'YYYY-MM-DD'), or null when either is no day. A day ahead (another time zone) is today. */
+export function daysSince(day, today) {
+  const days = (dayMs(today) - dayMs(day)) / 86400000;
+  return Number.isFinite(days) ? Math.max(0, Math.round(days)) : null;
+}
+
+/** The Posted filter's choices, in days. */
+export const POSTED_WITHIN = { week: 7, month: 30 };
+
+/** `rows`, the newest first and the ones with no date last; equals stay in their order. */
+export const newestFirst = (rows) => rows.map((r) => [postedOn(r), r]).sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0)).map(([, r]) => r);
 
 /** A company entry in `meta.companies` (build-data.mjs). */
 export const COMPANY = { name: 0, category: 1, tier: 2, hq: 3, ats: 4, open: 5, src: 6, careers: 7 };
@@ -167,6 +185,7 @@ export function filtersFor(rows, f) {
   for (const [key, field] of [['fn', ROW.fn], ['level', ROW.level], ['track', ROW.track]]) {
     if (f[key] && !rows.some((r) => r[field] === f[key])) out[key] = '';
   }
+  if (f.posted && !rows.some(postedOn)) out.posted = ''; // no date to go by: the page has no such select then
   return out;
 }
 
@@ -197,17 +216,20 @@ function termsTest(terms, match) {
  * Rows that pass the filters.
  * `q` matches every word across title, company, location, the words of the address, stack, position, skills and languages.
  * `skills` and `langs` filter by selected/custom skills and languages (`match`: `'any'` | `'all'` within each group, combined with AND).
+ * `posted` ('week' | 'month') keeps the roles posted that recently before `today`; one with no date is not known to be.
  */
-export function filterRows(rows, companies, { fn = '', level = '', track = '', q = '', skills = [], langs = [], remote = false, match = 'any' } = {}) {
+export function filterRows(rows, companies, { fn = '', level = '', track = '', q = '', skills = [], langs = [], remote = false, match = 'any', posted = '', today = todayLocalISO() } = {}) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hasSkills = termsTest(skills, match);
   const hasLangs = termsTest(langs, match);
+  const within = POSTED_WITHIN[posted];
 
   return rows.filter((r) => {
     if (fn && r[ROW.fn] !== fn) return false;
     if (level && r[ROW.level] !== level) return false;
     if (track && r[ROW.track] !== track) return false;
     if (remote && !isRemoteRow(r)) return false;
+    if (within && (daysSince(postedOn(r), today) ?? Infinity) > within) return false;
 
     const needTags = hasSkills || hasLangs || words.length > 0;
     if (!needTags) return true;

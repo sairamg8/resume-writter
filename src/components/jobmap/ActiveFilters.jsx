@@ -1,5 +1,6 @@
 import { Chip } from '@/components/ui';
 import { FUNCTION_LABELS } from '@/utils/jobMapData';
+import { POSTED_LABELS } from './labels.js';
 
 /** The filters in force, each a chip that removes it, with the any/all switch and "Clear all". */
 export function ActiveFilters({ active, setVal, onToggle, onClear }) {
@@ -29,6 +30,9 @@ export function ActiveFilters({ active, setVal, onToggle, onClear }) {
       )}
       {active.track && (
         <Chip size="sm" onRemove={() => setVal('track', '')}>Stack: {active.track}</Chip>
+      )}
+      {active.posted && (
+        <Chip size="sm" onRemove={() => setVal('posted', '')}>{POSTED_LABELS[active.posted]}</Chip>
       )}
       {matchCounts && (
         <button

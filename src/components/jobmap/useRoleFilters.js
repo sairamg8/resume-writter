@@ -1,18 +1,20 @@
 import { useSessionState } from '@/hooks/useSessionState';
 
 /** No filter: every role of the country. `match` is how several languages (or several skills) combine: any of them, or all. */
-export const EMPTY_FILTERS = { fn: '', level: '', track: '', q: '', skills: [], langs: [], remote: false, match: 'any' };
+export const EMPTY_FILTERS = { fn: '', level: '', track: '', q: '', skills: [], langs: [], remote: false, match: 'any', posted: '' };
 
 const isList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
 
 /** Whether `f`, read back from the tab's storage, is a set of filters this page can apply. */
 export const areFilters = (f) => Boolean(f) && typeof f === 'object'
   && ['fn', 'level', 'track', 'q'].every((k) => typeof f[k] === 'string')
-  && isList(f.skills) && isList(f.langs) && typeof f.remote === 'boolean' && ['any', 'all'].includes(f.match);
+  && isList(f.skills) && isList(f.langs) && typeof f.remote === 'boolean' && ['any', 'all'].includes(f.match)
+  // Kept in a tab opened before the page knew posted dates: there is no such field, and the rest still applies.
+  && ['', 'week', 'month', undefined].includes(f.posted);
 
 /** Whether any filter is in force. */
 export const hasFilters = (f) => Boolean(
-  f.fn || f.level || f.track || f.q.trim() || f.remote || f.langs.length || f.skills.length,
+  f.fn || f.level || f.track || f.q.trim() || f.remote || f.posted || f.langs.length || f.skills.length,
 );
 
 /** A picker's options: what the rows hold (`detected`), after the picked values none of them has (typed by the user). */

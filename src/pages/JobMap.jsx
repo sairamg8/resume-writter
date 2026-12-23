@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { Building2, Code2, ExternalLink, Globe, Languages, Map as MapIcon, SearchX, Upload } from 'lucide-react';
 import { useJobMapAccess } from '@/hooks/useJobMapAccess';
 import { useJobMapData } from '@/hooks/useJobMapData';
+import { useToday } from '@/hooks/useToday';
 import { isComponent } from '@/utils/lazyPage';
 import AppBar from '@/components/AppBar';
 import AuthBar from '@/components/AuthBar';
@@ -20,9 +21,10 @@ import { ResultsBar } from '@/components/jobmap/ResultsBar';
 import { RoleBadges } from '@/components/jobmap/RoleBadges';
 import { SaveRole } from '@/components/jobmap/SaveRole';
 import { useTrackRoles } from '@/components/jobmap/useTrackRoles';
+import { postedLabel } from '@/components/jobmap/labels';
 import { hasFilters, mergeOptions, useRoleFilters } from '@/components/jobmap/useRoleFilters';
 import { useRoleOrder } from '@/components/jobmap/useRoleOrder';
-import { ROW, distinctTags, filterPortals, filterRows, filtersFor, roleHref } from '@/utils/jobMapData';
+import { ROW, distinctTags, filterPortals, filterRows, filtersFor, postedOn, roleHref } from '@/utils/jobMapData';
 
 /**
  * The account menu's Job Map item (AuthBar loads this page's code only when the menu opens, so the page and the item
@@ -108,8 +110,11 @@ export function JobMapBody({ store, children, load }) {
   const tags = useMemo(() => distinctTags(rows), [rows]);
   const langOptions = useMemo(() => mergeOptions(tags.languages, active.langs), [tags, active.langs]);
   const skillOptions = useMemo(() => mergeOptions(tags.skills, active.skills), [tags, active.skills]);
-  const order = useRoleOrder({ rows, resumes: store.appState.resumes });
-  const shown = useMemo(() => filterRows(order.ordered, companies, active), [order.ordered, companies, active]);
+  const today = useToday();
+  // Dates came with a later crawl: with none in the country's rows nothing on the page speaks of them.
+  const hasDates = useMemo(() => rows.some(postedOn), [rows]);
+  const order = useRoleOrder({ rows, resumes: store.appState.resumes, hasDates });
+  const shown = useMemo(() => filterRows(order.ordered, companies, { ...active, today }), [order.ordered, companies, active, today]);
   const allPortals = useMemo(() => filterPortals(companies), [companies]);
   const matchingPortals = useMemo(
     () => filterPortals(companies, { q: active.q, workdayOnly }),
@@ -184,7 +189,7 @@ export function JobMapBody({ store, children, load }) {
             )}
           </div>
 
-          <FilterSelects counts={meta.counts} country={country} onCountry={pickCountry} rows={rows} active={active} setVal={setVal} />
+          <FilterSelects counts={meta.counts} country={country} onCountry={pickCountry} rows={rows} hasDates={hasDates} active={active} setVal={setVal} />
           <PopularTags tags={tags} active={active} onToggle={toggle} />
           {filtered && <ActiveFilters active={active} setVal={setVal} onToggle={toggle} onClear={clear} />}
 
@@ -212,7 +217,7 @@ export function JobMapBody({ store, children, load }) {
                       <RoleRow href={roleHref(r[ROW.url])}>
                         <span className="flex-1 min-w-0">
                           <span className="block text-sm font-medium text-cv-ink">{r[ROW.title]}</span>
-                          <span className="block text-xs text-cv-muted">{companies[r[ROW.company]]?.[0]} · {r[ROW.location] || 'Location not stated'} · {r[ROW.level]}{r[ROW.position] ? ` · ${r[ROW.position]}` : ''}</span>
+                          <span className="block text-xs text-cv-muted">{companies[r[ROW.company]]?.[0]} · {r[ROW.location] || 'Location not stated'} · {[r[ROW.level], r[ROW.position], postedLabel(r, today)].filter(Boolean).join(' · ')}</span>
                           <MatchNote match={order.matches?.get(r)} />
                           <RoleBadges row={r} activeLangs={active.langs} activeSkills={active.skills} />
                         </span>
