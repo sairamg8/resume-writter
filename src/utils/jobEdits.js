@@ -4,6 +4,7 @@
 import { todayLocalISO } from './dates.js';
 import { newId } from './ids.js';
 import { statusId } from './normalizeJob.js';
+import { DAY_FIELDS, jobDay } from './jobDays.js';
 import { PIPELINE_STATUSES } from '../constants/jobs.js';
 
 /** The fields the job form edits — the only ones its save may write (J-02). */
@@ -75,12 +76,14 @@ const NOT_EDITABLE = new Set(['id', 'createdAt', 'updatedAt', 'statusHistory', '
 /**
  * `job` with `updates` merged in, `updatedAt` now — or `job` itself when no value changes. `id`, `createdAt` and `statusHistory` are never
  * taken from an edit — a stale copy of the history wrote a false entry (J-02) — and a `status`
- * goes through applyStatusChange, so history and the applied date stay consistent.
+ * goes through applyStatusChange, so history and the applied date stay consistent. A day is stored
+ * as the pages read one (jobDay).
  */
 export function applyEdits(job, updates, now = Date.now()) {
   const out = { ...job };
   let changed = false;
-  for (const [key, value] of Object.entries(updates || {})) {
+  for (const [key, given] of Object.entries(updates || {})) {
+    const value = DAY_FIELDS.includes(key) ? jobDay(given) : given;
     if (NOT_EDITABLE.has(key) || (key in job && Object.is(job[key], value))) continue;
     out[key] = value;
     changed = true;
