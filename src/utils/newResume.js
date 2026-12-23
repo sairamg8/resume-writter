@@ -8,6 +8,7 @@ import { DEFAULT_PAGE_SIZE, pageSizeOf } from '../constants/pageSize.js';
 import { BASE_COVER_LETTER } from './defaultDataContent.js';
 import { withKeep } from './demoSeed.js';
 import { LETTER_CONTENT, letterSources } from './letters.js';
+import { withOwnerEducationHidden } from './ownerEducation.js';
 
 /** The name a new résumé gets, as New Resume always named it. */
 export const NEW_RESUME_NAME = 'Untitled Resume';
@@ -55,5 +56,5 @@ export function starterFrom(built, source) {
   const icons = source.settings?.customContactIcons;
   const uploads = icons && typeof icons === 'object' && !Array.isArray(icons) ? { customContactIcons: JSON.parse(JSON.stringify(icons)) } : {};
   const paper = pageSizeOf(source.settings) !== DEFAULT_PAGE_SIZE ? { pageSize: pageSizeOf(source.settings) } : {};
-  return { ...built, personal, settings: { ...built.settings, ...uploads, ...paper } };
+  return withOwnerEducationHidden({ ...built, personal, settings: { ...built.settings, ...uploads, ...paper } });
 }

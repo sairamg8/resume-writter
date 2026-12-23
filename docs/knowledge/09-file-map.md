@@ -66,7 +66,7 @@ resume-writter/
 │       ├── roleGroups.js, languageLevel.js, linkStyle.js, sectionIconPaths.js  # Group roles by company,
 │       │                       # Languages → Level, Design → Links, Section Headings → Icons (R2-147)
 │       ├── atsChecker.js, bulletOptimizer.js, coverLetterGenerator.js
-│       ├── cloudSync*.js, syncMerge.js, localDeletions.js, demo*.js, siteOwner.js, firebase.js
+│       ├── cloudSync*.js, syncMerge.js, localDeletions.js, demo*.js, siteOwner.js, ownerEducation.js, firebase.js
 │       ├── job*.js, normalizeJob.js, board*.js, normalizeBoard.js
 │       └── storageBackup.js, ids.js, richText.js, fonts.js, …
 ├── tests/

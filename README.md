@@ -155,7 +155,7 @@ VITE_FIREBASE_APP_ID=1:123456789:web:abc...
 
 | Variable | What it does | Unset |
 |---|---|---|
-| `VITE_DEMO_ACCOUNTS` | Comma-separated emails whose résumés marked **"Keep as my original"** always come back after being deleted | nobody (empty = nobody too) |
+| `VITE_DEMO_ACCOUNTS` | Comma-separated emails whose résumés marked **"Keep as my original"** always come back after being deleted. A résumé with one of these emails on it also never shows its Education section | nobody (empty = nobody too) |
 | `VITE_CONTACT_EMAIL` | The contact address the Terms and Privacy pages give | the pages say to contact whoever runs the site |
 | `VITE_DEV_USER_EMAIL`, `VITE_DEV_USER_NAME`, `VITE_DEV_USER_UID` | The stand-in account `yarn dev` signs in as when Firebase is not configured or its popup fails (dev server only) | `dev@example.com`, `Dev User`, `dev_user` |
 
