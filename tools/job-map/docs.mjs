@@ -22,7 +22,7 @@ export function dataToDocs({ meta, chunks }, build = '') {
   const docs = Object.entries(chunks).map(([id, rows]) => ({ id: docId(build, id), data: { json: JSON.stringify(rows) } }));
   const companyChunks = Math.ceil(meta.companies.length / COMPANY_CHUNK);
   for (let i = 0; i < companyChunks; i++) docs.push({ id: docId(build, `companies-${i}`), data: { json: JSON.stringify(meta.companies.slice(i * COMPANY_CHUNK, (i + 1) * COMPANY_CHUNK)) } });
-  docs.push({ id: 'meta', data: { crawled: meta.crawled, counts: meta.counts, companyChunks, ...(build ? { build } : {}) } });
+  docs.push({ id: 'meta', data: { crawled: meta.crawled, counts: meta.counts, ...(meta.feeds ? { feeds: meta.feeds } : {}), companyChunks, ...(build ? { build } : {}) } });
   return docs;
 }
 
@@ -57,11 +57,13 @@ const openByAts = (companies) => {
 };
 
 /**
- * What is wrong with `next` against what is stored (`previous`)? Each side is { counts: {US: n, ...}, companies: rows | null }, a row being
- * [name, category, tier, hq, ats, open, src, careers]; stored companies of null skip the ATS and company checks. [] means fine.
+ * What is wrong with `next` against what is stored (`previous`)? Each side is { counts: {US: n, ...}, feeds: {US: n, ...}, companies: rows | null },
+ * a row being [name, category, tier, hq, ats, open, src, careers]; stored companies of null skip the ATS and company checks. [] means fine.
  * Looks at the total, each big country, each big ATS (the total alone misses one board family collapsing), and the number of companies.
  * skipCountries (OTHER, REMOTE) are pseudo-countries a pattern change in lib.mjs can move: they count in the total, not in the per-country rule.
- * The number of companies leaves out the ones only a job feed names (ats 'aggregator'): one feed that shrank blocked every later upload.
+ * What a job feed gives comes and goes with it: the number of companies leaves out the ones only a feed names (ats 'aggregator'), and a country
+ * is compared without the roles of its feeds (`feeds`), once the stored data says how many they were. Most Swiss roles come from one feed: were
+ * it to end, every later upload would have been refused.
  * skipAts (e.g. ['workday'] on automated weekly refresh) excludes best-effort/bot-challenged ATSs from the per-ATS floor check.
  */
 export function shrinkProblems({ previous, next }, { maxDrop = 0.4, countryDrop = 0.5, countryMin = 500, atsDrop = 0.3, atsMin = 500, companyDrop = 0.15, skipCountries = ['OTHER', 'REMOTE'], skipAts = [] } = {}) {
@@ -69,8 +71,9 @@ export function shrinkProblems({ previous, next }, { maxDrop = 0.4, countryDrop 
   const before = total(previous?.counts), after = total(next?.counts);
   if (!(before > 0)) return out;
   if (dropped(before, after, maxDrop)) out.push(`${after} roles against ${before} stored (more than ${pct(maxDrop)} fewer)`);
-  for (const [cc, was] of Object.entries(previous.counts)) {
-    const now = next?.counts?.[cc] ?? 0;
+  const own = (side, cc) => (side?.counts?.[cc] ?? 0) - (previous.feeds && next?.feeds ? side.feeds[cc] ?? 0 : 0);
+  for (const cc of Object.keys(previous.counts)) {
+    const was = own(previous, cc), now = own(next, cc);
     if (!skipCountries.includes(cc) && was >= countryMin && dropped(was, now, countryDrop)) out.push(`${cc} has ${now} roles against ${was} stored (more than ${pct(countryDrop)} fewer)`);
   }
   if (Array.isArray(previous.companies) && Array.isArray(next?.companies)) {

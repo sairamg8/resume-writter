@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COMPANY_CHUNK, buildId, dataToDocs, docId, staleIds, shrunkTooFar, total } from '../../tools/job-map/docs.mjs';
+import { COMPANY_CHUNK, buildId, dataToDocs, docId, shrinkProblems, staleIds, shrunkTooFar, total } from '../../tools/job-map/docs.mjs';
 import { chunkIds } from '../../src/utils/jobMapData.js';
 
 const data = (companies, counts, chunks = {}) => ({ meta: { crawled: '2026-10-08', counts, companies: Array.from({ length: companies }, (_, i) => [`C${i}`]) }, chunks });
@@ -55,6 +55,21 @@ test('staleIds: the replaced build stays for the pages open on it; older and hal
   const stored = [...docs.map((d) => d.id), `${OLD}_US-0`, `${OLD}_companies-0`, `${HALF}_US-0`, `${OLDER}_US-0`, 'US-0', 'companies-0'];
   assert.deepEqual(staleIds(stored, docs, OLD), [`${HALF}_US-0`, `${OLDER}_US-0`, 'US-0', 'companies-0']);
   assert.deepEqual(staleIds(stored, docs, ''), [`${OLD}_US-0`, `${OLD}_companies-0`, `${HALF}_US-0`, `${OLDER}_US-0`], 'data without a build name is a build too');
+});
+
+test('dataToDocs: the meta says how many of a country\'s roles came from a job feed, when the data does', () => {
+  const file = data(1, { CH: 700 });
+  file.meta.feeds = { CH: 600 };
+  assert.deepEqual(dataToDocs(file).at(-1).data, { crawled: '2026-10-08', counts: { CH: 700 }, feeds: { CH: 600 }, companyChunks: 1 });
+});
+
+test('shrinkProblems: a job feed that ends does not block the upload; the companies\' own boards of a country still count', () => {
+  const side = (ch, feeds) => ({ counts: { US: 30000, CH: ch }, companies: [], ...(feeds === undefined ? {} : { feeds: { CH: feeds } }) });
+  assert.deepEqual(shrinkProblems({ previous: side(800, 600), next: side(200, 0) }), [], 'the 200 of the boards are all still there');
+  assert.deepEqual(shrinkProblems({ previous: side(1300, 600), next: side(900, 600) }), []);
+  const bad = shrinkProblems({ previous: side(1300, 600), next: side(900, 600 + 1) });
+  assert.deepEqual([bad.length, bad[0].slice(0, 41)], [1, 'CH has 299 roles against 700 stored (more'], 'a feed that holds does not hide it');
+  assert.equal(shrinkProblems({ previous: side(800), next: side(200, 0) }).length, 1, 'stored before feeds were counted: compared as a whole');
 });
 
 test('shrunkTooFar: a 40% drop or worse is refused, growth and a first upload are not', () => {

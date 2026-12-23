@@ -51,7 +51,8 @@ if (prev.exists && !args.has('--force')) {
       }
     }
   } catch (e) { stored = null; console.error(`Stored companies not readable (${e.message}); the per-ATS check is skipped.`); }
-  const problems = shrinkProblems({ previous: { counts: prev.data().counts, companies: stored }, next: { counts: data.meta.counts, companies: data.meta.companies } }, { skipAts });
+  const { counts, feeds } = prev.data();
+  const problems = shrinkProblems({ previous: { counts, feeds, companies: stored }, next: data.meta }, { skipAts });
   for (const p of problems) console.error(`Refusing to upload: ${p}`);
   if (problems.length) { console.error('Check the crawl, or pass --force.'); process.exit(1); }
 }

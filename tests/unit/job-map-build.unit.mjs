@@ -149,6 +149,13 @@ test('a row carries the day its role was posted at index 11, after the tags; one
   assert.ok(rows[3][10].includes('Java'));
   assert.equal(rows[3][11], '2026-12-02');
 });
+test('build-data counts the roles a job feed gave, by country', () => {
+  const b = build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1), role(2)] }, agg: [feedRow('Nordlicht'), feedRow('Musa', { src: 'themuse', location: 'Lyon, France' })] });
+  const { meta } = b.data();
+  assert.deepEqual([meta.counts, meta.feeds], [{ GB: 3, FR: 1 }, { GB: 1, FR: 1 }]);
+  assert.deepEqual(build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1)] } }).data().meta.feeds, {});
+});
+
 
 const ARBEITNOW = 'https://www.arbeitnow.com/api/job-board-api?page=1', JOBICY = 'https://jobicy.com/api/v2/remote-jobs?count=100';
 const listing = (company, n = 1) => ({ company_name: company, title: 'Software Engineer', location: 'Paris', url: `https://f.example/new-${n}`, description: '', created_at: 1797911726 });

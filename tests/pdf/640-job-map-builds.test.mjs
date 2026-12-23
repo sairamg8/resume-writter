@@ -27,6 +27,7 @@ const file = (names, rows) => ({ meta: { crawled: '2026-12-21', counts: { US: ro
 const MONDAY = file(['Acme', 'Globex'], [role(0, 'acme-dev'), role(1, 'globex-dev')]);
 // A week later a company joined ahead of the others, so every position moved by one.
 const NEXT_MONDAY = file(['Aardvark', 'Acme', 'Globex'], [role(0, 'aardvark-dev'), role(1, 'acme-dev'), role(2, 'globex-dev')]);
+NEXT_MONDAY.meta.feeds = { US: 1 };
 
 /** The page's calls on a Firestore holding `docs` ({id: data}); setDoc is a commit of one, as the SDK's is. */
 function open(docs = {}, now = undefined) {

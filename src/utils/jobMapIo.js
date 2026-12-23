@@ -88,7 +88,8 @@ export function jobMapIoOver(fs, cloud, now = () => new Date()) {
         done += 1;
         onProgress(done, docs.length);
       }
-      await fs.setDoc(ref('meta'), { crawled: meta.crawled, counts: meta.counts, companyChunks, build });
+      // `feeds` is for the weekly upload (docs.mjs shrinkProblems); a file built before it was counted has none.
+      await fs.setDoc(ref('meta'), { crawled: meta.crawled, counts: meta.counts, ...(meta.feeds ? { feeds: meta.feeds } : {}), companyChunks, build });
     },
   };
 }
