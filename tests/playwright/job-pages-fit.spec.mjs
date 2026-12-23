@@ -1,6 +1,7 @@
 // What ran out of its box on the job pages, measured in Chromium (the DOM of the other tests has no layout):
 //   - the Job Tracker's List at a laptop's width: the table is wider than its box there, and its last column, the delete button, was past
-//     the box's right edge, the follow-up date half past it. The button's cell is held at that edge now, and the dates end before it;
+//     the box's right edge, the follow-up date half past it. The button's cell is held at that edge now, and the dates end before it. On a
+//     phone it is not: it would lie over the status;
 //   - the job form on a tablet (768 px, where the sidebar appears): the box for a stage of one's own kept its full width in half a section,
 //     and pushed its Add button out of it.
 // Run: playwright: tests/playwright/job-pages-fit.spec.mjs
@@ -13,13 +14,13 @@ const JOB = {
   statusHistory: [{ status: 'phone_screen', changedAt: 1757000000000 }], createdAt: 1757000000000, updatedAt: 1757000000000,
 };
 
-async function open(page, width, hash) {
+async function open(page, width, hash, job = JOB) {
   await page.setViewportSize({ width, height: 800 });
   await page.goto('about:blank');
-  await page.addInitScript((job) => {
+  await page.addInitScript((saved) => {
     localStorage.clear();
-    localStorage.setItem('cpwtcv_jobs_v1', JSON.stringify({ jobs: [job], dataVersion: 2 }));
-  }, JOB);
+    localStorage.setItem('cpwtcv_jobs_v1', JSON.stringify({ jobs: [saved], dataVersion: 2 }));
+  }, job);
   await page.goto(`/#${hash}`);
 }
 
@@ -42,6 +43,17 @@ for (const width of [1280, 1440]) {
     await expect(page.getByText('Delete Acme Corp?')).toBeVisible();
   });
 }
+
+test('the List on a phone shows a job\'s status, with no button\'s cell over it', async ({ page }) => {
+  await open(page, 390, '/jobs?view=list', { ...JOB, status: 'applied', statusHistory: [{ status: 'applied', changedAt: 1757000000000 }] });
+  const row = page.getByRole('row').filter({ hasText: 'Acme Corp' });
+  await row.waitFor({ timeout: 20_000 });
+  const status = row.getByText('Applied', { exact: true });
+  await expect(status).toBeInViewport({ ratio: 0.9 });
+  const badge = await status.boundingBox();
+  const last = await row.getByRole('cell').last().boundingBox();
+  expect(badge.x + badge.width, 'the status ends before the delete button\'s cell').toBeLessThanOrEqual(last.x);
+});
 
 for (const width of [700, 768, 900]) {
   test(`the job form at ${width} px keeps a stage's Add button in its section`, async ({ page }) => {

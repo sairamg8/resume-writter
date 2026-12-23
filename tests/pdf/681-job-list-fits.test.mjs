@@ -1,7 +1,8 @@
 // The Job Tracker's List has more columns than a laptop has room for beside the sidebar, and its last one, the delete
 // button, was past the right edge of the table's box with nothing to say so. Its cell is held at that edge now, and the
-// other columns pass under it. The fake DOM has no layout: this pins the classes on the real ListView, and
-// tests/playwright/job-pages-fit.spec.mjs measures the page in Chromium. Fictional data only.
+// other columns pass under it. Not on a phone: there the Status column would be the one under it. The fake DOM has no
+// layout, so this pins the classes on the real ListView; tests/playwright/job-pages-fit.spec.mjs measures the page in
+// Chromium. Fictional data only.
 import { before, after, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, teardown, loadModule } from './harness.mjs';
@@ -28,7 +29,8 @@ it('the delete button\'s cell and the header over it are held at the table\'s ri
   await withList((header, row) => {
     assert.match(row.at(-1).textContent + header.at(-1).textContent, /Actions/);
     for (const cell of [header.at(-1), row.at(-1)]) {
-      for (const t of ['sticky', 'right-0', 'bg-cv-surface']) assert.ok(tokens(cell).includes(t), `${cell.tagName} ${t}: ${tokens(cell).join(' ')}`);
+      for (const t of ['sm:sticky', 'sm:right-0', 'sm:bg-cv-surface']) assert.ok(tokens(cell).includes(t), `${cell.tagName} ${t}: ${tokens(cell).join(' ')}`);
+      assert.ok(!tokens(cell).includes('sticky'), `not on a phone: ${tokens(cell).join(' ')}`);
     }
     assert.ok(tokens(row.at(-1)).includes('group-hover:bg-hovered'), 'it takes the row\'s colour under the pointer');
   });

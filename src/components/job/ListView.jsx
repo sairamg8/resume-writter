@@ -30,9 +30,10 @@ const COLS = [
 
 /**
  * The delete button's cell, held at the right edge of the table's box: the columns need more room than a laptop has
- * beside the sidebar, and the button was past that edge, with nothing to say so.
+ * beside the sidebar, and the button was past that edge, with nothing to say so. Not on a phone, where it would lie
+ * over the Status column.
  */
-const PINNED = 'sticky right-0 bg-cv-surface px-2';
+const PINNED = 'sm:sticky sm:right-0 sm:bg-cv-surface px-2';
 
 /** A sort saved earlier in the tab is restored only while it names the default or a column still here. */
 const validSort = s => Boolean(s) && (s.key === DEFAULT_SORT.key || COLS.some(c => c.key === s.key)) && (s.dir === 'asc' || s.dir === 'desc');
