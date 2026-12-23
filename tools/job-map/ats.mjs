@@ -50,10 +50,13 @@ const markRemote = (location, remote) => (!remote || /\bremote\b/i.test(location
 
 const ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
 const unescapeText = (t) => t.replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (all, dec, hex, name) => (dec || hex ? String.fromCodePoint(dec ? Number(dec) : parseInt(hex, 16)) : ENTITIES[name.toLowerCase()] ?? all));
-/** The company's own name from the title of its board page ("Acme Jobs"): Lever and Ashby give it nowhere else. One try, '' when it cannot be read. */
+/**
+ * The company's own name from the title of its board page ("Acme Jobs"): Lever and Ashby give it nowhere else. '' when it cannot be read; a busy
+ * host is asked again as for the roles, or a shared board went to another company that week.
+ */
 async function boardName(url) {
   try {
-    const r = await fetchRetry(url, { headers: { 'user-agent': UA } }, { timeoutMs: 10000, retries: 0 });
+    const r = await fetchRetry(url, { headers: { 'user-agent': UA } }, { timeoutMs: 10000, retries: net.retries });
     if (!r.ok) return '';
     const title = unescapeText(/<title[^>]*>([^<]*)<\/title>/i.exec(await r.text())?.[1] ?? '').trim();
     return /^not found|^jobs$/i.test(title) ? '' : title.replace(/\s+jobs$/i, '');

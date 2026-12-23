@@ -9,7 +9,7 @@ import { classify, countryOf } from './lib.mjs';
 import { failedTooMany } from './docs.mjs';
 import { feedRole, healFeedRow, readFeeds } from './aggregators.mjs';
 import { mergeAggregatorRows } from './discovery.mjs';
-import { boardEmployer, boardKey, creditBoards } from './employers.mjs';
+import { boardEmployer, boardKey, cleanEmployer, creditBoards, isInternalBoard, plainName } from './employers.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'));
 const pool = async (items, n, fn) => { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = q.shift()); ) await fn(x); })); };
@@ -82,20 +82,30 @@ await pool(workday, 2, async (b) => {
   }
 });
 const jobs = creditBoards([...boards.values()], companies);
-// A company whose own board was read has those roles already; the feeds would list them a second time.
-const onBoard = new Set([...companies].filter(([, c]) => c.open > 0).map(([k]) => k));
-const boardless = (rows) => rows.filter((r) => !onBoard.has(r.company.toLowerCase()));
+// A company whose own board was read has those roles already; the feeds would list them a second time, under the name it is listed by or the
+// one its board gives ("Nebius" for the Nebius Group), however they space it ("Backmarket").
+const onBoard = new Set();
+for (const c of companies.values()) if (c.open > 0) onBoard.add(plainName(c.name));
+for (const b of boards.values()) if (b.open && !isInternalBoard(b.employer)) onBoard.add(plainName(cleanEmployer(b.employer)));
+const boardless = (rows) => rows.filter((r) => !onBoard.has(plainName(r.company)));
 const fresh = boardless((await readFeeds(get)).map(feedRole).filter(Boolean));
 // minPrevious 1: a small feed that is down keeps its few rows too
 const feeds = mergeAggregatorRows(boardless(read('jobs-agg.json').map(healFeedRow)), fresh, { minPrevious: 1, today });
+const byName = new Map([...companies.values()].reverse().map((c) => [plainName(c.name), c])); // reversed: the first one listed under a name stays
 for (const a of feeds.rows) {
-  if (!companies.has(a.company.toLowerCase())) companies.set(a.company.toLowerCase(), { name: a.company, tier: 0, category: 'other', hq: '', src: a.src, ats: 'aggregator', open: 0 });
-  const c = companies.get(a.company.toLowerCase());
+  let c = byName.get(plainName(a.company));
+  if (!c) {
+    c = { name: a.company, tier: 0, category: 'other', hq: '', src: a.src, ats: 'aggregator', open: 0 };
+    companies.set(a.company.toLowerCase(), c);
+    byName.set(plainName(a.company), c);
+  }
   c.open += 1;
   jobs.push({ ...a, company: c.name }); // the feed may spell it "ACME": build-data.mjs finds a role's company by its listed name
 }
 console.log(`${companies.size} companies, ${jobs.length} roles, ${failed.length} boards failed, ${gone} boards gone${gated ? `, ${gated} boards bot-gated` : ''} (workday: ${workdayOk} read, ${workdaySkipped} gated/skipped)`);
 console.log(`job APIs: ${fresh.length} roles read${Object.entries(feeds.carried).map(([src, c]) => `, ${src} gave ${c.found} (kept ${c.previous - (c.expired ?? 0)} of its ${c.previous} stored)`).join('')}`);
+const nameless = plain.filter((b) => b.open && !b.employer).length; // they go to the first company listed with them (employers.mjs)
+if (nameless) console.log(`${nameless} boards did not say whose they are`);
 if (failed.length) console.error(failed.slice(0, 30).join('\n'));
 // Too many boards unreadable (a host blocking us): stop before db.json is written, so the upload never sees a partial crawl.
 if (failedTooMany(failed.length, attempted)) {

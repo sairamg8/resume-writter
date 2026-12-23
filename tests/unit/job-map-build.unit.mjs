@@ -103,6 +103,26 @@ test('a company whose board was read does not also list its feed roles', () => {
   assert.deepEqual(db.jobs.map((j) => [j.company, j.url]), [['Nordlicht', 'https://x.example/1'], ['Elsewhere', 'https://f.example/Elsewhere']]);
 });
 
+test('feed roles are not listed beside the board\'s for a company the feed or its own board spells another way', () => {
+  const { db } = build({
+    companies: [co('Nebula Group', 'nebula'), co('Backyard', 'by'), co('Mesh', 'mesh'), co('Inward', 'corp')],
+    boards: { nebula: [role(1, { employer: 'Nebula' })], by: [role(2)], mesh: [role(3)], corp: [role(4, { employer: 'Z - Inward Internal Job Board (Approval Needed for Use)' })] },
+    agg: ['Nebula', 'Back Yard', 'MESH AG', 'Z'].map((n) => feedRow(n)),
+  });
+  assert.deepEqual(db.jobs.map((j) => j.company), ['Nebula Group', 'Backyard', 'Mesh', 'MESH AG', 'Z'], 'MESH AG may be another company; an internal board says nothing');
+});
+
+test('a board that carries another name of a listed company (`aka`) is that company\'s, and so are not the feed roles under it', () => {
+  const { db } = build({ companies: [co('Interfone', 'interfone', { aka: 'Finn' })], boards: { interfone: [role(1, { employer: 'Finn' })] }, agg: [feedRow('Finn')] });
+  assert.deepEqual(db.jobs.map((j) => [j.company, j.url]), [['Interfone', 'https://x.example/1']]);
+  assert.deepEqual([db.companies.length, companyOf(db, 'Interfone').slug, companyOf(db, 'Interfone').category], [1, 'interfone', 'fintech']);
+});
+
+test('the build says how many boards did not name their company', () => {
+  const { stdout } = build({ companies: [co('Acme', 'acme'), co('Kilter', 'k'), co('Quiet', 'q')], boards: { acme: [role(1)], k: [role(2, { employer: 'Kilter' })], q: [] } });
+  assert.match(stdout, /^1 boards did not say whose they are$/m);
+});
+
 test('a board discovery stored under a company the curated list has too is read for that company', () => {
   const { db } = build({
     companies: [co('Kilter', null), co('Doubled', 'd1')],
@@ -114,10 +134,10 @@ test('a board discovery stored under a company the curated list has too is read 
 });
 
 test('a feed that spells a listed company another way still gives its roles to it, and every written row has its company', () => {
-  const b = build({ companies: [co('Bijakk', null)], agg: [feedRow('BIJAKK'), feedRow('Nordlicht'), feedRow('nordlicht')] });
-  assert.deepEqual(b.db.jobs.map((j) => j.company), ['Bijakk', 'Nordlicht', 'Nordlicht']);
+  const b = build({ companies: [co('Bijakk', null), co('Zephyr AI', null)], agg: [feedRow('BIJAKK'), feedRow('Nordlicht'), feedRow('nordlicht'), feedRow('Zephyr.ai')] });
+  assert.deepEqual(b.db.jobs.map((j) => j.company), ['Bijakk', 'Nordlicht', 'Nordlicht', 'Zephyr AI']);
   const data = b.data();
-  assert.deepEqual(rowsOf(data).map((r) => data.meta.companies[r[0]][0]), ['Bijakk', 'Nordlicht', 'Nordlicht']);
+  assert.deepEqual(rowsOf(data).map((r) => data.meta.companies[r[0]][0]), ['Bijakk', 'Nordlicht', 'Nordlicht', 'Zephyr AI']);
 });
 
 test('build-data never writes a row without a company, and says how many it left out', () => {
@@ -127,6 +147,13 @@ test('build-data never writes a row without a company, and says how many it left
   assert.equal(rowsOf(data).length, 1);
   assert.deepEqual(data.meta.counts, { GB: 1 }, 'nor counts it');
   assert.match(data.stderr, /1 roles left out/);
+});
+
+test('build-data counts the roles a job feed gave, by country', () => {
+  const b = build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1), role(2)] }, agg: [feedRow('Nordlicht'), feedRow('Musa', { src: 'themuse', location: 'Lyon, France' })] });
+  const { meta } = b.data();
+  assert.deepEqual([meta.counts, meta.feeds], [{ GB: 3, FR: 1 }, { GB: 1, FR: 1 }]);
+  assert.deepEqual(build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1)] } }).data().meta.feeds, {});
 });
 
 test('the country a board states for a role wins over what its place reads like, on Workday too', () => {
@@ -149,13 +176,6 @@ test('a row carries the day its role was posted at index 11, after the tags; one
   assert.ok(rows[3][10].includes('Java'));
   assert.equal(rows[3][11], '2026-12-02');
 });
-test('build-data counts the roles a job feed gave, by country', () => {
-  const b = build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1), role(2)] }, agg: [feedRow('Nordlicht'), feedRow('Musa', { src: 'themuse', location: 'Lyon, France' })] });
-  const { meta } = b.data();
-  assert.deepEqual([meta.counts, meta.feeds], [{ GB: 3, FR: 1 }, { GB: 1, FR: 1 }]);
-  assert.deepEqual(build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1)] } }).data().meta.feeds, {});
-});
-
 
 const ARBEITNOW = 'https://www.arbeitnow.com/api/job-board-api?page=1', JOBICY = 'https://jobicy.com/api/v2/remote-jobs?count=100';
 const listing = (company, n = 1) => ({ company_name: company, title: 'Software Engineer', location: 'Paris', url: `https://f.example/new-${n}`, description: '', created_at: 1797911726 });
@@ -169,9 +189,10 @@ test('the build asks the job APIs again: a feed that answers replaces its stored
   assert.match(stdout, /^job APIs: 2 roles read, jobicy gave 0 \(kept 1 of its 1 stored\), themuse gave 0 \(kept 1 of its 1 stored\)$/m);
 });
 
-test('a feed that gave under half of its stored roles keeps the stored ones', () => {
+test('a feed that gave under half of its stored roles gives what it has now and keeps the others', () => {
   const { db } = build({ agg: ['A', 'B', 'C'].map((n) => feedRow(n)), feeds: { [ARBEITNOW]: { data: [listing('Newie')] } } });
-  assert.deepEqual(db.jobs.map((j) => j.company), ['A', 'B', 'C']);
+  assert.deepEqual(db.jobs.map((j) => j.company), ['Newie', 'A', 'B', 'C']);
+  assert.equal(db.jobs[0].posted, '2026-12-22', 'with the day it was posted, which the stored ones do not have');
 });
 
 test('a company only a feed names is listed as an aggregator company, a listed one stays what it is', () => {

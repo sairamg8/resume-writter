@@ -2,15 +2,21 @@
 // board another company runs under that name gave its roles to the wrong one, or to several at once. The companies here are made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boardEmployer, boardKey, cleanEmployer, isInternalBoard, namesOverlap, sameEmployer } from '../../tools/job-map/employers.mjs';
+import { boardEmployer, boardKey, cleanEmployer, isInternalBoard, namesOverlap, plainName, sameEmployer } from '../../tools/job-map/employers.mjs';
 import { assembleDiscovery, mergeDiscovered, probeCompany, siteLabel } from '../../tools/job-map/discovery.mjs';
 
 test('cleanEmployer: what a board adds to its company\'s name goes, the name stays', () => {
   for (const [raw, name] of [
     ['Fleetwise Jobs', 'Fleetwise'], ['Careers at Tidal', 'Tidal'], ['Rankhacker Careers', 'Rankhacker'], ['Interno Carreiras', 'Interno'], ['Werk Karriere', 'Werk'],
     ['Acme Job Board', 'Acme'], ['Acme - Careers', 'Acme'], ['Zeitig AI (YC S24) Jobs', 'Zeitig AI'], ['Pocketry (YC W26)', 'Pocketry'], ['Cobble Energy`', 'Cobble Energy'], ['  Two   Words ', 'Two Words'],
+    ['Acme - AI for Farms', 'Acme'], ['Acme Rescue – Field Leadership', 'Acme Rescue'], ['Acme | Robots', 'Acme'], ['Coca-Coda', 'Coca-Coda'], ['- Acme', '- Acme'],
     ['Clipjob', 'Clipjob'], ['Job&Talente', 'Job&Talente'], ['Greenboard', 'Greenboard'], ['Careers', 'Careers'], ['', ''], [null, ''],
   ]) assert.equal(cleanEmployer(raw), name, String(raw));
+});
+
+test('plainName: the letters of a name, however it is spaced or written; a legal form still tells two companies apart', () => {
+  for (const [a, b] of [['Back Yard', 'Backyard'], ['Zephyr AI', 'zephyr.ai'], ['Würz', 'WURZ'], ['Shift-Tech', 'shifttech']]) assert.equal(plainName(a), plainName(b), `${a} / ${b}`);
+  for (const [a, b] of [['Mesh', 'MESH AG'], ['Acme', 'Acme Inc'], ['!!!', '???']]) assert.notEqual(plainName(a), plainName(b), `${a} / ${b}`);
 });
 
 test('sameEmployer: case, accents, punctuation and legal forms do not matter', () => {

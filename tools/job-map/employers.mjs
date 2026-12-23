@@ -1,5 +1,6 @@
 // Whose job board is it? A board found by guessing ("air" for Air India) often belongs to another company, but it says its own name.
-//   cleanEmployer    the name a board gives itself, without "Careers at", "Jobs", "(YC W26)"
+//   cleanEmployer    the name a board gives itself, without "Careers at", "Jobs", "(YC W26)" or a line about it ("Acme - AI for Farms")
+//   plainName        a name by its letters alone: "Back Market" is "Backmarket"
 //   sameEmployer     is the board's name the company's? ("Acme" is "ACME, Inc." and "Acme Technologies", never "Acme Skis")
 //   namesOverlap     not the same name, yet clearly the same business ("Figura AI" and "Figura")
 //   boardEmployer    the name most rows of a board carry (ats.mjs gives a row its `employer` where the board tells it)
@@ -23,6 +24,7 @@ const words = (name) => String(name ?? '').normalize('NFKD').replace(/\p{M}/gu, 
 // A name made of such words only ("SAS Group") keeps them all.
 const without = (list, drop) => { const left = list.filter((w) => !drop.has(w)); return left.length ? left : list; };
 const nameKey = (name) => without(words(name), LEGAL).join('');
+export const plainName = (name) => words(name).join('') || String(name ?? '').trim();
 
 export function cleanEmployer(name) {
   const text = String(name ?? '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
@@ -31,7 +33,7 @@ export function cleanEmployer(name) {
     was = s;
     s = s.replace(/\s*\(YC [A-Z]{1,2}\d{2}\)$/i, '').replace(/[\s|:–—-]+(careers?|jobs|job board|carreiras|karriere)$/i, '').trim();
   }
-  return s || text;
+  return s.replace(/\s[|–—-]\s.*$/, '') || text;
 }
 
 export function sameEmployer(company, boardName) {
@@ -66,7 +68,8 @@ export const isInternalBoard = (name) => /\binternal (jobs?|careers?)\b|\bapprov
 function ownerOf(boardName, claimants, companies, byKey) {
   const name = cleanEmployer(boardName), key = nameKey(name);
   if (!name) return claimants[0]; // the board does not say: the first one listed, a curated company before a discovered one
-  const own = claimants.find((c) => key && nameKey(c.name) === key) ?? claimants.find((c) => sameEmployer(c.name, name));
+  // `aka` is what a listed company's board calls it when that is another name ("Fin" on Intercom's)
+  const own = claimants.find((c) => key && [c.name, c.aka].some((n) => n && nameKey(n) === key)) ?? claimants.find((c) => sameEmployer(c.name, name));
   const known = own ?? companies.get(name.toLowerCase()) ?? byKey.get(key);
   if (known) return known;
   const like = claimants.find((c) => namesOverlap(c.name, name));

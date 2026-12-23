@@ -118,6 +118,15 @@ test('Ashby: the company page is a best effort, and is not asked for a board wit
 const leverJob = (id, over = {}) => ({ id: String(id), text: `Role ${id}`, hostedUrl: `https://jobs.lever.co/acme/${id}`, categories: { location: 'Boston, MA', team: 'Core', allLocations: ['Boston, MA'] }, country: 'US', workplaceType: 'onsite', createdAt: Date.parse('2026-01-02T10:00:00Z'), descriptionPlain: 'About the role.', ...over });
 const leverBoard = (jobs, page) => (url) => (url.startsWith('https://api.lever.co/') ? jobs : page);
 
+test('Ashby and Lever: a company page that is busy is asked again, so the board keeps its company', async () => {
+  for (const [ats, roles] of [['ashby', { jobs: [ashbyJob(1)] }], ['lever', [leverJob(1)]]]) {
+    let busy = 1;
+    const route = (url) => (url.startsWith('https://api.') ? roles : busy-- > 0 ? 503 : '<title>Acme Jobs</title>');
+    const { rows, calls } = await withBoard(route, () => ATS[ats].list('acme'));
+    assert.deepEqual([rows[0].employer, calls.length], ['Acme', 3], ats);
+  }
+});
+
 test('Lever: the requirement lists and the closing text are read with the description', async () => {
   const jobs = [leverJob(1, { lists: [{ text: 'What you bring', content: '<li>Kubernetes and <b>Terraform</b></li>' }, { text: 'Nice to have', content: '<li>Kafka</li>' }], additionalPlain: 'Fluent German is a plus.' }), leverJob(2)];
   const { rows } = await withBoard(leverBoard(jobs, '<title>Acme</title>'), () => ATS.lever.list('acme'));
