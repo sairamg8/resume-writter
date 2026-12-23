@@ -3,7 +3,7 @@
 > The hunt of 2026-12-22 and 23 through the Job Tracker (`#/jobs`), the Job Map (`#/job-map`) and its crawler
 > (`tools/job-map/`), base `bc51b3a4`, branch `feat/job-portal`. How the pages work:
 > [07-job-tracker.md](../knowledge/07-job-tracker.md), [the crawler](../../tools/job-map/README.md).
-> **Found 72 · ✅ 72 · open 0.** The master count is in [bug-status.md](bug-status.md).
+> **Found 73 · ✅ 73 · open 0.** The master count is in [bug-status.md](bug-status.md).
 
 - A row is ✅ once its commit is on `master`, which deploys the site (`git merge-base --is-ancestor <commit> origin/master`).
 - Each fix has a test that fails without it. In the Tests column `pdf/660` is `tests/pdf/660-*.test.mjs`, a name that ends
@@ -64,6 +64,7 @@
 | JP-42 ✅ | The best match reads what the résumé prints: no hidden part, any list of skills, English at any level | `b5865731` | job-map-match |
 | JP-43 ✅ | No "Could not load" for a country picked while newer data is being read | `461cc82a` | pdf/646 |
 | JP-44 ✅ | A role from a job board is saved as one for a company with a site of its own too | `cdc91a98` | job-map-track |
+| JP-73 ✅ | The filters show their whole value on a tablet | `bb2e4465` | pdf/652 |
 
 ## Job Map crawler and upload (`tools/job-map/`)
 
