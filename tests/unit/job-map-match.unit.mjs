@@ -18,6 +18,30 @@ test('the last skill of a list counts as the others do', () => {
   assert.deepEqual(tags(sections(['skills', [{ category: 'Tools', skills: 'Docker, Go' }, { category: '', skills: ['Terraform', 'Rust'] }]])), ['Docker', 'Go', 'Rust', 'Terraform']);
 });
 
+test('a list of skills counts however it is written', () => {
+  for (const skills of ['Python; Go; Rust', 'Python (expert), Go (advanced), Rust (basic)', 'Python • Go • Rust']) {
+    assert.deepEqual(tags(sections(['skills', [{ category: '', skills }]])), ['Go', 'Python', 'Rust'], skills);
+    assert.deepEqual(tags(sections(['projects', [{ name: 'Site', technologies: skills }]])), ['Go', 'Python', 'Rust'], skills);
+  }
+  assert.deepEqual(tags({ personal: { summary: 'Ready to go; at home in any team (or alone).' } }), [], 'a sentence is no list');
+});
+
+test('English counts at any level, as every other language does', () => {
+  for (const proficiency of ['Professional', 'Intermediate', 'Basic', 'C1', '', undefined]) {
+    assert.deepEqual(tags(sections(['languages', [{ language: 'English', proficiency }, { language: 'German', proficiency }]])), ['English', 'German'], String(proficiency));
+  }
+  assert.deepEqual(tags(sections(['languages', [{ language: 'English (UK)', proficiency: 'Professional' }]])), ['English']);
+});
+
+test('what the résumé hides does not count: an entry, a field, the headline', () => {
+  assert.deepEqual(tags(sections(
+    ['experience', [{ role: 'iOS Lead', description: 'Kafka', visible: false }, { role: 'Android Lead', description: 'Redis', hiddenFields: ['description'] }]],
+    ['skills', [{ category: 'Cloud', skills: 'AWS, Docker', hiddenFields: ['skills'] }, { category: '', skills: 'Terraform', visible: true, hiddenFields: [] }]],
+    ['languages', [{ language: 'German', proficiency: 'Fluent', hiddenFields: ['language'] }]],
+  )), ['Android', 'Terraform']);
+  assert.deepEqual(tags({ personal: { title: 'Android Developer', summary: 'Kafka', hiddenFields: ['title'] } }), ['Kafka']);
+});
+
 test('an employer\'s name, a hidden section and other sections give no tag', () => {
   assert.deepEqual(tags(sections(
     ['experience', [{ company: 'Snowflake', role: 'Accountant', description: '' }]],

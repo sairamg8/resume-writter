@@ -6,22 +6,35 @@ import { extractTagsFromText } from './jobMapTags.js';
 import { richTextToPlain } from './richText.js';
 import { storedText } from './storedText.js';
 
+/** A list of skills however it is written, "Python; Go; Rust" or "Go (advanced)", with commas: short names ("Go", "R") are read as skills in a list only. */
+const listed = (v) => storedText(v).replace(/[;()•·]/g, ', ');
+
 /** What an entry of each section says about its owner's skills. An employer's or a school's name says nothing of them. */
 const ENTRY_TEXT = {
   experience: (it) => [it.role, it.description, it.bullets],
-  projects: (it) => [it.name, it.technologies, it.description, it.bullets],
-  skills: (it) => [it.category, it.skills],
-  // Together: "English" counts as a language of the person only beside a level ("English Fluent").
-  languages: (it) => [`${storedText(it.language)} ${storedText(it.proficiency)}`],
+  projects: (it) => [it.name, listed(it.technologies), it.description, it.bullets],
+  skills: (it) => [it.category, listed(it.skills)],
+  // Alone "English" is no tag, as any posting may name it. Listed here, at whatever level, it is a language of the person.
+  languages: (it) => [`${storedText(it.language).replace(/\benglish\b/i, '$& speaker')} ${storedText(it.proficiency)}`],
 };
 
-/** The languages and skills, as a role's tags name them, that `resume` names: its headline, summary, work, projects, skills and languages. */
+/** `it` (the personal info, an entry) without the fields its eyes hide: they do not print, so they do not count. */
+function shown(it) {
+  const hidden = Array.isArray(it?.hiddenFields) ? it.hiddenFields : [];
+  return hidden.length ? Object.fromEntries(Object.entries(it).filter(([key]) => !hidden.includes(key))) : it;
+}
+
+/**
+ * The languages and skills, as a role's tags name them, that `resume` names: its headline, summary, work, projects,
+ * skills and languages, as far as they print (a hidden section, entry or field is left out).
+ */
 export function resumeTags(resume) {
-  const texts = [resume?.personal?.title, resume?.personal?.summary];
+  const personal = shown(resume?.personal);
+  const texts = [personal?.title, personal?.summary];
   for (const section of Array.isArray(resume?.sections) ? resume.sections : []) {
     const read = ENTRY_TEXT[section?.type];
     if (!read || section.visible === false || !Array.isArray(section.items)) continue;
-    for (const item of section.items) if (item && typeof item === 'object') texts.push(...read(item));
+    for (const item of section.items) if (item && typeof item === 'object' && item.visible !== false) texts.push(...read(shown(item)));
   }
   // Each piece ends in a comma, so the last skill of a list is still read as one of a list ("Docker, Go").
   const text = texts.map((t) => richTextToPlain(storedText(t)).trim()).filter(Boolean).map((t) => `${t.replace(/\s*\n\s*/g, ', ')}, `).join('');
