@@ -8,16 +8,18 @@ import { createPath, parsePath } from 'react-router-dom';
 
 /**
  * `router` (a data router) whose `navigate` replaces the current entry when it is given the address it
- * stands at (with the state it is given, if any). Only an address as text: a different search or hash is a
- * different place and still pushes, and so does an address as an object (a page that builds one decides
- * for itself). Returns `router`.
+ * stands at (with the state it is given, if any); a different search or hash is a different place and still
+ * pushes. The address comes as text, or taken apart as `{ pathname, search, hash }`: Link and useNavigate
+ * inside the app's own <Routes> hand it over so, and with only text looked at, every link there still pushed
+ * its page twice on a double click. Returns `router`.
  */
 export function replaceSameAddress(router) {
   const navigate = router.navigate.bind(router);
   router.navigate = (to, options) => {
-    if (typeof to !== 'string' || options?.replace === true) return navigate(to, options);
+    const path = typeof to === 'string' ? parsePath(to) : to;
+    if (!path?.pathname || options?.replace === true) return navigate(to, options);
     const at = router.state.navigation?.location ?? router.state.location;
-    return navigate(to, createPath(parsePath(to)) === createPath(at) ? { ...options, replace: true } : options);
+    return navigate(to, createPath(path) === createPath(at) ? { ...options, replace: true } : options);
   };
   return router;
 }
