@@ -1,5 +1,6 @@
 import { linkedResume, resumeChoices } from '@/utils/jobQuery';
 import { JOB_SOURCES, JOB_STATUSES, WORK_MODES } from '@/constants/jobs';
+import { DayField } from '@/components/job/Field';
 import { InterviewStageSelector } from '@/components/job/InterviewStageSelector';
 import RichTextEditor from '@/components/RichTextEditor';
 import { Select, TextField } from '@/components/ui';
@@ -53,11 +54,12 @@ export function JobFormFields({ form, set, setStatus, resumes, stages, uid, form
                 <option key={s.id} value={s.id}>{i + 1}. {s.label}</option>
               ))}
             </Select>
-            <TextField id={uid + 'appliedDate'} label="Applied Date" type="date" value={form.appliedDate} onChange={e => set('appliedDate', e.target.value)} />
-            <TextField id={uid + 'deadline'} label="Deadline" type="date" value={form.deadline} onChange={e => set('deadline', e.target.value)} />
+            {/* Never half a day in the form: one Backspace in a saved date and Save cleared it. */}
+            <DayField id={uid + 'appliedDate'} label="Applied Date" value={form.appliedDate} onChange={day => set('appliedDate', day)} />
+            <DayField id={uid + 'deadline'} label="Deadline" value={form.deadline} onChange={day => set('deadline', day)} />
             {/* Its own day: the one date labelled 'Deadline / Follow-up' wrote the deadline, so a
                 follow-up set there never reached 'Follow-ups due' (R4-JOB-02). */}
-            <TextField id={uid + 'followUpDate'} label="Follow-up Date" type="date" value={form.followUpDate} onChange={e => set('followUpDate', e.target.value)} />
+            <DayField id={uid + 'followUpDate'} label="Follow-up Date" value={form.followUpDate} onChange={day => set('followUpDate', day)} />
           </div>
         </section>
 

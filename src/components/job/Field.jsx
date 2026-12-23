@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { Pencil } from 'lucide-react';
 import { isImeKey } from '@/components/ui/compose';
-import { controlClass, cx, dropUnreadable } from '@/components/ui';
+import { TextField, controlClass, cx, dropUnreadable } from '@/components/ui';
 import { jobDay } from '@/utils/normalizeJob';
 import { parseISODay } from '@/utils/uiFormat';
 
@@ -123,14 +123,15 @@ export function Field({ label, value, onChange, type = 'text', icon: Icon, place
 }
 
 /**
- * A day ('YYYY-MM-DD') in a box that is always live, saved as soon as it is whole; '' clears it at once. While a year
- * is typed, Chrome and Edge report every keystroke as a day ('0002-10-15' after the first digit), and '' once a part
- * of the day is taken out: saved one by one, each was a deadline long passed, or none, that another tab or the sync
- * could take. So what is typed stays here (as the board's DateInput). Leaving the box, Enter or the browser's Back
- * ends the edit: a year typed in two digits is read as 20xx (typedDay), and any other half-typed day puts the saved one
- * back. Until then a new `value` from outside (another tab, an undo) does not replace what is typed.
+ * What an always live date box is drawn with (its value and events), for a day ('YYYY-MM-DD') handed on as soon as it is
+ * whole; '' clears it at once. While a year is typed, Chrome and Edge report every keystroke as a day ('0002-10-15' after
+ * the first digit), and '' once a part of the day is taken out: saved one by one, each was a deadline long passed, or
+ * none, that another tab or the sync could take. So what is typed stays here (as the board's DateInput). Leaving the box,
+ * Enter or the browser's Back ends the edit: a year typed in two digits is read as 20xx (typedDay), and any other
+ * half-typed day puts the saved one back. Until then a new `value` from outside (another tab, an undo) does not replace
+ * what is typed.
  */
-export function DayBox({ value, onChange, label, className }) {
+function useDayBox(value, onChange) {
   const [draft, setDraft] = useState(null);
   // The draft is half a day, not saved yet.
   const half = useRef(false);
@@ -148,20 +149,26 @@ export function DayBox({ value, onChange, label, className }) {
   }
   useCommitOnUnmount(leave);
 
-  return (
-    <input
-      type="date"
-      aria-label={label}
-      value={draft ?? (value || '')}
-      onChange={(e) => {
-        const day = e.target.value;
-        setDraft(day);
-        half.current = hasPart(e) || !isWholeDay(day);
-        if (!half.current) onChange(day);
-      }}
-      onBlur={leave}
-      onKeyDown={(e) => { if (e.key === 'Enter' && !isImeKey(e)) leave(e); }}
-      className={className}
-    />
-  );
+  return {
+    value: draft ?? (value || ''),
+    onChange(e) {
+      const day = e.target.value;
+      setDraft(day);
+      half.current = hasPart(e) || !isWholeDay(day);
+      if (!half.current) onChange(day);
+    },
+    onBlur: leave,
+    // Before the form it is in is submitted, as Enter does: the form then has the day the box has settled on.
+    onKeyDown(e) { if (e.key === 'Enter' && !isImeKey(e)) leave(e); },
+  };
+}
+
+/** The Overview's own date box (useDayBox), named by `label`. */
+export function DayBox({ value, onChange, label, className }) {
+  return <input type="date" aria-label={label} className={className} {...useDayBox(value, onChange)} />;
+}
+
+/** The same in a form: the kit's TextField, with its `id`, `label` and the rest. `onChange(day)` is never half a day. */
+export function DayField({ value, onChange, ...field }) {
+  return <TextField type="date" {...field} {...useDayBox(value, onChange)} />;
 }
