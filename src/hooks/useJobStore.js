@@ -65,6 +65,12 @@ function placeOf(id) {
 }
 
 /**
+ * Job `id` as it is now, or undefined when there is none: what an edit of its tasks or interviews, saved as a whole
+ * list, is made on. Made on this tab's list while another tab's save was on its way, it replaced that tab's entry.
+ */
+const jobNow = (id) => placeOf(id)?.job;
+
+/**
  * Move job `id` on the board: to `status` (a status change like any other — one history entry)
  * and before job `beforeId`, or last (moveInList: the array order is the rank). Returns the job
  * as it was and where, for restoreJob to undo it; null when no job has that id.
@@ -180,7 +186,7 @@ function restoreJobs(list) {
 }
 
 // The actions as plain functions too: node tests drive the store without React.
-export { addJob, updateJob, changeStatus, undoStatus, moveJob, deleteJob, restoreJob, importJobs, clearDemoData, restoreJobs, jobsNow, replaceJobs };
+export { addJob, updateJob, changeStatus, undoStatus, jobNow, moveJob, deleteJob, restoreJob, importJobs, clearDemoData, restoreJobs, jobsNow, replaceJobs };
 
 export function useJobStore() {
   const { jobs, persistError, recovery, left } = useSyncExternalStore(subscribe, snapshot);

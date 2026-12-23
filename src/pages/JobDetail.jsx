@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlignLeft, ExternalLink, Info, LayoutList, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { jobsNow, useJobStore } from '@/hooks/useJobStore';
+import { jobNow, useJobStore } from '@/hooks/useJobStore';
 import { JOB_SOURCES, JOB_STATUSES, WORK_MODES } from '@/constants/jobs';
 import { Avatar, Button, DatePill, EmptyState, IconButton, Menu, ProgressBar, TabCount, buttonClass, useConfirmOptional, useToast } from '@/components/ui';
 import { tabClass } from '@/components/ui/Tabs.jsx';
@@ -92,7 +92,7 @@ export function JobDetail({ store }) {
   // back the list it last saw over the tasks added or ticked since (useRemoveWithUndo). An interview
   // is saved on them for the same reason.
   const listNow = (key) => {
-    const stored = jobsNow().find((j) => j.id === job.id);
+    const stored = jobNow(job.id);
     return stored ? stored[key] || [] : undefined;
   };
   const todosNow = () => listNow('todos');

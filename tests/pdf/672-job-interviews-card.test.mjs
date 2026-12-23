@@ -7,7 +7,7 @@ import { before, after, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { setup, teardown, loadModule } from './harness.mjs';
-import { acme, atRoute, dayFromToday, render, storedJobs } from './100-r4-job-helpers.mjs';
+import { KEY, acme, atRoute, dayFromToday, render, storedJobs } from './100-r4-job-helpers.mjs';
 
 let dom;
 before(async () => {
@@ -167,6 +167,21 @@ it('a save is made on the interviews as stored now: one another tab added, and i
     assert.deepEqual(saved, [[{ ...PANEL, notes: 'Room 4', time: '16:00' }, UNDATED]]);
   } finally {
     await view.view.unmount();
+  }
+});
+
+it('an interview another tab has just saved, its save not heard here yet, stays when one is added', async () => {
+  const page = await overview([SCREEN]);
+  try {
+    page.click(page.button('Add interview'));
+    page.set('Date', PANEL.date);
+    page.set('Kind', 'HR Round');
+    const { jobs: [job], ...rest } = JSON.parse(localStorage.getItem(KEY));
+    localStorage.setItem(KEY, JSON.stringify({ ...rest, jobs: [{ ...job, interviews: [SCREEN, UNDATED], updatedAt: job.updatedAt + 1 }] }));
+    page.submit();
+    assert.deepEqual(page.stored().map((iv) => iv.kind), ['Phone Screen', 'Final Round', 'HR Round'], 'before: the other tab\'s interview was gone');
+  } finally {
+    await page.close();
   }
 });
 
