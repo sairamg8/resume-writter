@@ -7,12 +7,14 @@ const UNIT = '(k|mn|m|lpa|lakhs?|lacs?|l|crores?|cr)';
 // decimal point or comma ('65.5', '2,5 LPA').
 const SEP = "[.,'’ \\u00a0\\u202f]";
 const NUM = `\\d{1,3}(?:${SEP}\\d{2,3})*${SEP}\\d{3}(?!\\d)(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)?`;
-// Words that may touch the number they belong to: how often it is paid ('£40,000pa', '$45hr') or its currency ('€60kbrutto').
-const PAID_IN = '(?:p\\.?a|p\\.?m|pcm|p\\.?h|p\\.?d|p\\.?w|hrs?|hour|usd|eur|euros?|gbp|inr|cad|aud|chf|sgd|gross|net|brutto|netto)';
+// A currency by its letters, gross or net: what stands between a number and how often it is paid.
+const MONEY = '(?:usd|eur|euros?|gbp|inr|rs|cad|aud|nzd|chf|sgd|hkd|jpy|sek|nok|dkk|kr|pln|zł|gross|net|brutto|netto)';
+// Words that may touch the number they belong to: how often it is paid ('£40,000pa', '$45hr'), its currency ('€60kbrutto'), 'DOE'.
+const PAID_IN = `(?:p\\.?[amhdw]|pcm|hrs?|hour|doe|ote|${MONEY})`;
 const ENDS = `(?=${PAID_IN}?(?![a-z]))`;
 // One amount: the number, then its unit. Other letters touching it end it only when the number is long enough to be a salary
 // ('85.000PLN'), so '3rd party, $90,000' is 90,000. It never stops inside a number: '£40,000pa' was read as 40, '120000USD' as 12,000.
-const AMOUNT = `(${NUM})(?![.,'’]?\\d)\\s*(?:${UNIT}${ENDS}|${ENDS}|(?<=\\d{4}|\\d[.,'’]\\d{3}))`;
+const AMOUNT = `(${NUM})(?![.,'’]?\\d)\\s*(?:${UNIT}(?:${ENDS}|(?=yr))|${ENDS}|(?<=\\d{4}|\\d[.,'’]\\d{3}))`;
 // An amount, then maybe a range's second one ('-', '–', 'to', a currency sign): '$120-150k' writes the unit once, after the
 // second number (the first read as 120).
 const SALARY = new RegExp(`${AMOUNT}(?:\\s*(?:-|–|—|to)\\s*[^\\d\\s]{0,3}\\s*${AMOUNT})?`, 'i');
@@ -38,23 +40,32 @@ function amount(text, scaled) {
   return Number.parseFloat(grouping ? whole : `${whole}.${digits.slice(point + 1)}`);
 }
 
-const PER = '(?:\\/|\\bper\\b|\\ban?\\b)\\s*';
-// Pay by the hour, day, week or month and how many of those a working year has: the words right after the amount ('/hr',
-// 'an hour', 'ph'), or an adverb on either side of it ('Hourly: $45').
+const PER = '(?:p?\\/\\s*|(?:per|an?|each|every|pro|par|im)\\s+)';
+// How many times a year a salary is paid, and how that is written: after the amount ('/hr', 'an hour', 'ph', '€/Monat'), or as
+// an adverb on either side of it ('Hourly: $45').
 const PAY_PERIODS = [
-  [2080, `${PER}(?:h|hrs?|hours?)\\b|^\\s*(?:hrs?|p\\.?h)\\b`, 'hourly'],
-  [260, `${PER}days?\\b|^\\s*p\\.?d\\b`, 'daily'],
-  [52, `${PER}(?:wk|week)\\b|^\\s*p\\.?w\\b`, 'weekly'],
-  [12, `${PER}(?:mo|mth|month)\\b|^\\s*(?:p\\.?m|pcm)\\b`, 'monthly'],
-].map(([perYear, after, adverb]) => [perYear, new RegExp(`${after}|\\b${adverb}\\b`, 'i'), new RegExp(`\\b${adverb}\\b`, 'i')]);
+  [1, `${PER}(?:y|yrs?|years?|a|annum|jahr|an)|yr|p\\.?\\s?a`, 'annual(?:ly)?|yearly'],
+  // '40 hrs/week' says how long the work is, not what it pays.
+  [2080, `${PER}(?:h|hrs?|hours?|std|stunde|heure)|hrs?(?!\\s*${PER}?w(?:ee)?k)|p\\.?\\s?h`, 'hourly'],
+  [260, `${PER}(?:d|days?|tag|jour)|p\\.?\\s?d`, 'daily|day(?= rate)'],
+  [52, `${PER}(?:w|wk|week|woche)|p\\.?\\s?w`, 'weekly'],
+  [26, `${PER}(?:fortnight|(?:two|2) weeks)`, 'bi-?weekly|fortnightly'],
+  [24, 'twice a month', 'semi-?monthly'],
+  [12, `${PER}(?:m|mon?|mth|month|monat|mois|mån(?:ad)?)|p\\.?\\s?m|pcm`, 'monthly|monatlich'],
+].map(([perYear, after, adverb]) => {
+  // Only right beside the amount, its currency and the like between them: in '£50,000 p.a. paid monthly' and '$120k - 40 hours per
+  // week' it is a yearly salary. The word ends there too: '/ H1B sponsorship', '/ day shift' and '/ M-F' are no periods.
+  const between = `(?:\\s|\\p{Sc}|\\(|\\/-|(?:${MONEY}\\.?|in[ -]hand)(?![\\p{L}\\p{N}]))*`;
+  const ends = '(?![\\p{L}\\p{N}&]|-(?:\\p{L}|1b)|\\s+shift)';
+  return [perYear, new RegExp(`^${between}(?:${after}|${adverb})${ends}`, 'iu'),
+    new RegExp(`(?<!\\p{L})(?:${adverb})(?:\\s+(?:rate|pay|wages?|salary|income))*\\s*[:=–-]?${between}$`, 'iu')];
+});
 
-/** How many times a year the amount `match` found in `text` is paid; 1 when the text beside it does not say. */
+/** How many times a year the amount `match` found in `text` is paid; 1 when the words beside it do not say. */
 function timesAYear(text, match) {
-  // Only the words of this amount: '$120,000 + $500 per month' is a yearly salary.
-  const beside = /[\d+,;()]/;
-  const after = text.slice(match.index + match[0].length).split(beside)[0];
-  const before = text.slice(0, match.index).split(beside).at(-1);
-  return PAY_PERIODS.find(([, says, adverb]) => says.test(after) || adverb.test(before))?.[0] ?? 1;
+  const after = text.slice(match.index + match[0].length);
+  const before = text.slice(0, match.index);
+  return (PAY_PERIODS.find(([, says]) => says.test(after)) ?? PAY_PERIODS.find(([,, said]) => said.test(before)))?.[0] ?? 1;
 }
 
 /**
@@ -64,7 +75,7 @@ function timesAYear(text, match) {
  * converted: it orders a list, it does not compare offers.
  */
 export function salaryValue(text) {
-  const words = String(text ?? '');
+  const words = String(text ?? '').slice(0, 500); // a salary, not a page: some of the patterns are slow on a very long text
   const m = SALARY.exec(words);
   if (!m) return null;
   const scale = SALARY_UNIT[(m[2] || m[4] || '').toLowerCase()];
