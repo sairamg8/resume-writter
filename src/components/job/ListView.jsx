@@ -1,7 +1,9 @@
 import { ExternalLink, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
+import { JobFilterNoMatch } from '@/components/job/JobFilterNoMatch';
 import { StatusBadge } from '@/components/job/StatusBadge';
-import { Avatar, IconButton } from '@/components/ui';
+import { Avatar, DatePill, IconButton } from '@/components/ui';
 import { deadlineState } from '@/utils/dates';
+import { parseISODay } from '@/utils/uiFormat';
 import { safeHref } from '@/utils/richText';
 import { isOpen, linkedResume, sortJobs } from '@/utils/jobQuery';
 import { useSessionState } from '@/hooks/useSessionState';
@@ -22,13 +24,19 @@ const COLS = [
   { key: 'salary',      label: 'Salary' },
   { key: 'appliedDate', label: 'Applied' },
   { key: 'deadline',    label: 'Deadline' },
+  { key: 'followUpDate', label: 'Follow-up' },
   { key: 'contact',     label: 'Contact' },
 ];
 
 /** A sort saved earlier in the tab is restored only while it names the default or a column still here. */
 const validSort = s => Boolean(s) && (s.key === DEFAULT_SORT.key || COLS.some(c => c.key === s.key)) && (s.dir === 'asc' || s.dir === 'desc');
 
-export function ListView({ jobs, resumes, onNavigate, onDelete }) {
+/**
+ * The jobs as a table that sorts by any column. With no row to show, `filtering` (a search or a filter
+ * matched nothing) puts the Board's "No jobs match" and its `onClearFilters` in the table's place: the
+ * table's own words said to add a job, and named filters it had no button to clear.
+ */
+export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = false, onClearFilters }) {
   // Kept for the tab's session: opening a job and coming back put the list in its default order (J-30).
   const [sort, setSort] = useSessionState('cpwtcv_jobs_sort', DEFAULT_SORT, validSort);
 
@@ -40,9 +48,11 @@ export function ListView({ jobs, resumes, onNavigate, onDelete }) {
   // Each column by its own kind — status in pipeline order, salary by amount, blanks last (J-18).
   const sorted = sortJobs(jobs, sort.key, sort.dir);
 
+  if (filtering && jobs.length === 0) return <JobFilterNoMatch onClear={onClearFilters} />;
+
   return (
     <div className="overflow-x-auto rounded-cv-card border border-cv-hairline bg-cv-surface">
-      <table className="w-full min-w-[60rem] text-sm">
+      <table className="w-full min-w-[66rem] text-sm">
         <thead>
           <tr className="border-b-2 border-cv-hairline">
             {COLS.map(col => (
@@ -106,7 +116,10 @@ export function ListView({ jobs, resumes, onNavigate, onDelete }) {
                 <td className="px-3 text-ink">{job.role || '—'}</td>
                 <td className="px-3"><StatusBadge statusId={job.status} /></td>
                 <td className="px-3 text-[13px] text-ink-subtle">{job.location || '—'}</td>
-                <td className="px-3 text-[13px] whitespace-nowrap text-ink-subtle">{job.salary || '—'}</td>
+                <td className="px-3 text-[13px] text-ink-subtle">
+                  {/* Cut inside the cell, as the contact below: one long line stretched the column. */}
+                  <div className="max-w-[140px] truncate" title={job.salary || undefined}>{job.salary || '—'}</div>
+                </td>
                 <td className="px-3 text-[13px] whitespace-nowrap text-ink-subtle">{job.appliedDate || '—'}</td>
                 <td className="px-3 text-[13px]">
                   {job.deadline ? (() => {
@@ -120,6 +133,12 @@ export function ListView({ jobs, resumes, onNavigate, onDelete }) {
                       </span>
                     );
                   })() : <span className="text-ink-subtlest">—</span>}
+                </td>
+                <td className="px-3 text-[13px] whitespace-nowrap text-ink-subtle">
+                  {/* A date no calendar has (an imported 'next week') draws no pill: it is shown as written, as a deadline is. */}
+                  {parseISODay(job.followUpDate)
+                    ? <DatePill value={job.followUpDate} prefix="Follow up" done={!isOpen(job)} size="sm" />
+                    : job.followUpDate || <span className="text-ink-subtlest">—</span>}
                 </td>
                 <td className="px-3 text-[13px] text-ink-subtle">
                   {/* A table cell ignores max-width, so a long contact widened the column on one
@@ -174,9 +193,9 @@ export function ListView({ jobs, resumes, onNavigate, onDelete }) {
 
           {sorted.length === 0 && (
             <tr>
-              <td colSpan={11} className="px-4 py-16 text-center">
+              <td colSpan={12} className="px-4 py-16 text-center">
                 <p className="mb-1 text-sm text-ink-subtle">No jobs here</p>
-                <p className="text-[13px] text-ink-subtlest">Add one with “Add job” at the top, or clear the filters.</p>
+                <p className="text-[13px] text-ink-subtlest">Add one with “Add job” at the top.</p>
               </td>
             </tr>
           )}
