@@ -28,6 +28,12 @@ const COLS = [
   { key: 'contact',     label: 'Contact' },
 ];
 
+/**
+ * The delete button's cell, held at the right edge of the table's box: the columns need more room than a laptop has
+ * beside the sidebar, and the button was past that edge, with nothing to say so.
+ */
+const PINNED = 'sticky right-0 bg-cv-surface px-2';
+
 /** A sort saved earlier in the tab is restored only while it names the default or a column still here. */
 const validSort = s => Boolean(s) && (s.key === DEFAULT_SORT.key || COLS.some(c => c.key === s.key)) && (s.dir === 'asc' || s.dir === 'desc');
 
@@ -59,7 +65,7 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
               <th
                 key={col.key}
                 aria-sort={sort.key !== col.key ? 'none' : sort.dir === 'asc' ? 'ascending' : 'descending'}
-                className="h-10 px-3 text-left text-[12px] font-semibold whitespace-nowrap text-ink-subtle"
+                className="h-10 px-2 text-left text-[12px] first:pl-3 font-semibold whitespace-nowrap text-ink-subtle"
               >
                 {/* A button, not a click on the cell: Tab never reached a header, so the list could not be sorted from the keyboard. */}
                 <button
@@ -72,9 +78,9 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
                 </button>
               </th>
             ))}
-            <th className="px-3 text-left text-[12px] font-semibold whitespace-nowrap text-ink-subtle">Tasks</th>
-            <th className="px-3 text-right text-[12px] font-semibold whitespace-nowrap text-ink-subtle">Résumé</th>
-            <th className="w-12 px-3"><span className="sr-only">Actions</span></th>
+            <th className="px-2 text-left text-[12px] font-semibold whitespace-nowrap text-ink-subtle">Tasks</th>
+            <th className="px-2 text-right text-[12px] font-semibold whitespace-nowrap text-ink-subtle">Résumé</th>
+            <th className={`${PINNED} w-11`}><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -87,7 +93,7 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
                 onClick={() => onNavigate(job.id)}
                 className="group h-11 cursor-pointer border-b border-line-subtle transition-colors last:border-0 hover:bg-hovered"
               >
-                <td className="px-3">
+                <td className="pr-2 pl-3">
                   <div className="flex items-center gap-2">
                     <Avatar name={job.company || '?'} size="xs" shape="square" decorative />
                     {/* The row's click is the mouse's; this button is Tab's and Enter's — a row is not focusable (R2-039). */}
@@ -113,15 +119,15 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
                     )}
                   </div>
                 </td>
-                <td className="px-3 text-ink">{job.role || '—'}</td>
-                <td className="px-3"><StatusBadge statusId={job.status} /></td>
-                <td className="px-3 text-[13px] text-ink-subtle">{job.location || '—'}</td>
-                <td className="px-3 text-[13px] text-ink-subtle">
+                <td className="px-2 text-ink">{job.role || '—'}</td>
+                <td className="px-2"><StatusBadge statusId={job.status} /></td>
+                <td className="px-2 text-[13px] text-ink-subtle">{job.location || '—'}</td>
+                <td className="px-2 text-[13px] text-ink-subtle">
                   {/* Cut inside the cell, as the contact below: one long line stretched the column. */}
                   <div className="max-w-[140px] truncate" title={job.salary || undefined}>{job.salary || '—'}</div>
                 </td>
-                <td className="px-3 text-[13px] whitespace-nowrap text-ink-subtle">{job.appliedDate || '—'}</td>
-                <td className="px-3 text-[13px]">
+                <td className="px-2 text-[13px] whitespace-nowrap text-ink-subtle">{job.appliedDate || '—'}</td>
+                <td className="px-2 text-[13px] whitespace-nowrap">
                   {job.deadline ? (() => {
                     // A closed job has nothing to chase: its passed deadline is no longer late.
                     const state = isOpen(job) ? deadlineState(job.deadline) : null;
@@ -134,20 +140,20 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
                     );
                   })() : <span className="text-ink-subtlest">—</span>}
                 </td>
-                <td className="px-3 text-[13px] whitespace-nowrap text-ink-subtle">
+                <td className="px-2 text-[13px] whitespace-nowrap text-ink-subtle">
                   {/* A date no calendar has (an imported 'next week') draws no pill: it is shown as written, as a deadline is. */}
                   {parseISODay(job.followUpDate)
                     ? <DatePill value={job.followUpDate} done={!isOpen(job)} size="sm" />
                     : job.followUpDate || <span className="text-ink-subtlest">—</span>}
                 </td>
-                <td className="px-3 text-[13px] text-ink-subtle">
+                <td className="px-2 text-[13px] text-ink-subtle">
                   {/* A table cell ignores max-width, so a long contact widened the column on one
                       line; a block inside the cell holds it to 140px and ends it with an ellipsis. */}
                   <div className="max-w-[140px] truncate" title={job.contact || undefined}>
                     {job.contact || <span className="text-ink-subtlest">—</span>}
                   </div>
                 </td>
-                <td className="px-3">
+                <td className="px-2">
                   {(job.todos?.length > 0) && (() => {
                     const done = job.todos.filter(t => t.done).length;
                     const all = job.todos.length;
@@ -165,7 +171,7 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
                     );
                   })()}
                 </td>
-                <td className="px-3 text-right">
+                <td className="px-2 text-right">
                   {link.state === 'linked'
                     ? <span className="rounded-[3px] bg-brand-subtle px-1.5 py-0.5 text-[12px] text-brand">{link.resume.name}</span>
                     : link.state === 'deleted'
@@ -173,7 +179,7 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
                       : <span className="text-[12px] text-ink-subtlest">—</span>
                   }
                 </td>
-                <td className="px-3">
+                <td className={`${PINNED} transition-colors group-hover:bg-hovered`}>
                   <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 no-hover:opacity-100 transition-opacity">
                     {/* The kit's small button, as the boards' row menus have (a hand-rolled box was 25 px). */}
                     <IconButton
