@@ -66,9 +66,8 @@ test('dataToDocs: the meta says how many of a country\'s roles came from a job f
 test('shrinkProblems: a job feed that ends does not block the upload; the companies\' own boards of a country still count', () => {
   const side = (ch, feeds) => ({ counts: { US: 30000, CH: ch }, companies: [], ...(feeds === undefined ? {} : { feeds: { CH: feeds } }) });
   assert.deepEqual(shrinkProblems({ previous: side(800, 600), next: side(200, 0) }), [], 'the 200 of the boards are all still there');
-  assert.deepEqual(shrinkProblems({ previous: side(1300, 600), next: side(900, 600) }), []);
-  const bad = shrinkProblems({ previous: side(1300, 600), next: side(900, 600 + 1) });
-  assert.deepEqual([bad.length, bad[0].slice(0, 41)], [1, 'CH has 299 roles against 700 stored (more'], 'a feed that holds does not hide it');
+  assert.deepEqual(shrinkProblems({ previous: side(1300, 600), next: side(950, 600) }), [], 'half of the 700 of the boards');
+  assert.deepEqual(shrinkProblems({ previous: side(1300, 600), next: side(949, 600) }), ['CH has 349 roles against 700 stored (more than 50% fewer)'], 'a feed that holds does not hide it');
   assert.equal(shrinkProblems({ previous: side(800), next: side(200, 0) }).length, 1, 'stored before feeds were counted: compared as a whole');
 });
 
