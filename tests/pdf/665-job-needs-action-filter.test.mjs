@@ -51,8 +51,7 @@ it('it combines with the search and a status, and each chip counts what pressing
 it('it is remembered in the tab, and Clear turns it off', async () => {
   const session = new MemoryStorage();
   const first = await openTracker(JOBS, { session });
-  first.press(first.button('Needs action 2'));
-  await first.close();
+  try { first.press(first.button('Needs action 2')); } finally { await first.close(); }
   const again = await openTracker(JOBS, { session });
   try {
     assert.deepEqual(again.shown(), ['Acme', 'Beta Labs']);
