@@ -132,17 +132,18 @@ function restoreJob(job, index) {
 
 /**
  * Merge the jobs of an imported file (mergeImport: a job already here is skipped or, from a newer
- * copy, replaced — never duplicated, J-04). Returns `{ added, updated, skipped, lossy }`: lossy
- * when an entry, or a detail of one, could not be read and was left out (VM4-5); importMessage
- * turns it into what the tracker says.
+ * copy, replaced — never duplicated, J-04). Returns `{ added, updated, skipped, outdated, lossy }`:
+ * outdated of those skipped, the ones the file has in another version; lossy when an entry, or a
+ * detail of one, could not be read and was left out (VM4-5); importMessage turns it into what the
+ * tracker says.
  */
 function importJobs(incoming) {
   // Merged into the list as it is now, another tab's save in flight taken in first: the merged
   // list is written whole, so a stale one replaced that tab's change (CYC8-S4).
   takeInFlight();
-  const { jobs, added, updated, skipped, lossy } = mergeImport(snapshot().jobs, incoming, Date.now());
+  const { jobs, added, updated, skipped, outdated, lossy } = mergeImport(snapshot().jobs, incoming, Date.now());
   if (added || updated) setJobs(() => addressableJobs(jobs));
-  return { added, updated, skipped, lossy };
+  return { added, updated, skipped, outdated, lossy };
 }
 
 /** The list now, loaded first: what the cloud sync reads (listStores in collectionSyncLoaded.js). */

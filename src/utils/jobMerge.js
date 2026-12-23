@@ -21,6 +21,9 @@ function stable(value) {
   return JSON.stringify(value ?? null);
 }
 
+/** All a job says but its times, to compare: a copy saved at another time is the same job. */
+const contentOf = (job) => stable({ ...job, createdAt: null, updatedAt: null });
+
 /** A job's to-dos when there are none: null, missing or []. */
 const noTodos = (todos) => todos == null || (Array.isArray(todos) && todos.length === 0);
 
@@ -58,13 +61,14 @@ function idsFrom(list, given, mine) {
 }
 
 /**
- * `current` with the jobs of an imported file merged in, as `{ jobs, added, updated, skipped, lossy }`
+ * `current` with the jobs of an imported file merged in, as `{ jobs, added, updated, skipped, outdated, lossy }`
  * (J-04: importing the tracker's own backup added every job again, each with a new id). Each
  * entry is read like a saved job (readJob, completeJob), then:
  *   its id is not in the list       → added, keeping that id (the file's own duplicates then match it)
  *   the same job is here            → skipped
  *   a newer copy (updatedAt) of one → replaces it, in its place
- *   an older copy, or as new        → skipped: a backup never overwrites a later edit
+ *   an older copy, or as new        → skipped: a backup never overwrites a later edit; `outdated`
+ *                                     counts those that say something else than the job here
  *   the untouched demo job is here  → the file's copy replaces it (isUntouchedDemoJob)
  *   different, and no time to tell  → added as a copy with a new id: nothing is dropped; a copy
  *                                     an earlier import added, unchanged, is skipped (R5-HUNT10)
@@ -81,6 +85,7 @@ export function mergeImport(current, incoming, now = Date.now()) {
   let added = 0;
   let updated = 0;
   let skipped = 0;
+  let outdated = 0;
   let lossy = false;
   for (const entry of Array.isArray(incoming) ? incoming : []) {
     const { kept, lost } = readJob(entry);
@@ -101,7 +106,10 @@ export function mergeImport(current, incoming, now = Date.now()) {
       // an untouched demo, as it does in the cloud sync's first merge (R5-HUNT2).
       if (isUntouchedDemoJob(mine) && !isUntouchedDemoJob(theirs)) { jobs[i] = theirs; updated += 1; continue; }
       if (isTime(kept.updatedAt)) {
-        if (!isTime(mine.updatedAt) || kept.updatedAt > mine.updatedAt) { jobs[i] = theirs; updated += 1; } else skipped += 1;
+        if (!isTime(mine.updatedAt) || kept.updatedAt > mine.updatedAt) { jobs[i] = theirs; updated += 1; continue; }
+        skipped += 1;
+        // Not the demo job as every browser first shows it, which a backup made before it was deleted has too.
+        if (!isUntouchedDemoJob(theirs) && contentOf(mine) !== contentOf(asOver(theirs, kept, mine))) outdated += 1;
         continue;
       }
     }
@@ -126,5 +134,5 @@ export function mergeImport(current, incoming, now = Date.now()) {
     jobs.push(job);
     added += 1;
   }
-  return { jobs, added, updated, skipped, lossy };
+  return { jobs, added, updated, skipped, outdated, lossy };
 }

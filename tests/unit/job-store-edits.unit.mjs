@@ -131,7 +131,7 @@ test('J-04: an incoming id that is free is kept; a newer copy of a job here repl
   assert.deepEqual([result.added, result.updated, result.skipped], [1, 1, 0]);
   assert.deepEqual(shown().map((j) => [j.id, j.company]), [['j', 'Acme Robotics'], ['new', 'Fresh']]);
   const older = store.importJobs([job('j', 'Acme (old backup)', { updatedAt: 5 })]);
-  assert.deepEqual([older.added, older.updated, older.skipped], [0, 0, 1]);
+  assert.deepEqual([older.added, older.updated, older.skipped, older.outdated], [0, 0, 1, 1]);
   assert.equal(byId('j').company, 'Acme Robotics', 'an older backup never overwrites a newer edit');
 });
 
