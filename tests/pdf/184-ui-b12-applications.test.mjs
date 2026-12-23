@@ -52,7 +52,10 @@ it('B12: the Overview still draws its fields and none of its elements wears an o
     for (const label of ['Company', 'Location', 'Work Mode', 'Deadline', 'Resume Used']) {
       assert.ok(texts.includes(label), `"${label}" is offered`);
     }
-    const bad = all.filter((el) => OLD_COLOUR.test(el.getAttribute('class') || ''));
+    // The kit's buttons (the Interviews card has some) wear the kit's own focus ring, pinned by ui-kit.unit and restyled
+    // with the kit, as 184-ui-b14-boards reads its pages: whatever else an element wears is judged.
+    const { FOCUS_RING } = await loadModule('/src/components/ui/focusRing.js');
+    const bad = all.filter((el) => OLD_COLOUR.test((el.getAttribute('class') || '').replace(FOCUS_RING, '')));
     assert.deepEqual(bad.map((el) => el.getAttribute('class')), [], 'no element wears an old colour class');
   } finally { await view.unmount(); }
 });
