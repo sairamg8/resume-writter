@@ -12,6 +12,9 @@ export const LinkStyle = createContext(null);
 /** The colour behind the links inside it, where that is not the white page: a banner, a band, the Sidebar's column. */
 export const LinkGround = createContext(null);
 
+/** Whether links print as their text alone (an application copy's: Workday pastes a page's link targets into its last job). */
+export const usePlainLinks = () => Boolean(useContext(LinkStyle)?.plain);
+
 /** The react-pdf style a link adds here: an underline, or its accent colour (linkLook); {} for Plain. */
 export function useLinkLook() {
   const chosen = useContext(LinkStyle);

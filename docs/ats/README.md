@@ -2,7 +2,7 @@
 
 ## ATS Professional
 
-For Workday or another portal, open **Export → ATS Professional** in the résumé editor. Choose the file type the employer accepts. PDF and Word create a separate application copy. Text is for pasting into a form. The copy retains the paper size, visible entries, hidden fields and section order. It uses standard headings for recognized sections, repeats each employer and omits photos. If you chose year-only display, the copy includes the months stored in the editor. Missing months stay missing.
+For Workday or another portal, open **Export → ATS Professional** in the résumé editor. Choose the file type the employer accepts. PDF and Word create a separate application copy. Text is for pasting into a form. The copy retains the paper size, visible entries and hidden fields. Sections keep their order, except that Education or Skills moves up when neither follows the jobs. Web addresses print in full, a school prints with its place, and a simple international phone number prints without separators. It uses standard headings for recognized sections, repeats each employer and omits photos. If you chose year-only display, the copy includes the months stored in the editor. Missing months stay missing.
 
 To customize the look, choose **Design → Template → Professional → ATS Professional**. This editable design uses the Classic renderer. Selecting it adjusts the section layouts. Regular exports reflect your later edits, including any photo. The dedicated application downloads always apply the single-column settings without changing your design.
 
@@ -10,20 +10,22 @@ The CI checks in [ats-professional.test.mjs](../../tests/pdf/ats-professional.te
 
 ### Workday format (beta)
 
-In **Export → ATS Professional**, check **Workday format (beta)** before choosing PDF, Word or Text. Leave it unchecked for the standard application copy. The beta download has a `_Workday` filename suffix. Neither option uploads a file or edits the saved résumé.
+Use it for Workday and SmartRecruiters: in the [live trials](live-portal-results.md) it was the only layout that kept all six jobs whole on both. In **Export → ATS Professional**, check **Workday format (beta)** before choosing PDF, Word or Text. Leave it unchecked for the standard application copy. The beta download has a `_Workday` filename suffix. Neither option uploads a file or edits the saved résumé.
 
 - Both application PDF variants try to keep a short job on one page. Long descriptions can continue onto another page. Word requests that short description paragraphs stay together. Its final pagination depends on the reader.
-- The beta uses the headings Work Experience, Education and Skills. It adds explicit labels for job title, employer, degree and major. An unusual prefix stays in the title. Enter degree and field of study separately if applicable. The exporter does not infer a missing major from a degree name.
-- The beta changes straight double quotes in job descriptions to curly quotes. Check quotes in measurements and code samples. It removes common separators from a simple international phone number beginning with `+`. A masked number, extension or optional trunk prefix needs review. The app cannot recover missing digits.
+- The beta uses the headings Work Experience, Education and Skills. Each job starts with its labelled employer, then its labelled job title. An unusual prefix stays in the title. Enter degree and field of study separately if applicable. The exporter does not infer a missing major from a degree name.
+- The beta changes straight double quotes in job descriptions to curly quotes. Check quotes in measurements and code samples.
+- Both copies remove common separators from a simple international phone number beginning with `+`. A masked number, extension or optional trunk prefix needs review. The app cannot recover missing digits.
+- Links in the PDF print as text alone, because Workday pasted their targets into a job. Word keeps its links. Word bullets are typed, because Workday read list bullets as `1.`.
 - Check the country code, phone, job descriptions and all education and skills selections after autofill. Use the Text download for manual corrections. If a form rejects punctuation, edit that field before submitting.
 
-The [pagination checks](../../tests/pdf/workday-pagination.test.mjs) inspect PDF pages and Word paragraph settings. The [Workday copy checks](../../tests/pdf/workday-copy.test.mjs) use fictional data, independent PDF text extraction and the app's readers. They cannot predict how an employer will interpret labels or validate text. Compare the standard copy and beta in [authorized trials](#workday-verification-plan) before preferring either.
+The [pagination checks](../../tests/pdf/workday-pagination.test.mjs) inspect PDF pages and Word paragraph settings. The [Workday copy checks](../../tests/pdf/workday-copy.test.mjs) use fictional data, independent PDF text extraction and the app's readers. The [portal rule checks](../../tests/pdf/application-copy-portals.test.mjs) hold each layout rule a live trial proved. None of them can predict how one employer configures its form.
 
 ## Original baseline before Phase 3
 
 **Recommendation** — Use Classic with stacked entries, a separate employer on every role, one contact per line and month-level dates. In this audit that combination preserved all checked fields in PDF, Word and ATS text across a one-page résumé, a three-page résumé and an international example. The existing Classic defaults also passed those three examples. No template or saved résumé has been changed.
 
-**Scope** — CPWT-CV at `975dc51`. All records were fictional. This measures how reliably the files carry information and how CPWT-CV reads them back. No employer system received a file. Workday and the other portals below remain unverified.
+**Scope** — CPWT-CV at `975dc51`. All records were fictional. This measures how reliably the files carry information and how CPWT-CV reads them back. No employer system received a file for this baseline. Later [live trials](live-portal-results.md) cover Workday, SmartRecruiters, Lever, Ashby and Greenhouse.
 
 ## Settings to use today
 

@@ -87,7 +87,7 @@ function entryLines(type, item, f, hidden, settings, opts) {
       // heading would read as a job without a company.
       const org = f('company') || f('org');
       if (type === 'experience' && settings.workday) return [
-        joined([f('role'), range()], '\t'), joined([org, place()], '\t'), ...body(), '',
+        joined([org, range()], '\t'), joined([f('role'), place()], '\t'), ...body(), '',
       ];
       return [
         type === 'experience' && opts.titleOrder !== 'role' ? joined([org, f('role')], ' - ') : joined([f('role'), org], ' - '),

@@ -40,10 +40,11 @@ it('the optional Workday copy keeps unusual titles, employers and descriptions d
   ];
   for (const [kind, raw, lines] of files) {
     for (const token of ['+15035550142', 'Job Title: ZQX - Platform Engineer', 'Employer: Northwind Labs',
-      'Apr 2023', 'Present', 'Degree: Bachelor of Science', 'Major: Robotics', 'Python, SQL, C++']) {
+      'Apr 2023', 'Present', 'Bachelor of Science, Robotics', 'Python, SQL, C++']) {
       assert.ok(raw.includes(token), kind + ' ' + token + ' in ' + raw);
     }
-    assert.doesNotMatch(raw, /Private|"/);
+    assert.doesNotMatch(raw, /Private|"|Degree:|Major:/);
+    assert.ok(raw.indexOf('Employer: Northwind Labs') < raw.indexOf('Job Title: ZQX'), kind);
     const imported = resumeFromText(lines);
     const items = type => imported.sections.filter(s => s.type === type).flatMap(s => s.items);
     const jobs = items('experience');
@@ -104,11 +105,11 @@ it('six jobs across pages retain both months, promotions and every description u
   const readers = pdftotext(pdf);
   assert.equal(readers.length, 3);
   for (const [reader, raw] of readers) {
-    const records = raw.replace(/\s+/g, ' ').split('Job Title: ').slice(1);
+    const records = raw.replace(/\s+/g, ' ').split('Employer: ').slice(1);
     assert.equal(records.length, jobs.length, reader);
     records.forEach((record, i) => {
-      assert.ok(record.startsWith(jobs[i].role), reader + ' ' + record);
-      assert.ok(record.includes('Employer: ' + jobs[i].company), reader + ' ' + record);
+      assert.ok(record.startsWith(jobs[i].company), reader + ' ' + record);
+      assert.ok(record.includes('Job Title: ' + jobs[i].role), reader + ' ' + record);
       assert.deepEqual(record.match(/R\dB\d/g), Array.from({ length: 9 }, (_, k) => `R${i}B${k}`), reader);
     });
   }

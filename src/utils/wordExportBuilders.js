@@ -161,8 +161,8 @@ function header(primary, secondary, date, dateHex, centered, look, where) {
 function body(item, centered, look, color = look.ink.body, keepJobTogether = false) {
   const paras = [];
   const description = field(item, 'description');
-  if (hasRichText(description)) paras.push(...descriptionToParagraphs(description, { keepJobTogether, size: look.body, color, lineHeight: look.line, bullet: look.bullet, links: look.links }, centered ? 'center' : null));
-  for (const b of item.bullets || []) if (b) paras.push(bulletPoint(b, centered, { size: look.body, color }, look.line, look.bullet));
+  if (hasRichText(description)) paras.push(...descriptionToParagraphs(description, { keepJobTogether, size: look.body, color, lineHeight: look.line, bullet: look.bullet, plain: look.plain, links: look.links }, centered ? 'center' : null));
+  for (const b of item.bullets || []) if (b) paras.push(bulletPoint(b, centered, { size: look.body, color }, look.line, look.bullet, look.plain));
   return paras;
 }
 

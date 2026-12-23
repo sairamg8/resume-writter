@@ -8,7 +8,7 @@ import { CONTACT_GRID, contactItems } from '@/utils/contacts';
 import { isDrawableImage } from '@/utils/imageUpload';
 import { PAGE_MARKS, textShades } from './pdfColors';
 import { rowContactPt } from './contactSize';
-import { useLinkLook } from './PdfLinkStyle';
+import { useLinkLook, usePlainLinks } from './PdfLinkStyle';
 
 const NBSP = '\u00a0';
 /** A contact value never breaks across lines ("+1 555 0100", "New York, NY"). */
@@ -99,7 +99,8 @@ export function contactRowMinWidth(personal, settings, hidden, gaps = {}, { fold
  */
 export function ContactValue({ value, href, style, hyphenationCallback }) {
   const look = useLinkLook();
-  if (!href) return <Text style={style} hyphenationCallback={hyphenationCallback}>{value}</Text>;
+  const plain = usePlainLinks();
+  if (!href || plain) return <Text style={style} hyphenationCallback={hyphenationCallback}>{value}</Text>;
   // Plain adds nothing: the link prints exactly as it always has.
   const own = Object.keys(look).length ? look : undefined;
   // react-pdf draws no underline for a Text inside a Link laid out as a box, only for a Link that is a

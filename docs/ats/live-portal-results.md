@@ -1,0 +1,43 @@
+# What live career portals read from the application copies
+
+Trials of 2026-12-22 and 2026-12-23. Every rule in [applicationCopy.js](../../src/utils/applicationCopy.js) comes from a result on this page. No application was submitted.
+
+## How each portal was read
+
+| Portal | Where | What was compared | Person |
+|---|---|---|---|
+| Workday | Its own careers site, **Autofill with Resume** | The parsed record the page receives, then the filled My Experience form | A real résumé with six jobs, with its owner's consent. Its content is not stored here. |
+| SmartRecruiters | Its own board, Easy Apply upload | The parsed record the page receives | Fictional |
+| Lever | The demo board's apply form | The parsed record and the filled fields | Fictional |
+| Ashby | Its own board's apply form | The filled fields | Fictional |
+| Greenhouse | Its own board's apply form | The file attaches. The form fills nothing from it. | Fictional |
+
+A record counts as right only when title, employer, city, both months and the whole description sit in the same job.
+
+## What went wrong, and the layout that fixed it
+
+| Seen on | File | Result | Rule in the copy |
+|---|---|---|---|
+| Workday | Title line first, no labels | A title that starts with an acronym gave its employer field the acronym, and the employer was lost | Employer line first, both lines labelled (`Employer:`, `Job Title:`) |
+| Workday | Employer first, no labels | One of six employers blank | The labels stay |
+| Workday | Title line first, labelled | Employers right, two with the city glued on | Employer line first |
+| SmartRecruiters | No labels, either line first | 3 to 5 of 6 titles whole. A prefix such as `SPX -` was cut. | The labels stay |
+| SmartRecruiters | School on one line, city at the end of the degree line | The city became the school, or the school was blank | `School, City, ST` on one line |
+| SmartRecruiters | `Major:` label on the field of study | The label stayed in the value, and one major lost a word | No labels in Education |
+| Lever | Two bare addresses on two lines | LinkedIn and GitHub joined into one address | Whole `https://` addresses |
+| Workday | PDF with link targets | The page's `mailto:`, `tel:` and web targets were pasted into its last job, whose last line was lost | The PDF prints addresses as text alone |
+| Workday | Word file with list bullets | Every bullet read as `1.` | Bullets typed as text |
+| Workday | `Tech: a, b, c` as the last line of the last job | The line was dropped | That line prints as a list item |
+| Workday | Certifications directly under the jobs | The heading and both certificates became part of the last job | Education or Skills follows the jobs |
+| Workday | `Location:` and other labels on contact lines | The label became the city | No labels on contact lines |
+
+Workday kept `•`, `◦`, `▪`, `○` and `■` when typed. Its `1.` came from the list numbering the Word library writes, not from the glyph.
+
+## Limits no layout changed
+
+- Workday returned no certificates and no website addresses for any file, and picked skills from its own list.
+- Workday's Degree and Field of Study are lists each employer defines. A degree missing from the list stays empty.
+- Lever read the GitHub address but left its GitHub and website boxes empty.
+- Greenhouse attaches the file and fills nothing from it on the board tested.
+
+Check those fields by hand before submitting.

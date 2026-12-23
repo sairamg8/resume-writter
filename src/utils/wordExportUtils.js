@@ -227,12 +227,12 @@ const listItem = (level, style) => (bulletStyleOf(style) === DEFAULT_BULLET_STYL
 
 /**
  * A legacy bullet (an entry's `bullets[]`) in `run`'s size and colour, at Design → Line Height
- * `lineHeight`, behind Design → Lists `style`'s glyph.
+ * `lineHeight`, behind Design → Lists `style`'s glyph — or, `plain` (an application copy), a typed "•".
  */
-export function bulletPoint(text, centered = false, run = { size: 20 }, lineHeight = 0, style = undefined) {
+export function bulletPoint(text, centered = false, run = { size: 20 }, lineHeight = 0, style = undefined, plain = false) {
   return new Paragraph({
-    children: [new TextRun({ text: String(text || ''), ...run })],
-    ...listItem(0, style),
+    children: [new TextRun({ text: `${plain ? '• ' : ''}${text || ''}`, ...run })],
+    ...(plain ? null : listItem(0, style)),
     spacing: { before: 20, after: 20, ...lineSpacing(lineHeight, run.size) },
     indent: { left: 360 },
     ...centredIf(centered),
@@ -278,8 +278,8 @@ function runsToDocx(runs, base) {
  * The editor's HTML as Word paragraphs — the same parse the PDF uses, so line breaks, blank
  * lines, nested and numbered lists, marks, alignment and links match the PDF.
  * `base` sets size (half-points), colour, whole-block bold/italics, `lineHeight` (Design → Line
- * Height, R2-062), `bullet`, the glyph a bulleted item prints behind (Design → Lists, R2-147), and
- * `links`, Design → Links' look on its links (linkLook, R2-147);
+ * Height, R2-062), `bullet`, the glyph a bulleted item prints behind (Design → Lists, R2-147), `plain`:
+ * an application copy, its bullets typed, and `links`, Design → Links' look on its links (linkLook, R2-147);
  * `align` is the alignment of a block the editor did not align (a centred section's: 'center'), as
  * in the PDF. `lastAfter`: the space after the last paragraph, twips (the others keep 1 pt) — less on
  * Modern's banner, whose padding under it is Banner top & bottom exactly (R4-SW-W-01).
@@ -300,10 +300,11 @@ export function descriptionToParagraphs(html, base = { size: 20, color: '374151'
     }
     if (block.marker) {
       const level = Math.max(0, block.indent - 1);
-      if (block.marker.length === 1) {
+      if (block.marker.length === 1 && !base.plain) {
         return new Paragraph({ ...options, children, ...listItem(Math.min(level, 8), base.bullet) });
       }
-      // Numbers are written out, so start="3", value and a/i numbering print exactly as in the PDF.
+      // Numbers are written out, so start="3", value and a/i numbering print exactly as in the PDF. So are an
+      // application copy's bullets: Workday read every item of docx's bullet lists as "1.".
       const left = LEVEL_TWIPS * (level + 1);
       return new Paragraph({
         ...options,

@@ -169,7 +169,7 @@ export function buildPersonalSection(personal = {}, settings = {}, template = 'c
     const links = linkLook(s.linkStyle, s.accentColor, summaryOnBand ? on : null);
     // At Design → Line Height, as the PDF's summary (R2-062), its lists behind Design → Lists' glyph (R2-147).
     // On the banner its last paragraph's 1 pt after is cut to the padding under it, as the text's is.
-    return descriptionToParagraphs(personal.summary, { size: Math.round(baseSize * 2), lineHeight: s.lineHeightValue, bullet: s.bulletStyle, links, ...run }, centered ? 'center' : null, frame, summaryOnBand ? Math.min(20, bandPad) : undefined);
+    return descriptionToParagraphs(personal.summary, { size: Math.round(baseSize * 2), lineHeight: s.lineHeightValue, bullet: s.bulletStyle, plain: s.plainText, links, ...run }, centered ? 'center' : null, frame, summaryOnBand ? Math.min(20, bandPad) : undefined);
   };
   if (band) {
     paragraphs.splice(0, paragraphs.length, headerBand(band, s, { photo: beside ? photo : null, gap, text: paragraphs, textAfter, summary: summaryOnBand ? summaryParas() : null }));

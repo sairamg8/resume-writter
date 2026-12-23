@@ -2,7 +2,7 @@ import { createContext, Fragment, useContext } from 'react';
 import { View, Link } from '@react-pdf/renderer';
 import { Text, fitIn } from './PdfText';
 import { listMarker, parseRichText, safeHref } from '@/utils/richText';
-import { useLinkLook } from './PdfLinkStyle';
+import { useLinkLook, usePlainLinks } from './PdfLinkStyle';
 import { splitHugeBlocks } from './splitHugeBlock';
 import { ColumnRoom, columnRoom, fitsPage } from './keepTogether';
 import { wrappedLines } from './pdfMeasure';
@@ -44,9 +44,10 @@ function runStyle(run, color) {
 function Runs({ runs, color }) {
   // Design → Links (R2-147): an underline, or the accent, over the link's own look; Plain adds nothing.
   const look = useLinkLook();
+  const plain = usePlainLinks();
   return runs.map((run, i) => {
     const style = runStyle(run, color);
-    const href = run.href && safeHref(run.href);
+    const href = !plain && run.href && safeHref(run.href);
     if (href) {
       // Underline adds its line to a struck-through link's, as Word keeps both.
       const deco = look.textDecoration && run.strike ? { textDecoration: 'underline line-through' } : {};

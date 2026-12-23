@@ -84,7 +84,7 @@ const withBulletStyle = (element, settings) => React.createElement(BulletStyle.P
 
 /** `element` drawn with the résumé's Design → Lists and Links (PdfLinkStyle's LinkStyle: the style and the accent, R2-147). */
 const withListsAndLinks = (element, settings) => withBulletStyle(React.createElement(LinkStyle.Provider, {
-  value: { style: settings?.linkStyle, accent: settings?.accentColor },
+  value: { style: settings?.linkStyle, accent: settings?.accentColor, plain: settings?.plainText },
 }, element), settings);
 
 /**

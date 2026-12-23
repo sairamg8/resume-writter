@@ -104,6 +104,7 @@ const ITALIC_SUBS = ['executive', 'academic'];
  * - `tab` — the dates' right tab, twips: the right margin (wordContentTwips) — `width`, the text's,
  *   where the section prints in a column of its own (a Mixed column) — or in a grid its cell's;
  * - `line` — Design → Line Height; `bullet` — Design → Lists, the glyph of its bulleted items (R2-147);
+ *   `plain` — an application copy, whose bullets are typed;
  * - `links` — Design → Links' look on its links, on the white page (linkLook, R2-147);
  * - `gap` — the space between two entries, pt: Design → Between Items scaled by the section's
  *   Spacing preset, or its own Item gap (getEffectiveSpacing, R2-062);
@@ -123,6 +124,7 @@ export function sectionLook(section, settings, s, template, side, width = wordCo
     tab: grid ? grid.cell : width,
     line: s.lineHeightValue,
     bullet: s.bulletStyle,
+    plain: s.plainText,
     links: linkLook(s.linkStyle, s.accentColor),
     gap: getEffectiveSpacing(section, s).itemGap,
     title: (!side && section.settings?.titleStyle) || 'stacked',

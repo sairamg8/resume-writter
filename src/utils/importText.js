@@ -1348,8 +1348,8 @@ function headerOf(type, header) {
   const h = readHeader(type, header);
   if (type === 'experience' && !header[0]?.group) {
     const [first = '', second = ''] = h.parts;
-    const role = /^Job Title: (.+)$/i.exec(first);
-    const employer = /^Employer: (.+)$/i.exec(role ? second : first);
+    const role = /^Job Title: (.+)$/i.exec(first) || /^Job Title: (.+)$/i.exec(second);
+    const employer = /^Employer: (.+)$/i.exec(first) || /^Employer: (.+)$/i.exec(second);
     if ((role && employer) || (h.parts.length === 1 && (role || employer))) {
       h.parts = Object.assign([role?.[1] || '', employer?.[1] || '', ...h.parts.slice(2)], { roleLeads: true });
       return h;
@@ -1779,7 +1779,8 @@ function entriesOf(type, lines, aside) {
     const L = info[i];
     // Explicitly paired headings need no date or vocabulary clues. The employer
     // can end in "Inc." and a hidden date still starts a new job.
-    if (type === 'experience' && /^Job Title: .+/i.test(L.text) && /^Employer: .+/i.test(info[i + 1]?.text || '')) {
+    const pair = type === 'experience' && `${L.text}\n${info[i + 1]?.text || ''}`;
+    if (pair && (/^Employer: .+\nJob Title: ./i.test(pair) || /^Job Title: .+\nEmployer: ./i.test(pair))) {
       start([L, info[i + 1]]);
       group = null;
       i += 2;

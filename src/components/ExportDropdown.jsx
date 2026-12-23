@@ -86,7 +86,7 @@ export function ExportDropdown({ exporting, importing = false, keeps = false, le
                 <input type="checkbox" checked={workday} onChange={e => setWorkday(e.target.checked)} />
                 Workday format (beta)
               </label>
-              {workday && <p className="mt-1 text-[11px] leading-4 text-cv-muted">Adds job and education labels, formats international numbers and uses curly quotes in job descriptions. Check each role, phone, degree and skills after upload.</p>}
+              {workday && <p className="mt-1 text-[11px] leading-4 text-cv-muted">Labels each employer and job title, which Workday and SmartRecruiters read best, and uses curly quotes in job descriptions. Check the phone, degree and skills after upload.</p>}
               <div className="mt-2 flex gap-1">
                 {[['pdf', 'PDF'], ['word', 'Word'], ['atstext', 'Text']].map(([kind, label]) => (
                   <button key={kind} type="button" disabled={!!exporting} aria-label={`ATS Professional ${label}`}
