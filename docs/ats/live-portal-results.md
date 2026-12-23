@@ -34,6 +34,16 @@ A record counts as right only when title, employer, city, both months and the wh
 
 Workday kept `•`, `◦`, `▪`, `○` and `■` when typed. Its `1.` came from the list numbering the Word library writes, not from the glyph.
 
+## Result with the current code
+
+| Portal | PDF | Word |
+|---|---|---|
+| Workday, Workday format | 6 of 6 jobs whole, contact fields, city, school, degree, major and summary right | The same |
+| SmartRecruiters, Workday format | 6 of 6 jobs whole, both schools with their places, contact fields and city right | The same |
+| SmartRecruiters, standard copy | 5 of 6 titles whole, the `SPX -` prefix went to the employer | Not tried |
+| Lever, Workday format | Name, email, phone, place, current employer and three separate addresses right | The same |
+| Ashby, Workday format | Name, email, LinkedIn and place right | Not tried |
+
 ## Limits no layout changed
 
 - Workday returned no certificates and no website addresses for any file, and picked skills from its own list.

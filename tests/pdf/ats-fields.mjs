@@ -47,7 +47,8 @@ export function truthFields(r) {
     email: has('email') ? norm(P.email) : null,
     phone: has('phone') ? norm(P.phone) : null,
     location: has('location') ? norm(P.location) : null,
-    links: ['linkedin', 'github', 'website'].filter(has).map((k) => norm(P[k])),
+    // Without its scheme, as extractContacts returns the addresses it finds.
+    links: ['linkedin', 'github', 'website'].filter(has).map((k) => norm(P[k]).replace(/^https?:\/\//, '')),
     experience: (exp?.items || []).map((it) => ({
       title: norm(it.role), company: norm(it.company),
       startYear: yearOf(it.startDate), endYear: it.current ? 'present' : yearOf(it.endDate),
