@@ -2,11 +2,29 @@
 // firestore.rules). Pure functions, relative imports only: Node's test runner loads this file as it is
 // (tests/unit/job-map.unit.mjs). The rows are written by tools/job-map/build-data.mjs.
 
+import { todayLocalISO } from './dates.js';
 import { safeHref } from './richText.js';
-import { extractTagsFromText, isSpokenLanguage } from './jobMapTags.js';
+import { extractTagsFromText, isKnownTag, isSpokenLanguage } from './jobMapTags.js';
 
-/** A row's fields, by position (build-data.mjs). `skills` and `langs` are optional (rows built earlier have 9 fields). */
-export const ROW = { company: 0, fn: 1, track: 2, level: 3, title: 4, location: 5, url: 6, position: 7, careers: 8, skills: 9, langs: 10 };
+/** A row's fields, by position (build-data.mjs). `skills`, `langs` and `posted` are optional (rows built earlier have 9 or 11 fields). */
+export const ROW = { company: 0, fn: 1, track: 2, level: 3, title: 4, location: 5, url: 6, position: 7, careers: 8, skills: 9, langs: 10, posted: 11 };
+
+const dayMs = (day) => (/^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00Z`) : NaN);
+
+/** The day a role was posted ('YYYY-MM-DD'), or '' when its row does not say (an earlier crawl, a board that gives no date). */
+export const postedOn = (r) => (Number.isFinite(dayMs(r[ROW.posted])) ? r[ROW.posted] : '');
+
+/** Whole days from `day` to `today` (both 'YYYY-MM-DD'), or null when either is no day. A day ahead (another time zone) is today. */
+export function daysSince(day, today) {
+  const days = (dayMs(today) - dayMs(day)) / 86400000;
+  return Number.isFinite(days) ? Math.max(0, Math.round(days)) : null;
+}
+
+/** The Posted filter's choices, in days. */
+export const POSTED_WITHIN = { week: 7, month: 30 };
+
+/** `rows`, the newest first and the ones with no date last; equals stay in their order. */
+export const newestFirst = (rows) => rows.map((r) => [postedOn(r), r]).sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0)).map(([, r]) => r);
 
 /** A company entry in `meta.companies` (build-data.mjs). */
 export const COMPANY = { name: 0, category: 1, tier: 2, hq: 3, ats: 4, open: 5, src: 6, careers: 7 };
@@ -34,6 +52,30 @@ export function filterPortals(companies = [], { q = '', workdayOnly = false } = 
 
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 
+/** Job boards that put the employer's own board name first in the path: "greenhouse.io/databricks/jobs/1". */
+const BOARD_HOST = /(?:^|\.)(?:greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com)$/i;
+const WORKDAY_HOST = /(?:^|\.)myworkdayjobs\.com$/i;
+
+/**
+ * The words of a posting's address that describe the role: its path, decoded, with spaces for separators. The host,
+ * the query and the parts of the path that name the employer (a job board's first part, the one after "companies",
+ * all but the last on Workday) are left out: with them every role of Databricks, MongoDB or Figma was tagged with
+ * its employer's name as a skill, and every role on a ".ai" site as AI / ML. '' for no address. The crawler
+ * (tools/job-map) reads an address by the same rule.
+ */
+export function roleWords(url) {
+  let address;
+  try { address = new URL(String(url ?? '').trim()); } catch { return ''; }
+  let parts = address.pathname.split('/').filter(Boolean);
+  if (WORKDAY_HOST.test(address.hostname)) parts = parts.slice(-1);
+  else {
+    if (BOARD_HOST.test(address.hostname)) parts = parts.slice(1);
+    const at = parts.indexOf('companies');
+    if (at >= 0) parts.splice(at + 1, 1);
+  }
+  return parts.map(safeDecode).join(' ').replace(/[-_/+\s]+/g, ' ').trim();
+}
+
 const REMOTE_RX = /\b(remote|anywhere|worldwide|work from home|wfh)\b/i;
 
 /** True when a row's location or title marks it as remote-friendly. */
@@ -44,16 +86,15 @@ export function isRemoteRow(r) {
 const tagCache = new WeakMap();
 
 /**
- * Extracted `{ skills, langs, progLangs, spokenLangs, slug, searchText }` for a row, cached per row object.
+ * Extracted `{ skills, langs, progLangs, spokenLangs, slug, searchText, tagSet }` for a row, cached per row object.
  * Merges pre-extracted tags (`r[ROW.skills]`, `r[ROW.langs]` from `build-data.mjs`) with live extraction
- * from title, decoded URL slug, track and position so 9-field rows in Firestore work seamlessly too.
+ * from title, the words of the address (roleWords), track and position so 9-field rows in Firestore work seamlessly too.
  */
 export function rowTags(r) {
   const hit = tagCache.get(r);
   if (hit) return hit;
 
-  const url = String(r[ROW.url] ?? '');
-  const slug = safeDecode(url).replace(/[-_/+]+/g, ' ');
+  const slug = roleWords(r[ROW.url]);
   const extracted = extractTagsFromText({
     title: r[ROW.title] ?? '',
     slug,
@@ -69,7 +110,9 @@ export function rowTags(r) {
   const spokenLangs = langs.filter((l) => isSpokenLanguage(l));
   const searchText = `${r[ROW.title] ?? ''} ${r[ROW.location] ?? ''} ${slug} ${r[ROW.track] ?? ''} ${r[ROW.position] ?? ''} ${skills.join(' ')} ${langs.join(' ')}`.toLowerCase();
 
-  const result = { skills, langs, progLangs, spokenLangs, slug, searchText };
+  const tagSet = new Set([...skills, ...langs].map((t) => t.toLowerCase()));
+
+  const result = { skills, langs, progLangs, spokenLangs, slug, searchText, tagSet };
   tagCache.set(r, result);
   return result;
 }
@@ -142,40 +185,57 @@ export function filtersFor(rows, f) {
   for (const [key, field] of [['fn', ROW.fn], ['level', ROW.level], ['track', ROW.track]]) {
     if (f[key] && !rows.some((r) => r[field] === f[key])) out[key] = '';
   }
+  if (f.posted && !rows.some(postedOn)) out.posted = ''; // no date to go by: the page has no such select then
   return out;
 }
 
-function matchesTermList(r, tags, terms, match) {
-  if (!terms || terms.length === 0) return true;
-  const tagSet = new Set([...tags.skills, ...tags.langs].map((t) => t.toLowerCase()));
-  const check = (term) => {
-    const t = String(term).trim().toLowerCase();
-    return Boolean(t) && (tagSet.has(t) || tags.searchText.includes(t));
-  };
-  return match === 'all' ? terms.every(check) : terms.some(check);
+const escapeRx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * What a picked or typed language or skill asks of a row's tags (rowTags). One of the known labels (jobMapTags) is
+ * matched against the tags alone: looked for in the text as well, "Go" was in "good" and "Mongo", "R" in nearly
+ * every title, and a chip that said "Go 5" listed 2,265 roles. Anything else the user typed ("Catalan") has no tag
+ * of its own to go by, so it also matches as whole words of the role's text.
+ */
+function termTest(term) {
+  const t = String(term).trim().toLowerCase();
+  if (!t) return () => false;
+  if (isKnownTag(t)) return (tags) => tags.tagSet.has(t);
+  const words = new RegExp(`(?<![\\p{L}\\p{N}])${t.split(/\s+/).map(escapeRx).join('\\s+')}(?![\\p{L}\\p{N}])`, 'u');
+  return (tags) => tags.tagSet.has(t) || words.test(tags.searchText);
+}
+
+/** `terms` as one test of a row's tags: any of them, or with `match` 'all' every one; null when there are none. */
+function termsTest(terms, match) {
+  if (!Array.isArray(terms) || terms.length === 0) return null;
+  const tests = terms.map(termTest);
+  return match === 'all' ? (tags) => tests.every((has) => has(tags)) : (tags) => tests.some((has) => has(tags));
 }
 
 /**
  * Rows that pass the filters.
- * `q` matches every word across title, company, location, decoded URL slug, stack, position, skills and languages.
+ * `q` matches every word across title, company, location, the words of the address, stack, position, skills and languages.
  * `skills` and `langs` filter by selected/custom skills and languages (`match`: `'any'` | `'all'` within each group, combined with AND).
+ * `posted` ('week' | 'month') keeps the roles posted that recently before `today`; one with no date is not known to be.
  */
-export function filterRows(rows, companies, { fn = '', level = '', track = '', q = '', skills = [], langs = [], remote = false, match = 'any' } = {}) {
+export function filterRows(rows, companies, { fn = '', level = '', track = '', q = '', skills = [], langs = [], remote = false, match = 'any', posted = '', today = todayLocalISO() } = {}) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hasSkills = Array.isArray(skills) && skills.length > 0;
-  const hasLangs = Array.isArray(langs) && langs.length > 0;
+  const hasSkills = termsTest(skills, match);
+  const hasLangs = termsTest(langs, match);
+  const within = POSTED_WITHIN[posted];
 
   return rows.filter((r) => {
     if (fn && r[ROW.fn] !== fn) return false;
     if (level && r[ROW.level] !== level) return false;
     if (track && r[ROW.track] !== track) return false;
     if (remote && !isRemoteRow(r)) return false;
+    if (within && (daysSince(postedOn(r), today) ?? Infinity) > within) return false;
 
     const needTags = hasSkills || hasLangs || words.length > 0;
     if (!needTags) return true;
     const tags = rowTags(r);
-    if (hasSkills && !matchesTermList(r, tags, skills, match)) return false;
-    if (hasLangs && !matchesTermList(r, tags, langs, match)) return false;
+    if (hasSkills && !hasSkills(tags)) return false;
+    if (hasLangs && !hasLangs(tags)) return false;
     if (!words.length) return true;
     const companyName = (companies[r[ROW.company]]?.[0] ?? '').toLowerCase();
     return words.every((w) => tags.searchText.includes(w) || companyName.includes(w));

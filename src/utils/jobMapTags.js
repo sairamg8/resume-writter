@@ -122,6 +122,11 @@ const SPOKEN_SET = new Set(SPOKEN_LANGUAGES.map(([label]) => label));
 /** True when a language label is a spoken/human language (vs. a programming language). */
 export const isSpokenLanguage = (label) => SPOKEN_SET.has(label);
 
+const KNOWN = new Set([...PROGRAMMING_LANGUAGES, ...SPOKEN_LANGUAGES, ...SKILL_DEFS].map(([label]) => label.toLowerCase()));
+
+/** True when `term` is a label of the three lists, in any case ("go", "Go"): a role has it as a tag or does not have it. */
+export const isKnownTag = (term) => KNOWN.has(term.toLowerCase());
+
 function matchList(text, defs, out) {
   for (const [label, rx] of defs) {
     if (rx.test(text)) out.add(label);

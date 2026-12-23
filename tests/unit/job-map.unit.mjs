@@ -78,6 +78,6 @@ test('the page sits on the new shell and the cv tokens: the shared bar and phone
   assert.doesNotMatch(page, /(?:bg|text|border|ring)-(?:gray|blue)-\d/, 'an old gray-/blue- utility is left');
   assert.doesNotMatch(page, /aria-label="Back"/, 'the own bare header is gone');
   const routes = readFileSync(join(root, 'src/AppRoutes.jsx'), 'utf8');
-  assert.match(routes, /<Route path="\/job-map"\s+element=\{<JobMap auth=\{auth\} sync=\{sync\} \/>\} \/>/, 'the route passes the sync state to the bar');
+  assert.match(routes, /<Route path="\/job-map"\s+element=\{<JobMap auth=\{auth\} sync=\{sync\} store=\{store\} \/>\} \/>/, 'the route passes the sync state to the bar, and the résumés to match roles with');
   assert.doesNotMatch(routes, /import JobMap\b/, 'the page stays a lazy chunk');
 });
