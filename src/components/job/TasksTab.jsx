@@ -9,13 +9,18 @@ import { useRemoveWithUndo } from '@/hooks/useRemoveWithUndo';
 
 const DONE_PAGE_SIZE = 5;
 
+/**
+ * A job's tasks. `onChange(todos)` saves the whole list, so every edit is made on the tasks as stored at that moment
+ * (`readNow()`), not as last drawn: a task another tab has just saved stays, and one it deleted stays gone. An open
+ * text box is saved as it leaves the page (TodoItem), and it leaves too when another tab deletes or ticks its task.
+ */
 export function TasksTab({ todos, onChange, readNow }) {
   const [input, setInput] = useState('');
   const [showAllDone, setShowAllDone] = useState(false);
   const inputRef = useRef(null);
   // A delete is one click, so it offers Undo, as a job's own delete does (R4-DUX-20).
-  // `readNow()` gives the tasks as stored now, for an Undo clicked after this tab unmounted.
   const removeWithUndo = useRemoveWithUndo(todos, onChange, readNow);
+  const now = () => readNow?.() ?? todos;
 
   const pending = todos.filter(t => !t.done);
   // Newest completed first: the task just ticked never hides behind 'Show more' (J-27).
@@ -25,16 +30,19 @@ export function TasksTab({ todos, onChange, readNow }) {
 
   // A text another task has — even a done one — is added: it was ignored without a word (J-26).
   function addTodo(text) {
-    const next = withTodo(todos, text);
-    if (next === todos) return;
-    onChange(next);
+    if (!text.trim()) return;
+    onChange(withTodo(now(), text));
     setInput('');
     inputRef.current?.focus();
   }
 
-  function toggle(id) { onChange(toggleTodo(todos, id)); }
+  function change(id, edit) {
+    const list = now();
+    if (list.some(t => t.id === id)) onChange(edit(list));
+  }
+  function toggle(id) { change(id, list => toggleTodo(list, id)); }
   function remove(id) { removeWithUndo(id, 'Task deleted'); }
-  function rename(id, text) { onChange(todos.map(t => t.id === id ? { ...t, text } : t)); }
+  function rename(id, text) { change(id, list => list.map(t => t.id === id ? { ...t, text } : t)); }
 
   return (
     <div className="space-y-6">
