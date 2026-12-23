@@ -65,3 +65,33 @@ test('moving a job keeps the job the other tab saved meanwhile', () => {
   assert.deepEqual(storedIds(), ['a', 'b', 'other']);
   assert.equal(jobStore.jobsNow().find((j) => j.id === 'a').status, 'interview');
 });
+
+// The same moment, for what this tab says it did: updateJob, deleteJob and "Clear all jobs" looked the job up in this
+// tab's old list, and only the write after that took the other tab's save in.
+
+/** This tab with a job page open over [a, b], and the other tab having deleted a meanwhile (no event yet). */
+function deletedElsewhere() {
+  localStorage.setItem(KEY, saved([job('a', 'Acme'), job('b', 'Beta')]));
+  unsubscribe = jobStore.subscribe(() => {});
+  localStorage.setItem(KEY, saved([job('b', 'Beta')]));
+}
+
+test('an edit of a job the other tab has just deleted is not reported as saved', () => {
+  deletedElsewhere();
+  assert.equal(jobStore.updateJob('a', { role: 'Lead' }), false, 'before: true, and the form went to a job that was gone');
+  assert.deepEqual(storedIds(), ['b']);
+});
+
+test('deleting a job the other tab has just deleted offers no Undo that would bring it back', () => {
+  deletedElsewhere();
+  assert.equal(jobStore.deleteJob('a'), null);
+  assert.deepEqual(storedIds(), ['b']);
+});
+
+test('Clear all jobs hands Undo the job the other tab saved meanwhile too', () => {
+  twoTabs();
+  const was = jobStore.clearDemoData();
+  assert.deepEqual(storedIds(), []);
+  jobStore.restoreJobs(was);
+  assert.deepEqual(storedIds(), ['a', 'b', 'other'], 'before: the other tab\'s job was gone for good');
+});

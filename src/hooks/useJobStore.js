@@ -32,10 +32,11 @@ function addJob(data = {}) {
 /**
  * Merge `updates` into job `id` (applyEdits: a status change adds one history entry and may fill
  * the applied date; id and history are never overwritten). False — nothing written — when no job
- * has that id any more: its edit form was open while another tab deleted it (J-16).
+ * has that id any more: its edit form was open while another tab deleted it (J-16), also when that
+ * tab's save is still in flight: the job was gone, and the form said it was saved.
  */
 function updateJob(id, updates) {
-  init();
+  takeInFlight();
   const job = snapshot().jobs.find(j => j.id === id);
   if (!job) return false;
   const now = Date.now();
@@ -56,9 +57,9 @@ const stillOwner = (taken) => {
   return !owner || owner === listOwner();
 };
 
-/** Job `id` as it is and where, `{ job, index }` — what Undo needs — or null when there is none. */
+/** Job `id` as it is now and where, `{ job, index }` — what Undo needs — or null when there is none. */
 function placeOf(id) {
-  init();
+  takeInFlight();
   const index = snapshot().jobs.findIndex(j => j.id === id);
   return index < 0 ? null : { job: snapshot().jobs[index], index };
 }
@@ -157,7 +158,7 @@ function replaceJobs(jobs) {
 
 /** Remove every job ("Clear all jobs"); returns the list as it was, for restoreJobs (Undo). */
 function clearDemoData() {
-  init();
+  takeInFlight(); // a job another tab has just added goes too: Undo must have it
   const was = snapshot().jobs;
   if (was.length) {
     takenFrom.set(was, listOwner());
