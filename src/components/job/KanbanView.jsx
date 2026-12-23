@@ -12,7 +12,7 @@ import { JOB_DRAG_INSTRUCTIONS, openOnKey } from '@/utils/cardKeys';
 import { formatShortDay } from '@/utils/uiFormat';
 import { interviewWhen, nextInterview } from '@/utils/jobInterviews';
 import { isOpen } from '@/utils/jobQuery';
-import { useToday } from '@/hooks/useToday';
+import { useMinute, useToday } from '@/hooks/useToday';
 
 // Constants, not literals in the render: a new options object each time gave DndContext new sensors,
 // and every one of the board's draggable cards rendered again.
@@ -21,6 +21,17 @@ const TOUCH_DRAG = { activationConstraint: { delay: 200, tolerance: 8 } };
 
 /** Keeps a press on a control inside a card from starting the card's drag (mouse or touch). */
 const stopDrag = { onMouseDown: e => e.stopPropagation(), onTouchStart: e => e.stopPropagation() };
+
+/** The job's next interview, and the one after it once its time has passed, with the board left open. */
+function NextInterview({ job }) {
+  useMinute();
+  const interview = nextInterview(job);
+  return interview && (
+    <p className="flex items-center gap-1 text-[12px] font-medium text-ink-subtle" title={`Next interview: ${interviewWhen(interview)}`}>
+      <CalendarClock size={12} aria-hidden="true" className="shrink-0" /><span className="truncate">{interviewWhen(interview)}</span>
+    </p>
+  );
+}
 
 /**
  * A job's card face, in the tracker's look: the company (its avatar, name and posting link), the
@@ -33,8 +44,6 @@ const KanbanCard = memo(function KanbanCard({ job, onDelete, onMove, overlay = f
   const todoDone = todos.filter(t => t.done).length;
   const allDone = todos.length > 0 && todoDone === todos.length;
   const where = [job.location, job.salary].filter(Boolean).join(' · ');
-  // Worked out when the card is drawn: for a job that changed and on a new day (`day`), not for a key typed.
-  const interview = nextInterview(job);
 
   return (
     <div className={cx(
@@ -74,11 +83,7 @@ const KanbanCard = memo(function KanbanCard({ job, onDelete, onMove, overlay = f
         <p className="text-[12px] leading-4 text-ink-subtlest italic line-clamp-2">{richTextToPlain(job.notes)}</p>
       )}
 
-      {interview && (
-        <p className="flex items-center gap-1 text-[12px] font-medium text-ink-subtle" title={`Next interview: ${interviewWhen(interview)}`}>
-          <CalendarClock size={12} aria-hidden="true" className="shrink-0" /><span className="truncate">{interviewWhen(interview)}</span>
-        </p>
-      )}
+      {job.interviews?.length > 0 && <NextInterview job={job} />}
 
       {(job.appliedDate || job.deadline || job.followUpDate || job.excitement > 0 || todos.length > 0) && (
         <div className="flex flex-wrap items-center gap-2">

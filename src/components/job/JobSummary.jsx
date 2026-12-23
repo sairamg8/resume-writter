@@ -2,7 +2,7 @@ import { BellRing, Briefcase, CalendarClock, MessageSquareReply, Trophy } from '
 import { JOB_STATUSES } from '@/constants/jobs';
 import { Avatar, DatePill } from '@/components/ui';
 import { Donut } from '@/components/tracker/Charts';
-import { useToday } from '@/hooks/useToday';
+import { useMinute, useToday } from '@/hooks/useToday';
 import { interviewWhen, upcomingInterviews } from '@/utils/jobInterviews';
 import { funnelCounts, isDeadlineUpcoming, isFollowUpDue, jobStats } from '@/utils/jobQuery';
 import { StatusBadge } from './StatusBadge';
@@ -56,13 +56,29 @@ function JobRow({ job, date, kind, when, onOpen }) {
   );
 }
 
+/** The interviews of the next two weeks, each off the list once its time has passed; nothing when there are none. */
+function UpcomingInterviews({ jobs, onOpen }) {
+  useMinute();
+  const interviews = upcomingInterviews(jobs);
+  const nextOnes = interviews.slice(0, 6);
+  const more = interviews.length - nextOnes.length;
+  return nextOnes.length > 0 && (
+    <Card title="Upcoming interviews" description="Interviews of your open applications in the next 14 days.">
+      <ul className="-mx-2 flex flex-col">
+        {nextOnes.map(({ job, interview }) => <JobRow key={`${job.id} ${interview.id}`} job={job} kind={interview.kind} when={interviewWhen(interview)} onOpen={onOpen} />)}
+      </ul>
+      {more > 0 && <p className="text-[12px] text-ink-subtlest">+{more} more {more === 1 ? 'interview' : 'interviews'} ahead</p>}
+    </Card>
+  );
+}
+
 /**
  * The job search at a glance: active applications, interviews, offers and the response rate;
  * the funnel from applied to offer; where every job stands; the interviews of the next two weeks (no
  * card when there are none), the deadlines ahead and the follow-ups that are due. `onOpen(id)` opens a job.
  */
 export function JobSummary({ jobs, onOpen }) {
-  useToday(); // the interviews and deadlines ahead and the follow-ups due are read again when the day changes
+  useToday(); // the deadlines ahead and the follow-ups due are read again when the day changes
   const s = jobStats(jobs);
   const funnel = funnelCounts(jobs);
   const top = Math.max(1, funnel[0]?.count ?? 0);
@@ -75,9 +91,6 @@ export function JobSummary({ jobs, onOpen }) {
   const due = jobs.filter((j) => isFollowUpDue(j)).sort((a, b) => a.followUpDate.localeCompare(b.followUpDate));
   const followUps = due.slice(0, 6);
   const moreDue = due.length - followUps.length;
-  const interviews = upcomingInterviews(jobs);
-  const nextOnes = interviews.slice(0, 6);
-  const moreInterviews = interviews.length - nextOnes.length;
   const parts = JOB_STATUSES.map((st) => ({ id: st.id, label: st.label, value: jobs.filter((j) => j.status === st.id).length, color: st.color })).filter((p) => p.value > 0);
 
   return (
@@ -113,14 +126,7 @@ export function JobSummary({ jobs, onOpen }) {
         <Card title="Status overview" description="Where every job stands.">
           {parts.length ? <Donut parts={parts} caption="jobs" /> : <p className="text-sm text-ink-subtlest">No jobs yet.</p>}
         </Card>
-        {nextOnes.length > 0 && (
-          <Card title="Upcoming interviews" description="Interviews of your open applications in the next 14 days.">
-            <ul className="-mx-2 flex flex-col">
-              {nextOnes.map(({ job, interview }) => <JobRow key={`${job.id} ${interview.id}`} job={job} kind={interview.kind} when={interviewWhen(interview)} onOpen={onOpen} />)}
-            </ul>
-            {moreInterviews > 0 && <p className="text-[12px] text-ink-subtlest">+{moreInterviews} more {moreInterviews === 1 ? 'interview' : 'interviews'} ahead</p>}
-          </Card>
-        )}
+        <UpcomingInterviews jobs={jobs} onOpen={onOpen} />
         <Card title="Upcoming deadlines" description="Open applications with a deadline ahead.">
           {soon.length ? (
             <>

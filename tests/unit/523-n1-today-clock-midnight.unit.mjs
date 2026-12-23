@@ -8,10 +8,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createTodayClock, untilMidnight } from '../../src/utils/todayClock.js';
+import { createTodayClock, untilMidnight, untilNextMinute } from '../../src/utils/todayClock.js';
 
-/** Timers the test fires by hand, and a clock it sets. */
-function world(start = new Date(2026, 9, 10, 23, 30, 0)) {
+/** Timers the test fires by hand, and a clock it sets; `options` are the clock's own. */
+function world(start = new Date(2026, 9, 10, 23, 30, 0), options = {}) {
   let at = start;
   const due = new Map();
   let next = 1;
@@ -31,7 +31,7 @@ function world(start = new Date(2026, 9, 10, 23, 30, 0)) {
   };
   const win = page();
   const doc = page();
-  const clock = createTodayClock({ now: () => at, timers, win, doc });
+  const clock = createTodayClock({ now: () => at, timers, win, doc, ...options });
   return {
     clock, win, doc, timers: { get delays() { return [...due.values()].map((t) => t.ms); }, fire: () => { const fns = [...due.values()].map((t) => t.fn); due.clear(); fns.forEach((fn) => fn()); } },
     set: (d) => { at = d; },
@@ -99,6 +99,17 @@ test('the day length across a daylight-saving change is the real one (23 or 25 h
     assert.deepEqual([midnight.getHours(), midnight.getMinutes()], [0, 0], `${day.toString()} -> ${midnight.toString()}`);
     assert.equal(midnight.getDate(), new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getDate());
   }
+});
+
+test('told by the minute, the clock waits for the next full one and reads which it is', () => {
+  const w = world(new Date(2026, 9, 10, 10, 30, 20), { until: untilNextMinute, read: (t) => t.getMinutes() });
+  const told = [];
+  w.clock.subscribe(() => told.push(w.clock.today()));
+  assert.deepEqual(w.timers.delays, [40 * 1000 + 500]);
+  w.set(new Date(2026, 9, 10, 10, 31, 0, 500));
+  w.timers.fire();
+  assert.deepEqual(told, [31]);
+  assert.deepEqual(w.timers.delays, [60 * 1000], 'and the one after is awaited');
 });
 
 test('what shows day-relative words listens to the clock (useToday) instead of reading it once per draw', () => {

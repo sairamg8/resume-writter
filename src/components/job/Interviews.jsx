@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button, IconButton, cx } from '@/components/ui';
 import { InterviewsForm } from '@/components/job/InterviewsForm';
 import { useRemoveWithUndo } from '@/hooks/useRemoveWithUndo';
-import { useToday } from '@/hooks/useToday';
+import { useMinute } from '@/hooks/useToday';
 import { interviewWhen, isInterviewOver, sortedInterviews, withInterview } from '@/utils/jobInterviews';
 
 const NONE = [];
@@ -34,7 +34,7 @@ function InterviewRow({ interview, editable, onEdit, onDelete }) {
  * as last drawn: another tab's interview stays.
  */
 export function Interviews({ interviews = NONE, onChange, readNow }) {
-  useToday(); // drawn again when the day changes: yesterday's interview goes quiet
+  useMinute(); // an interview goes quiet once its time has passed, with the page left open
   // The interview being edited: its id, 'new' for one being added, or null. One at a time: Add and the other rows'
   // Edit wait for its Save or Cancel, or what was typed in it would go without a word.
   const [picked, setEditing] = useState(null);
