@@ -32,7 +32,7 @@ The [pagination checks](../../tests/pdf/workday-pagination.test.mjs) inspect PDF
 | Editor control | Choice | Reason |
 |---|---|---|
 | Design → Template | Classic, single column | Keeps the section order clear in three Poppler extraction modes. |
-| Personal Info → Contact Details | Layout **Single**, Style **Bar** | Places each value on a separate line without icons. With Bar and Justify, the PDF importer lost the city in this example. |
+| Personal Info → Contact Details | Layout **Single**, Style **Bar** | Places each value on a separate line without icons. With Bar and Justify, the PDF importer lost the city in this example (fixed since). Application copies now use one line, see the [live trials](live-portal-results.md). |
 | Experience → Section Options | Order **Role / Co.**, Title **Stacked**, Show dates and Show location on | Gives each job a separate role, employer, date range and place. |
 | Group roles by company | Off | Repeat the employer for promotions. A grouped job lost its employer association in one reader. |
 | Education | Stacked, with institution, degree, field of study and dates | Prevents the fields sharing one comma-separated line. |

@@ -107,7 +107,8 @@ function endTheJobs(sections) {
 export function applicationCopy(r, { workday = false } = {}) {
   const preset = { templatePreset: ATS_PROFESSIONAL };
   // plainText: no link targets in the PDF, which Workday pastes into the page's last job; typed bullets in Word.
-  const settings = { ...defaultSettings('classic', preset), ...preset, keepJobTogether: true, plainText: true };
+  // Contacts share a line: on a line of its own, SmartRecruiters missed the city.
+  const settings = { ...defaultSettings('classic', preset), ...preset, contactLayout: 'justify', keepJobTogether: true, plainText: true };
   if (r.settings?.pageSize) settings.pageSize = r.settings.pageSize;
   if (workday) settings.workday = true;
   const personal = { ...wholeAddresses(r.personal), photo: null };

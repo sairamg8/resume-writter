@@ -967,7 +967,7 @@ const labelled = (piece) => {
 };
 
 /** A header line's pieces: split at tabs (a PDF's wide gaps, Word's tab stops) and at | • · ◆ ⋅ marks. */
-const headerPieces = (text) => text.split(/\t|\s+[|•·◆⋅∙▪]\s+|\s{3,}/).map((s) => s.trim()).filter(Boolean).flatMap(labelled);
+const headerPieces = (text) => text.split(/\t|\s+[|•·◆⋅∙▪](?:\s+|$)|\s{3,}/).map((s) => s.trim()).filter(Boolean).flatMap(labelled);
 
 /**
  * A header piece without a list mark before it: contacts set as a bulleted list ("• jane@x.com", the

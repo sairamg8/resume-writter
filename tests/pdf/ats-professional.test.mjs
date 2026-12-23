@@ -26,7 +26,7 @@ it('the template is selectable and the application copy preserves content, visib
   assert.equal(picked.sections[0].settings.groupRoles, false);
   const copy = applicationCopy(cv);
   assert.equal(copy.settings.pageSize, 'LETTER');
-  assert.equal(copy.settings.contactLayout, 'single');
+  assert.equal(copy.settings.contactLayout, 'justify'); // SmartRecruiters missed a city on a line of its own
   assert.equal(copy.sections[1].settings.columns, 1);
   assert.equal(copy.sections[0].settings.titleOrder, 'role');
   assert.equal(copy.sections[0].settings.titleStyle, 'stacked');

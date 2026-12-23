@@ -25,6 +25,7 @@ A record counts as right only when title, employer, city, both months and the wh
 | SmartRecruiters | School on one line, city at the end of the degree line | The city became the school, or the school was blank | `School, City, ST` on one line |
 | SmartRecruiters | `Major:` label on the field of study | The label stayed in the value, and one major lost a word | No labels in Education |
 | Lever | Two bare addresses on two lines | LinkedIn and GitHub joined into one address | Whole `https://` addresses |
+| SmartRecruiters | Each contact on a line of its own | The personal city was missing, also with a ZIP code, a street or a country | Contacts along one line with bars |
 | Workday | PDF with link targets | The page's `mailto:`, `tel:` and web targets were pasted into its last job, whose last line was lost | The PDF prints addresses as text alone |
 | Workday | Word file with list bullets | Every bullet read as `1.` | Bullets typed as text |
 | Workday | `Tech: a, b, c` as the last line of the last job | The line was dropped | That line prints as a list item |
@@ -38,6 +39,7 @@ Workday kept `•`, `◦`, `▪`, `○` and `■` when typed. Its `1.` came from
 - Workday returned no certificates and no website addresses for any file, and picked skills from its own list.
 - Workday's Degree and Field of Study are lists each employer defines. A degree missing from the list stays empty.
 - Lever read the GitHub address but left its GitHub and website boxes empty.
+- SmartRecruiters puts degree and field of study together in Major for every wording tried, and returns no web address.
 - Greenhouse attaches the file and fills nothing from it on the board tested.
 
 Check those fields by hand before submitting.

@@ -41,6 +41,22 @@ it('prints whole addresses as text alone in the PDF, and keeps them as links in 
   }
 });
 
+it('prints the contacts along one line, and imports a city at the end of a wrapped one', async () => {
+  const cv = resume({ personal: { email: 'avery.quinn@example.com', phone: '+1 503 555 0142', location: 'Portland, OR' }, sections: [experience([job()])] });
+  for (const options of both) {
+    const copy = applicationCopy(cv, options);
+    const [page] = await read(await render(copy));
+    const y = (text) => page.items.find((t) => t.str.includes(text)).y;
+    assert.equal(y('avery.quinn@example.com'), y('+15035550142'));
+    assert.equal(y('Portland, OR'), y('+15035550142'));
+    assert.ok((await renderDocx(copy)).texts.some((t) => /avery\.quinn@example\.com.*\+15035550142.*Portland, OR/.test(t)));
+  }
+  const text = ['Avery Quinn', 'Engineer', 'avery.quinn@example.com | +15035550142 | Portland, OR |', 'https://linkedin.com/in/avery-quinn-example', '', 'Skills', 'Tools: Git, SQL'].join('\n');
+  const { personal, sections } = resumeFromText(text);
+  assert.equal(personal.location, 'Portland, OR');
+  assert.deepEqual(sections.map((s) => s.type), ['skills']);
+});
+
 it('types the bullets of a Word copy as text, nested and legacy ones too, and leaves other exports their lists', async () => {
   const cv = resume({
     personal: { summary: '<ul><li>Leads small teams.</li></ul>' },
