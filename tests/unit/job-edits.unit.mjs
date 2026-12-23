@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as edits from '../../src/utils/jobEdits.js';
+import { funnelCounts } from '../../src/utils/jobQuery.js';
 
 /** Tuesday 2026-09-22, 15:00 local time. */
 const NOW = new Date(2026, 8, 22, 15, 0, 0);
@@ -49,6 +50,16 @@ test('status history integrity: a change appends exactly one entry; the same sta
   // A job with no history starts one from its own status, then the change.
   const bare = applyStatusChange(job({ statusHistory: undefined }), 'applied', T);
   assert.deepEqual(bare.statusHistory.map((h) => h.status), ['saved', 'applied']);
+});
+
+test('a history behind the job\'s status gains that status before the change: the step still counts', () => {
+  const j = job({ status: 'interview', statusHistory: [{ status: 'applied', changedAt: 1000 }], updatedAt: 5000 });
+  const moved = edits.applyStatusChange(j, 'rejected', T);
+  assert.deepEqual(moved.statusHistory, [
+    { status: 'applied', changedAt: 1000 }, { status: 'interview', changedAt: 5000 }, { status: 'rejected', changedAt: T },
+  ]);
+  assert.deepEqual(funnelCounts([moved]).map((f) => f.count), [1, 1, 1, 0], 'before: only Applied, the interview was forgotten');
+  assert.deepEqual(edits.undoStatusChange(moved, j, moved, T).statusHistory, j.statusHistory, 'Undo puts the history back as it was');
 });
 
 // ── J-02: the form writes only what it edited ────────────────────────────────────────────────

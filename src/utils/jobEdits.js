@@ -34,15 +34,18 @@ export function newJobDefaults(status = 'saved', now = new Date()) {
 /**
  * `job` moved to `status` (an id or a label, statusId). The same job when it names no tracker
  * status or the job is already there; else a copy whose history gains exactly one entry — a job
- * with none starts it from its own status — with `updatedAt` now, and, when it moves past Saved
- * with no applied date, that day as the date: moving to Applied never set it (J-10).
+ * with none starts it from its own status, and one behind the job (another tool's file, an older
+ * build) gains that status first, or the step was in no count once the job left it — with
+ * `updatedAt` now, and, when it moves past Saved with no applied date, that day as the date:
+ * moving to Applied never set it (J-10).
  */
 export function applyStatusChange(job, status, now = Date.now()) {
   const id = statusId(status);
   if (!id || id === job.status) return job;
-  const history = Array.isArray(job.statusHistory) && job.statusHistory.length
-    ? job.statusHistory
-    : [{ status: job.status, changedAt: job.createdAt || now }];
+  const known = Array.isArray(job.statusHistory) ? job.statusHistory : [];
+  const history = known.at(-1)?.status === job.status
+    ? known
+    : [...known, { status: job.status, changedAt: (known.length ? job.updatedAt : job.createdAt) || now }];
   const out = { ...job, status: id, statusHistory: [...history, { status: id, changedAt: now }], updatedAt: now };
   if (hasApplied(id) && !job.appliedDate) out.appliedDate = todayLocalISO(new Date(now));
   return out;
