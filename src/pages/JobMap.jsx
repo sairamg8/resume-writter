@@ -11,6 +11,7 @@ import BottomTabBar from '@/components/BottomTabBar';
 import { Button, Chip, EmptyState, MultiSelectPopover, SearchInput, ToastProvider } from '@/components/ui';
 import { JobsNotSavedAlert } from '@/components/job/JobsNotSavedAlert';
 import { ActiveFilters } from '@/components/jobmap/ActiveFilters';
+import { CrawlNote } from '@/components/jobmap/CrawlNote';
 import { FilterSelects } from '@/components/jobmap/FilterSelects';
 import { FilterTrigger } from '@/components/jobmap/FilterTrigger';
 import { LoadFailed } from '@/components/jobmap/LoadFailed';
@@ -146,7 +147,7 @@ export function JobMapBody({ store, children, load }) {
       {phase === 'empty' && <p className="text-sm text-cv-muted">No data yet. Build it with the job-map tool (<code>node build-data.mjs</code>) and choose jobmap-data.json above.</p>}
       {meta && (
         <>
-          <p className="text-xs text-cv-muted mb-3">{companies.length} companies · crawled {meta.crawled}</p>
+          <CrawlNote companies={companies.length} crawled={meta.crawled} today={today} />
 
           {/* Search & primary skill/language pickers */}
           <div className="flex flex-wrap items-center gap-2 mb-2.5">
