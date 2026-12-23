@@ -149,3 +149,30 @@ test('R5-HUNT2: the backup\'s edited demo job replaces the untouched demo a fres
   assert.equal(kept.jobs[0].role, 'Mine');
   assert.equal(kept.skipped, 1);
 });
+
+// ── A file whose times are written as text, as most tools write them in JSON ─────────────────
+
+test('a job whose times are text keeps them: it was dated the day of the import', () => {
+  const file = [
+    { id: 'x1', company: 'Acme', role: 'Dev', createdAt: '2026-01-15T10:00:00Z', updatedAt: '2026-02-01T08:30:00Z' },
+    { company: 'Beta', role: 'PM', createdAt: '1768471200000', updatedAt: 'yesterday' },
+  ];
+  const first = mergeImport([], file, 5000);
+  assert.deepEqual(first.jobs.map((j) => [j.createdAt, j.updatedAt]), [
+    [Date.UTC(2026, 0, 15, 10), Date.UTC(2026, 1, 1, 8, 30)],
+    [1768471200000, 5000], // what names no time is still the import's
+  ]);
+  assert.equal(first.lossy, false);
+  const again = mergeImport(first.jobs, file, 6000);
+  assert.deepEqual([again.added, again.updated, again.skipped], [0, 0, 2], 'the same file again adds nothing');
+});
+
+test('jobs an earlier build dated with the import, from a file with text times, are not added a second time', () => {
+  const file = [
+    { id: 'x1', company: 'Acme', role: 'Dev', createdAt: '2026-01-15T10:00:00Z', updatedAt: '2026-02-01T08:30:00Z' },
+    { company: 'Beta', role: 'PM', createdAt: '2026-01-15T10:00:00Z' },
+  ];
+  const before = mergeImport([], file, 5000).jobs.map((j) => ({ ...j, createdAt: 5000, updatedAt: 5000 }));
+  const r = mergeImport(before, file, 6000);
+  assert.deepEqual([r.added, r.updated, r.skipped], [0, 0, 2]);
+});

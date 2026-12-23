@@ -5,6 +5,7 @@
 import { newId } from './ids.js';
 import { isUntouchedDemoJob } from './jobEdits.js';
 import { completeJob, readJob } from './normalizeJob.js';
+import { historyTime } from './jobDays.js';
 
 const isTime = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -71,7 +72,8 @@ function idsFrom(list, given, mine) {
  * empty object) is left out and makes the import `lossy`: each became a blank 'Untitled Company'
  * card, which the job form and the Overview both refuse (R5-HUNT7). `lossy` is true when an entry,
  * or a detail of one, could not be read and was left out. A job with no time of its own gets
- * `now`. The input is never changed.
+ * `now`. Times written as text, as most tools write them, are the job's, and it was dated the day of
+ * the import; they still do not say which copy is newer, as above. The input is never changed.
  */
 export function mergeImport(current, incoming, now = Date.now()) {
   const jobs = [...current];
@@ -87,8 +89,8 @@ export function mergeImport(current, incoming, now = Date.now()) {
     if (!named(kept)) { lossy = true; continue; }
     const theirs = completeJob({
       status: 'saved', todos: [], ...kept,
-      createdAt: isTime(kept.createdAt) ? kept.createdAt : now,
-      updatedAt: isTime(kept.updatedAt) ? kept.updatedAt : now,
+      createdAt: historyTime(kept.createdAt) ?? now,
+      updatedAt: historyTime(kept.updatedAt) ?? now,
     });
     const i = at.get(kept.id);
     if (i !== undefined) {
