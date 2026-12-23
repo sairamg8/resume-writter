@@ -67,7 +67,9 @@ it('the list has a Follow-up column, with a dash for a job that has none and the
   const { page, rows, cell } = await list(jobs);
   try {
     const [a, b, c] = rows();
-    assert.match(cell(a, 'Follow-up'), /Follow up tomorrow/);
+    // Its column says what the day is for: said again in every row, it pushed the row's buttons out of a laptop's window.
+    assert.match(cell(a, 'Follow-up'), /^Tomorrow/);
+    assert.doesNotMatch(cell(a, 'Follow-up'), /Follow up/);
     assert.equal(cell(b, 'Follow-up'), '—');
     assert.equal(cell(c, 'Follow-up'), 'next week');
   } finally { await page.view.unmount(); }

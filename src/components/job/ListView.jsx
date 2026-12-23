@@ -52,7 +52,7 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
 
   return (
     <div className="overflow-x-auto rounded-cv-card border border-cv-hairline bg-cv-surface">
-      <table className="w-full min-w-[66rem] text-sm">
+      <table className="w-full min-w-[60rem] text-sm">
         <thead>
           <tr className="border-b-2 border-cv-hairline">
             {COLS.map(col => (
@@ -137,7 +137,7 @@ export function ListView({ jobs, resumes, onNavigate, onDelete, filtering = fals
                 <td className="px-3 text-[13px] whitespace-nowrap text-ink-subtle">
                   {/* A date no calendar has (an imported 'next week') draws no pill: it is shown as written, as a deadline is. */}
                   {parseISODay(job.followUpDate)
-                    ? <DatePill value={job.followUpDate} prefix="Follow up" done={!isOpen(job)} size="sm" />
+                    ? <DatePill value={job.followUpDate} done={!isOpen(job)} size="sm" />
                     : job.followUpDate || <span className="text-ink-subtlest">—</span>}
                 </td>
                 <td className="px-3 text-[13px] text-ink-subtle">
