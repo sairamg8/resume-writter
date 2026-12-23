@@ -15,7 +15,7 @@
 
 ### Next action
 
-1. Commit `a83917a3` is green and ready to merge. Only documentation follows it.
+1. Merge `origin/master` into this branch first. Master gained 108 commits after this branch started and was at `751d846a` on 2026-12-23. A trial merge showed one conflict, in this file: keep both checkpoints. Then run the full gate on the merged commit, because `a83917a3` was green without those commits.
 2. Ask the owner for two decisions. Merge to master: it deploys the site, so first save the old master as a `backup/` branch. Make the labelled Workday format the default of ATS Professional: it is the only copy that Workday and SmartRecruiters read whole.
 3. On the next fresh Workday application, look at the phone. Its form refused a number typed with `+91` and took the ten digits with the country chosen. If the upload fills in the refused form, change the phone in the Workday copy.
 4. Not tested yet: Oracle Recruiting, SAP SuccessFactors, the MyGreenhouse autofill and iCIMS. The first three need the owner's sign-in. Career sites on `icims.com` do not open on the owner's network, whose name server returns no address for them.
