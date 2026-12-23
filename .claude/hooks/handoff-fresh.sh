@@ -4,7 +4,7 @@
 # means a cold start would miss what happened, so the turn is sent back to update and push it.
 # (The environment's own stop hook already refuses uncommitted or unpushed work.)
 input=$(cat)
-[ "$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null)" = "true" ] && exit 0
+printf '%s' "$input" | grep -qE '"stop_hook_active"[[:space:]]*:[[:space:]]*true' && exit 0
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
 git rev-parse --git-dir > /dev/null 2>&1 || exit 0
 # A cluster session (branch claude/wf-*) never edits docs/tracking/ (CLUSTER-PROTOCOL.md): the coordinator does.
