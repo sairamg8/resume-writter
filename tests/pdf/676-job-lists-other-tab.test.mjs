@@ -83,6 +83,19 @@ for (const [what, edit, left] of EDITS) {
   });
 }
 
+it('a task another tab has just ticked stays ticked when it is ticked here', async () => {
+  const page = await jobPage();
+  try {
+    page.otherTab({ todos: [{ ...EMAIL, done: true, completedAt: 5 }, BOOK] });
+    page.tick(EMAIL.text);
+    assert.deepEqual(page.tasks(), [`✓ ${EMAIL.text}`, BOOK.text], 'before: the click unticked it');
+    page.tick(EMAIL.text);
+    assert.deepEqual(page.tasks(), [EMAIL.text, BOOK.text], 'drawn ticked now, the next click unticks it');
+  } finally {
+    await page.close();
+  }
+});
+
 it('deleting an interview keeps the one another tab has just added', async () => {
   const page = await jobPage();
   try {

@@ -40,7 +40,10 @@ export function TasksTab({ todos, onChange, readNow }) {
     const list = now();
     if (list.some(t => t.id === id)) onChange(edit(list));
   }
-  function toggle(id) { change(id, list => toggleTodo(list, id)); }
+  // To what the click meant: a task another tab has just ticked, not drawn so here yet, was unticked by a tick here.
+  function toggle({ id, done: was }) {
+    change(id, list => (list.some(t => t.id === id && Boolean(t.done) === Boolean(was)) ? toggleTodo(list, id) : list));
+  }
   function remove(id) { removeWithUndo(id, 'Task deleted'); }
   function rename(id, text) { change(id, list => list.map(t => t.id === id ? { ...t, text } : t)); }
 
@@ -109,7 +112,7 @@ export function TasksTab({ todos, onChange, readNow }) {
               <TodoItem
                 key={t.id}
                 todo={t}
-                onToggle={() => toggle(t.id)}
+                onToggle={() => toggle(t)}
                 onDelete={() => remove(t.id)}
                 onRename={text => rename(t.id, text)}
               />
@@ -129,7 +132,7 @@ export function TasksTab({ todos, onChange, readNow }) {
               <TodoItem
                 key={t.id}
                 todo={t}
-                onToggle={() => toggle(t.id)}
+                onToggle={() => toggle(t)}
                 onDelete={() => remove(t.id)}
                 onRename={text => rename(t.id, text)}
               />

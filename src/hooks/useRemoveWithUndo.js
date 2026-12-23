@@ -12,7 +12,7 @@ import { useToast } from '@/components/ui/Toast';
  * another component before Undo is clicked (an issue's checklist is unmounted when its last item
  * goes, or when the issue view closes): the component that did the delete then last rendered a
  * stale list, and Undo would write it back over the items added or ticked since. The delete itself
- * is made on it too: an item another tab has just saved, not drawn here yet, stays.
+ * is made on it too: a job's task another tab has just saved, not drawn here yet, stays (jobNow).
  */
 export function useRemoveWithUndo(items, onChange, readNow) {
   const { toast } = useToast();
