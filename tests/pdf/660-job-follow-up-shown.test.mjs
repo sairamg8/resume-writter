@@ -50,6 +50,14 @@ it('a passed follow-up is overdue on an open job\'s card, and only a date on a c
   } finally { await closed.view.unmount(); }
 });
 
+it('a card with a late deadline and a late follow-up says which is which', async () => {
+  const page = await board({ ...quiet, deadline: dayFromToday(-3), followUpDate: dayFromToday(-4) });
+  try {
+    assert.match(page.text(), /Follow up 4d overdue/, 'before: "3d overdue" and "4d overdue", and nothing said of what');
+    assert.doesNotMatch(page.text(), /Follow up 3d overdue/, 'the deadline is not called one');
+  } finally { await page.view.unmount(); }
+});
+
 it('the list has a Follow-up column, with a dash for a job that has none and the text of a date it cannot read', async () => {
   const jobs = [
     { ...quiet, id: 'a', company: 'Acme', followUpDate: dayFromToday(1), updatedAt: 3 },

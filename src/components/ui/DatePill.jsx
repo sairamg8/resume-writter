@@ -6,9 +6,9 @@ import { TONE_CLASSES } from './Badge.jsx';
 import { FOCUS_RING } from './Button.jsx';
 import { cx } from './compose.js';
 
-/** The pill's words: "Due today", "Due Sep 24"; an overdue day says so on its own ("3d overdue"). */
+/** The pill's words: "Due today", "Due Sep 24", "Follow up 3d overdue". */
 function pillText(info, prefix) {
-  if (!prefix || info.label.endsWith('overdue')) return info.label;
+  if (!prefix) return info.label;
   if (/^(Today|Tomorrow|Yesterday)$/.test(info.label)) return `${prefix} ${info.label.toLowerCase()}`;
   return `${prefix} ${info.label}`;
 }
