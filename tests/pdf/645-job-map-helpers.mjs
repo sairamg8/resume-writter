@@ -2,7 +2,7 @@
 // components over tests/pdf/fake-dom.mjs, loaded through Vite, with a stand-in for its Firestore calls
 // (utils/jobMapIo.js) and memory storage. The companies and roles are made up.
 import { createElement as h } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { loadModule } from './harness.mjs';
 import { mount, elements, reactProps } from './fake-dom.mjs';
 import { patchFakeDom } from '../unit/ui-dom-harness.mjs';
@@ -67,7 +67,7 @@ export const stale = () => Object.assign(new Error('a chunk of the build is gone
 /**
  * Mounts the page's content over `io`. `resumes`: the résumés of the store; `jobs`: the tracker's saved jobs;
  * `keep`: the tab's sessionStorage from an earlier mount (a reload, or Back). `text()` is the page with its
- * portals; `button(text)` the first button whose text starts so; `cards()` the titles listed.
+ * portals; `button(text)` the first button whose text starts so; `cards()` the titles listed; `path()` the address.
  */
 export async function openPage(io, { resumes = [], jobs = [], keep } = {}) {
   patchFakeDom();
@@ -80,13 +80,16 @@ export async function openPage(io, { resumes = [], jobs = [], keep } = {}) {
   _resetJobStoreForTest();
   const store = { appState: { resumes } };
   const load = () => Promise.resolve(io);
-  const App = () => h(MemoryRouter, { initialEntries: ['/job-map'] }, h(ToastProvider, null, h(JobMapBody, { store, load })));
+  let path = '';
+  const Where = () => { path = useLocation().pathname; return null; };
+  const App = () => h(MemoryRouter, { initialEntries: ['/job-map'] }, h(Where), h(ToastProvider, null, h(JobMapBody, { store, load })));
   const view = mount(App, {});
   const session = sessionStorage;
   await settle();
   const all = () => [...elements(view.document.body)];
   const page = {
     view, session, all,
+    path: () => path,
     text: () => view.document.body.textContent,
     button: (text) => all().find((el) => el.tagName === 'BUTTON' && el.textContent.trim().startsWith(text)),
     select: (label) => all().find((el) => el.tagName === 'SELECT' && el.getAttribute('aria-label') === label),
