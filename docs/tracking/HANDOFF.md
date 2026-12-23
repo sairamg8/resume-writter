@@ -6,10 +6,11 @@
 
 ### Current state
 
-- Branch `feat/ats-live-parsing`, worktree `.claude/worktrees/ats-live-parsing`, started from master `bc51b3a4`, pushed. Last code commit `e3c3b851`. **Not merged, not deployed.**
+- Branch `feat/ats-live-parsing`, worktree `.claude/worktrees/ats-live-parsing`, started from master `bc51b3a4`, pushed. Last app commit `e3c3b851`. **Not merged, not deployed.**
 - `a1146fe4` and `5e2ff1a4` lay out both application copies the way the live parsers read them. The rules are in [applicationCopy.js](../../src/utils/applicationCopy.js), and the portal result behind each rule is in [live-portal-results.md](../ats/live-portal-results.md). `b0ecaed5` corrects the export checker, which compared web addresses with and without their scheme.
 - `85c527f7` narrows the importer change of `5e2ff1a4`: a closing bar is dropped only from a contact line that wraps into another contact line. The wider rule also changed name lines, which the seeded comparisons with the old reader caught.
 - `e3c3b851` adds three rules, each from a live trial that compared every word: the summary prints under its own heading, the skills are called Technical Skills when the last job ends in a labelled list, and the PDF of an application copy has no page header.
+- `b88cc972` repairs the Stop hook `.claude/hooks/handoff-fresh.sh`: it needed `jq`, and on a machine without it the handoff reminder came back on every stop. The fail-first input of CI undoes only `src/` and `vite.config.js`, so the old and the new script were run side by side instead. The new test runs in [51334043231](https://github.com/sairamg8/resume-writter/actions/runs/51334043231).
 - Live, with the Workday format: seven files of one history in five wordings read word for word on Workday's own careers site (five PDF, two Word), and two on SmartRecruiters (one PDF, one Word). Lever and Ashby fill the contact fields. Greenhouse attaches the file and fills nothing from it.
 - CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green, 18 of 18 jobs, on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). It is green again, 18 of 18, on `a83917a3`, which holds the last code commit ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)).
 
