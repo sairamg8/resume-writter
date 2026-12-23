@@ -92,8 +92,8 @@ export function applyEdits(job, updates, now = Date.now()) {
   // Nothing new — the current pipeline step clicked, a form saved unchanged — is not an edit: a
   // fresh updatedAt put the job first in "last updated" and made a backup of it look older.
   if (!changed && (!status || status === job.status)) return job;
-  out.updatedAt = now;
-  return status ? applyStatusChange(out, status, now) : out;
+  // The time last: a step the history lacks is dated by the job's last save, which `out` still carries.
+  return { ...(status ? applyStatusChange(out, status, now) : out), updatedAt: now };
 }
 
 /**

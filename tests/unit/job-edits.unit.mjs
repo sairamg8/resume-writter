@@ -62,6 +62,13 @@ test('a history behind the job\'s status gains that status before the change: th
   assert.deepEqual(edits.undoStatusChange(moved, j, moved, T).statusHistory, j.statusHistory, 'Undo puts the history back as it was');
 });
 
+test('moved by an edit, as the board and the job page move one, the step it lacked is dated by the last save before it', () => {
+  const j = job({ status: 'interview', statusHistory: [{ status: 'applied', changedAt: 1000 }], updatedAt: 5000 });
+  const moved = edits.applyEdits(j, { status: 'rejected', notes: '<p>No</p>' }, T);
+  assert.deepEqual(moved.statusHistory.map((h) => h.changedAt), [1000, 5000, T], 'before: the interview at the minute of the rejection');
+  assert.equal(moved.updatedAt, T);
+});
+
 // ── J-02: the form writes only what it edited ────────────────────────────────────────────────
 
 test('J-02: formPatch returns the edited form fields only — never todos, history, id or an unedited status', () => {
