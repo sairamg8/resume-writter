@@ -6,22 +6,23 @@
 
 ### Current state
 
-- Branch `feat/ats-live-parsing`, worktree `.claude/worktrees/ats-live-parsing`, started from master `bc51b3a4`, pushed. Last code commit `85c527f7`. **Not merged, not deployed.**
+- Branch `feat/ats-live-parsing`, worktree `.claude/worktrees/ats-live-parsing`, started from master `bc51b3a4`, pushed. Last code commit `e3c3b851`. **Not merged, not deployed.**
 - `a1146fe4` and `5e2ff1a4` lay out both application copies the way the live parsers read them. The rules are in [applicationCopy.js](../../src/utils/applicationCopy.js), and the portal result behind each rule is in [live-portal-results.md](../ats/live-portal-results.md). `b0ecaed5` corrects the export checker, which compared web addresses with and without their scheme.
 - `85c527f7` narrows the importer change of `5e2ff1a4`: a closing bar is dropped only from a contact line that wraps into another contact line. The wider rule also changed name lines, which the seeded comparisons with the old reader caught.
-- Live, with the Workday format: Workday's own careers site and SmartRecruiters each read 6 of 6 jobs whole, from PDF and Word. Lever and Ashby fill the contact fields. Greenhouse attaches the file and fills nothing from it.
-- CI: fail-first is green for each code commit ([51316808702](https://github.com/sairamg8/resume-writter/actions/runs/51316808702), red as a whole only for the export checker that `b0ecaed5` corrects, [51317811822](https://github.com/sairamg8/resume-writter/actions/runs/51317811822), [51320527660](https://github.com/sairamg8/resume-writter/actions/runs/51320527660)). The full gate on `b0ecaed5` was red in three suites, all from the importer rule that `85c527f7` corrects. The [full gate on `85c527f7`](https://github.com/sairamg8/resume-writter/actions/runs/51320503447) was still running when this was written: 12 jobs green, none red.
+- `e3c3b851` adds three rules, each from a live trial that compared every word: the summary prints under its own heading, the skills are called Technical Skills when the last job ends in a labelled list, and the PDF of an application copy has no page header.
+- Live, with the Workday format: seven files of one history in five wordings read word for word on Workday's own careers site (five PDF, two Word), and two on SmartRecruiters (one PDF, one Word). Lever and Ashby fill the contact fields. Greenhouse attaches the file and fills nothing from it.
+- CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). On `a83917a3`, which holds the last code commit, it had 17 of 18 jobs green and one browser job still running when this was written ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)).
 
 ### Next action
 
-1. Read the full gate: `gh run view 51320503447 --json status,conclusion,jobs`. Fix anything red on the branch, with a fail-first run.
+1. Read the full gate on `a83917a3`: `gh run view 51329443439 --json status,conclusion,jobs`. Fix anything red on the branch, with a fail-first run. Only documentation follows that commit.
 2. When it is green, ask the owner for two decisions. Merge to master: it deploys the site, so first save the old master as a `backup/` branch. Make the labelled Workday format the default of ATS Professional: it is the only copy that Workday and SmartRecruiters read whole.
 3. On the next fresh Workday application, look at the phone. Its form refused a number typed with `+91` and took the ten digits with the country chosen. If the upload fills in the refused form, change the phone in the Workday copy.
 4. Not tested yet: Oracle Recruiting, SAP SuccessFactors, the MyGreenhouse autofill and iCIMS. The first three need the owner's sign-in. Career sites on `icims.com` do not open on the owner's network, whose name server returns no address for them.
 
 ### Rules a cold start needs
 
-- Never submit an application without the owner's yes for that one job. The owner types every password and emailed code and ticks every consent box.
+- Submitting an application needs the owner's yes in chat. Ask once for a whole batch, not job by job (owner, 2026-12-23), and answer the forms from known facts. The owner types every password and emailed code.
 - The owner's real applications are tracked in `private/applications/STATUS.md` of the main checkout, which Git ignores. Never copy employers, résumé text or contact details from there into this repository, CI or a report.
 - Do not send scripted searches to Workday career sites: they answer with a bot check. Use their normal pages in the browser.
 - Tests run on GitHub Actions only.
