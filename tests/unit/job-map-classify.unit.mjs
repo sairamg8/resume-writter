@@ -42,6 +42,32 @@ test('function: a recruiter is HR whatever they hire for, and a look-alike word 
   });
 });
 
+test('function: a seller and a product manager are that, whatever they sell or build', () => {
+  check('fn', {
+    sales: ['Enterprise Account Executive, Legal', 'Account Executive, Billing', 'Account Executive, Fraud & Risk', 'Technical Account Manager Architect', 'Key Account Manager (Talent Pool)'],
+    product: ['Senior Product Manager, Compliance', 'Senior Software Product Manager', 'Product Owner, Data Governance', 'Product Manager, Developer Experience'],
+    hr: ['Recruiter, Account Executive Hiring'],
+    marketing: ['Product Marketing Manager'],
+  });
+});
+
+test('function: who runs products, programs or projects is in product, however the title puts it', () => {
+  check('fn', {
+    product: ['Director of Product Management, Security', 'Product Management Intern', 'Head of Product', 'VP, Product', 'VP of Product, Cloud', 'Chief Product Officer', 'Senior Product Director', 'Senior Manager, Program Management', 'Project Management Specialist'],
+    marketing: ['Director of Product Marketing'],
+    engineering: ['Head of Product Engineering'],
+    other: ['Director of Product Security'],
+  });
+});
+
+test('function: an AI trainer is no data role, a member of technical staff is an engineer unless the title says more', () => {
+  check('fn', {
+    other: ['Hindi Language Specialist - Freelance AI Trainer Project', 'AI Training Generalist', 'AI Tutor'],
+    engineering: ['Member of Technical Staff', 'Sr. Member of Technical Staff - Platform', 'AI Training Infrastructure Engineer'],
+    data: ['Member of Technical Staff (Data Scientist)', 'Member of Technical Staff (AI Researcher)'],
+  });
+});
+
 // ---- level ------------------------------------------------------------------------------------------------------
 
 test('level: directors, vice presidents, heads and officers are above staff, whatever stands before the word', () => {

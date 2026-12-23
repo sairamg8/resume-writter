@@ -155,22 +155,27 @@ const NOISE = /\b(intern|recruit|sales|marketing|designer|analyst|support|qa\b|s
 const FUNCTIONS = [
   // a recruiter is HR whatever they hire for: "Engineering Recruiter", "Recruiter, Machine Learning"
   ['hr', /\b(recruiters?|talent acquisition|talent (partner|sourcer|scout)|sourcer|recruit(ing|ment) (coordinator|manager|partner|lead|specialist|operations))\b/i],
+  // and so are these two, whatever they sell or build: "Account Executive, Legal", "Product Manager, Compliance"
+  ['sales', /\baccount (executive|manager|director)\b/i],
+  ['product', /\bproduct (manager|owner)\b/i],
   ['compliance', /\b(aml|kyc|kyb|cft|ctf|anti[- ]?money|financial crime|fin(ancial)? crime|sanctions?|compliance|mlro|know your|conformit\w*|due diligence)\b/i],
   ['legal', /\b(legal|counsel|attorney|lawyer|paralegal|juriste|regulatory affairs|company secretary)\b/i],
   ['data', /\b(data (scientist|analyst|engineer(ing)?|science|architect|steward|governance)|(machine learning|ml) (engineer(ing)?|scientist|researcher|ops)|(analytics|bi) (engineer|developer|analyst)|quant(s|itative)?|\w*statisti\w*|business intelligence)\b/i],
   ['engineering', /\b(engineer|developer|sde|software|devops|sre|architect|programmer|qa\b|sdet|ios|android|full[- ]?stack|front[- ]?end|back[- ]?end|cyber|infosec|security analyst|sysadmin|network admin|dba|technical lead|tech lead|engineering (manager|lead|leader|director|intern)|(head|director|vp|vice president|manager) ?(of|,)? (\w+ )?engineering|(systems?|network|database|linux|cloud|it|salesforce)[ -]administrator)\b/i],
   ['design', /\b(designer|product design|ux|ui\/ux|creative director|illustrator|art director|brand design)\b/i],
-  ['product', /\b(product (manager|owner|lead|analyst)|program(me)? manager|project manager|project coordinator|scrum|business analyst|delivery manager|pmo|transformation)\b/i],
+  ['product', /\b(product (lead|director|analyst)|(product|program(me)?|project) management|(head|director|vp|vice president|chief)(,| -| of)? product( officer)?(?! \w)|program(me)? manager|project manager|project coordinator|scrum|business analyst|delivery manager|pmo|transformation)\b/i],
   ['risk', /\b(risk|credit (analyst|officer|manager)|audit|auditor|internal control|controls?|fraud|assurance|underwrit\w*|actuar\w*|claims)\b/i],
   ['finance', /\b(financ(?!ial services)\w*|account(ant|ing)|accounts? (payable|receivable)|treasury|controller|tax|payroll|fp&a|billing|bookkeep\w*|investor relations|equity research|analyst.*(bank|invest)|investment|trader|trading|portfolio|asset manage\w*|wealth)\b/i],
   ['hr', /\b(recruit\w*|talent|human resources|\bhr\b|people (partner|operations|business)|learning and development|l&d|compensation|benefits|onboarding|employer brand)\b/i],
-  ['sales', /\b(sales|account (executive|manager|director)|business development|relationship manager|customer success|partnerships?|bd\b|client (partner|advisor|manager)|pre-?sales|solutions consultant|banker)\b/i],
+  ['sales', /\b(sales|business development|relationship manager|customer success|partnerships?|bd\b|client (partner|advisor|manager)|pre-?sales|solutions consultant|banker)\b/i],
   ['marketing', /\b(market(ing|er|eer)|brand|content|seo|communications?|\bpr\b|social media|community manager|growth|copywriter|campaign)\b/i],
   ['support', /\b(support|service desk|customer (service|care|experience)|helpdesk|help desk|contact cent(er|re)|call cent(er|re)|agent)\b/i],
   ['ops', /\b(operations?|logistics|supply chain|procurement|facilities|administrat\w*|assistant|coordinator|warehouse|driver|technician|office manager|executive assistant|back office|middle office|settlement|processing)\b/i],
-  // a word on its own says what the role works on, not what it is ("Account Executive, AI"), so these come last
+  // a word on its own says what the role works on, not what it is ("Account Executive, AI"), so these come last; an "AI Trainer" can be
+  // anyone who writes or checks answers for a model ("Hindi Language Specialist - Freelance AI Trainer")
   ['engineering', /\bengineering\b/i],
-  ['data', /\b(analytics|machine learning|ml|ai|bi)\b/i],
+  ['data', /\b(analytics|machine learning|ml|ai(?! (trainer|training|tutor))|bi)\b/i],
+  ['engineering', /\btechnical staff\b/i],
 ];
 export const FUNCTION_LABELS = { compliance: 'Compliance / AML / KYC', legal: 'Legal', data: 'Data & analytics', engineering: 'Engineering', design: 'Design', product: 'Product & projects', risk: 'Risk, audit & insurance', finance: 'Finance & banking', hr: 'HR & recruiting', sales: 'Sales & business development', marketing: 'Marketing & comms', support: 'Customer support', ops: 'Operations & admin', other: 'Other' };
 const functionOf = (t) => FUNCTIONS.find(([, rx]) => rx.test(t))?.[0] ?? 'other';
