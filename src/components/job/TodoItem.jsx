@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { CheckSquare, Square, X } from 'lucide-react';
 import { isImeKey } from '@/components/ui/compose';
+import { useCommitOnUnmount } from '@/components/job/Field';
 
 /** A touch screen: nothing hovers, and a double tap is not a double click there (iOS Safari sends none to a plain span). */
 const touchOnly = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches;
@@ -13,21 +14,27 @@ export function TodoItem({ todo, onToggle, onDelete, onRename }) {
   // untouched box does not put it back over another tab's or a sync's newer rename
   // (R5-HUNT9-TASK-EDIT-STALE-WRITEBACK; as job/Field.jsx, R5-JOB-07).
   const opened = useRef(todo.text);
+  // An edit still to be saved: one commit (or Escape) ends it, whatever comes after it (as job/Field.jsx).
+  const pending = useRef(false);
 
   useEffect(() => { if (editing) ref.current?.focus(); }, [editing]);
 
   function startEdit() {
+    pending.current = true;
     opened.current = todo.text;
     setDraft(todo.text);
     setEditing(true);
   }
 
   function commit() {
+    if (!pending.current) return;
+    pending.current = false;
     setEditing(false);
     const t = draft.trim();
     if (t && t !== opened.current.trim() && t !== todo.text) onRename(t);
     else setDraft(todo.text);
   }
+  useCommitOnUnmount(commit);
 
   return (
     <div className={`flex items-start gap-3 group px-4 py-3 rounded-cv-control border transition-all ${
@@ -49,7 +56,7 @@ export function TodoItem({ todo, onToggle, onDelete, onRename }) {
           onBlur={commit}
           onKeyDown={e => {
             if (e.key === 'Enter' && !isImeKey(e)) commit();
-            if (e.key === 'Escape' && !isImeKey(e)) { setDraft(todo.text); setEditing(false); }
+            if (e.key === 'Escape' && !isImeKey(e)) { pending.current = false; setDraft(todo.text); setEditing(false); }
           }}
           // 16 px on touch screens: iOS Safari zooms the page into any smaller field it focuses (J-38).
           className="flex-1 text-sm pointer-coarse:text-base bg-transparent focus:outline-none border-b border-cv-brand-soft-border pb-0.5"

@@ -7,6 +7,7 @@ import { Avatar, Button, DatePill, EmptyState, IconButton, Menu, ProgressBar, Ta
 import { tabClass } from '@/components/ui/Tabs.jsx';
 import { PageHeader } from '@/components/shell';
 import { StatusMenu } from '@/components/tracker/Lozenge';
+import { Excitement } from '@/components/job/Excitement';
 import { TasksTab } from '@/components/job/TasksTab';
 import { OverviewTab } from '@/components/job/OverviewTab';
 import { NotesTab } from '@/components/job/NotesTab';
@@ -27,6 +28,20 @@ const nameIn = (list, id) => list.find((x) => x.id === id)?.label ?? '';
 /** A day's pill; a day no pill can read (an imported 'next week') as it is written, not a blank row. */
 const dayOf = (value, pill) => value && (parseISODay(value) ? pill : value);
 
+/**
+ * The tasks a write on them leaves. `next` is the whole list, made from the one `drawn`: when the tasks stored `now`
+ * are others by then, an edit of a task (the same tasks, one changed) is put on those, and a task that is gone stays
+ * gone. A task's open text box is saved as it leaves the page (TodoItem), and it leaves too when another tab deletes
+ * or ticks that task: the list drawn before then brought the task back.
+ */
+function editedTasks(drawn, next, now) {
+  const sameTasks = next.length === drawn.length && next.every((t, i) => t.id === drawn[i].id);
+  if (!now || now === drawn || !sameTasks) return next;
+  const texts = new Map(next.filter((t, i) => t.text !== drawn[i].text).map((t) => [t.id, t.text]));
+  if (!texts.size) return next;
+  return now.some((t) => texts.has(t.id)) ? now.map((t) => (texts.has(t.id) ? { ...t, text: texts.get(t.id) } : t)) : now;
+}
+
 /** One row of the Details box: its name, and the value (or "None"). */
 function Row({ label, children }) {
   return (
@@ -41,7 +56,7 @@ function Row({ label, children }) {
  * One job, laid out like a tracker issue: the company and role with the page's actions (edit,
  * open the posting, delete), the Overview · Tasks · Notes tabs on the left, and on the right the
  * status button and the Details box (applied, deadline, follow-up, location, work mode, salary,
- * contact, source, résumé), the tasks' progress and when it was created and updated.
+ * contact, source, résumé, excitement), the tasks' progress and when it was created and updated.
  */
 export function JobDetail({ store }) {
   const { id } = useParams();
@@ -72,13 +87,16 @@ export function JobDetail({ store }) {
     const label = JOB_STATUSES.find(s => s.id === change.after.status)?.label || change.after.status;
     toast({ title: `Moved to ${label}`, action: { label: 'Undo', onClick: () => undoStatus(change) } });
   }
-  // The tasks as stored now: an Undo on a deleted task can be clicked after the Tasks tab that did
-  // the delete has gone (another tab opened, then Tasks again), and must not write back the list
-  // it last saw over the tasks added or ticked since (useRemoveWithUndo).
-  const todosNow = () => {
+  // The tasks, or the interviews, as stored now: an Undo on a deleted task can be clicked after the
+  // Tasks tab that did the delete has gone (another tab opened, then Tasks again), and must not write
+  // back the list it last saw over the tasks added or ticked since (useRemoveWithUndo). An interview
+  // is saved on them for the same reason.
+  const listNow = (key) => {
     const stored = jobsNow().find((j) => j.id === job.id);
-    return stored ? stored.todos || [] : undefined;
+    return stored ? stored[key] || [] : undefined;
   };
+  const todosNow = () => listNow('todos');
+  const interviewsNow = () => listNow('interviews');
 
   async function remove() {
     const name = job.company || 'this job';
@@ -153,12 +171,15 @@ export function JobDetail({ store }) {
       <div className="grid gap-8 px-4 py-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           {activeTab === 'overview' && (
-            <OverviewTab job={job} set={set} resumes={resumes} navigate={navigate} />
+            // Keyed by the job, as the tasks are: a Back from this job's page to another's keeps the page, and an open
+            // edit is saved into the job it was typed on.
+            <OverviewTab key={job.id} job={job} set={set} resumes={resumes} navigate={navigate} interviewsNow={interviewsNow} />
           )}
           {activeTab === 'tasks' && (
             <TasksTab
+              key={job.id}
               todos={todos}
-              onChange={todos => set('todos', todos)}
+              onChange={next => set('todos', editedTasks(todos, next, todosNow()))}
               readNow={todosNow}
             />
           )}
@@ -186,6 +207,7 @@ export function JobDetail({ store }) {
               <Row label="Contact">{job.contact}</Row>
               <Row label="Source">{nameIn(JOB_SOURCES, job.source)}</Row>
               <Row label="Résumé">{link.state === 'linked' ? (link.resume.name || 'Untitled') : link.state === 'deleted' ? 'Résumé deleted' : null}</Row>
+              <Excitement value={job.excitement} onChange={(v) => set('excitement', v)} />
             </div>
             {todos.length > 0 && (
               <div className="border-t border-cv-hairline px-3 py-3">
