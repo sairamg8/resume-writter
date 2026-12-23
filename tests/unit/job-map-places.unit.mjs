@@ -58,6 +58,16 @@ test('countryOf: the small towns of a feed that names no country', () => {
   check({ Halle: 'OTHER', Emmen: 'OTHER', Cham: 'OTHER', Laufenburg: 'OTHER', 'Welcome Building': 'OTHER' });
 });
 
+test('countryOf: British and Italian towns a board lists on their own, not the towns elsewhere that share the name', () => {
+  check({ Chester: 'GB', 'Stonehouse, Gloucester': 'GB', 'Ross-on-Wye': 'GB', Plymouth: 'GB', Grassobbio: 'IT', 'Reggio Emilia': 'IT', Venezia: 'IT' });
+  check({ 'Chester, PA': 'US', 'West Chester': 'OTHER', 'Plymouth, MN': 'US', 'Plymouth Meeting': 'OTHER', 'New Plymouth, nz': 'NZ', 'Peterborough, ON': 'CA', 'Taunton, MA': 'US' });
+  check({ 'Valencia, CA': 'US', 'Valencia, Spain': 'ES', 'Málaga, MA': 'ES' });
+});
+
+test('countryOf: a code between slashes is a state of the country named after it', () => {
+  check({ 'Aracaju / SE / Brazil': 'BR', 'Vitoria / ES / Brazil': 'BR', 'Mexico City / CDMX / Mexico; Salvador / BA / Brazil': 'BR', 'Paris / London': 'GB' });
+});
+
 test('countryOf: codes before a dash or in brackets', () => {
   check({ 'NL-Delft': 'NL', 'IT-Florence Lavagnini': 'IT', 'Ancarano (IT)': 'IT', 'Rennes (FR)': 'FR', 'KOHO (CAN)': 'CA', 'GB-London': 'GB', 'UK-Remote': 'GB' });
 });
