@@ -16,8 +16,8 @@ const COMPANY_CHUNK = 1500;
 /** The id a document is stored under; data uploaded before builds had names has no prefix. Same rule in tools/job-map/docs.mjs. */
 const docId = (build, id) => (build ? `${build}_${id}` : id);
 
-/** The name of a new build, from its time: "20261222T031700Z" (tools/job-map/docs.mjs buildId). */
-const buildId = (now) => now.toISOString().replace(/[-:]|\.\d+/g, '');
+/** A new build is named by its time: "20261222T031700Z". Same rule as buildId in tools/job-map/docs.mjs. */
+const buildName = (now) => now.toISOString().replace(/[-:]|\.\d+/g, '');
 
 /** What a load throws when a document of its build is gone (newer data replaced it): the page then loads the meta again. */
 export const STALE = 'jobmap/stale';
@@ -76,7 +76,7 @@ export function jobMapIoOver(fs, cloud, now = () => new Date()) {
      * the weekly upload to remove (upload.mjs).
      */
     async saveData({ meta, chunks }, onProgress = () => {}) {
-      const build = buildId(now());
+      const build = buildName(now());
       const companyChunks = Math.ceil(meta.companies.length / COMPANY_CHUNK);
       const docs = [
         ...Object.entries(chunks),

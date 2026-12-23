@@ -21,8 +21,11 @@ test('startCountry: nothing loaded or no rows at all keeps the old default, an e
 });
 
 test('the page derives its country from the data, not from a fixed IN in state', () => {
-  const page = readFileSync(new URL('../../src/pages/JobMap.jsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(page, /useState\('IN'\)/);
-  assert.match(page, /const country = picked && meta\?\.counts\?\.\[picked\] \? picked : startCountry\(meta\?\.counts\)/);
-  assert.match(page, /onChange=\{\(e\) => setPicked\(e\.target\.value\)\} aria-label="Country"/);
+  const read = (file) => readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8');
+  // The page's data, and the country it shows, live in a hook of their own; the select tells it what was picked.
+  const hook = read('hooks/useJobMapData.js');
+  assert.doesNotMatch(hook, /'IN'/);
+  assert.match(hook, /const country = picked && meta\?\.counts\?\.\[picked\] \? picked : startCountry\(meta\?\.counts\)/);
+  assert.match(read('pages/JobMap.jsx'), /<FilterSelects counts=\{meta\.counts\} country=\{country\} onCountry=\{pickCountry\}/);
+  assert.match(read('components/jobmap/FilterSelects.jsx'), /onChange=\{\(e\) => onCountry\(e\.target\.value\)\} aria-label="Country"/);
 });

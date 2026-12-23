@@ -11,6 +11,9 @@ import { KEY, MemoryStorage } from './100-r4-job-helpers.mjs';
 /** Every pending promise, effect and router transition lands. */
 export const settle = async () => { for (let i = 0; i < 20; i += 1) await new Promise((r) => { setImmediate(r); }); };
 
+/** The first input of `type` under `page`: React sets an input's type as a property, which the fake DOM shows as no attribute. */
+export const inputOf = (page, type) => page.all().find((el) => el.tagName === 'INPUT' && el.type === type);
+
 let made = 0;
 /** One role as the crawler stores it (jobMapData's ROW). `posted` given: a row with the twelfth field. */
 export function role(title, { company = 0, fn = 'engineering', track = 'other-eng', level = 'senior', location = 'Springfield', url, position = '', posted } = {}) {
@@ -96,10 +99,10 @@ export async function openPage(io, { resumes = [], jobs = [], keep } = {}) {
     click: (text) => page.fire(page.button(text), 'onClick'),
     choose: (label, value) => page.fire(page.select(label), 'onChange', { target: { value } }),
     async search(text) {
-      await page.fire(all().find((el) => el.tagName === 'INPUT' && el.getAttribute('type') === 'search'), 'onChange', { target: { value: text } });
+      await page.fire(inputOf(page, 'search'), 'onChange', { target: { value: text } });
     },
     async upload(file) {
-      await page.fire(all().find((el) => el.tagName === 'INPUT' && el.getAttribute('type') === 'file'), 'onChange', { target: { files: [file], value: 'x' } });
+      await page.fire(inputOf(page, 'file'), 'onChange', { target: { files: [file], value: 'x' } });
     },
     async close() {
       await view.unmount();

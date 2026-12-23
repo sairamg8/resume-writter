@@ -6,7 +6,7 @@ import { before, after, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, teardown } from './harness.mjs';
 import { MemoryStorage } from './100-r4-job-helpers.mjs';
-import { fakeIo, openPage, role } from './645-job-map-helpers.mjs';
+import { fakeIo, inputOf, openPage, role } from './645-job-map-helpers.mjs';
 
 before(setup);
 after(teardown);
@@ -15,21 +15,24 @@ const data = () => fakeIo({
   US: [role('Paralegal'), role('Backend Engineer'), role('Analyst')],
   DE: [role('Python Developer', { location: 'Remote' }), role('Python Trainer'), role('Paralegal')],
 });
-const searchBox = (page) => page.all().find((el) => el.tagName === 'INPUT' && el.getAttribute('type') === 'search');
 
 it('the country, the filters and the search are there again when the page opens again in the tab', async () => {
   const first = await openPage(data());
-  await first.choose('Country', 'DE');
-  await first.click('Python');
-  await first.search('dev');
-  assert.deepEqual(first.cards(), ['Python Developer']);
-  await first.close();
+  // Closed whatever happens: a page left open keeps its midnight timer, and the test process with it.
+  try {
+    await first.choose('Country', 'DE');
+    await first.click('Python');
+    await first.search('dev');
+    assert.deepEqual(first.cards(), ['Python Developer']);
+  } finally {
+    await first.close();
+  }
 
   const again = await openPage(data(), { keep: first.session });
   try {
     assert.deepEqual(again.cards(), ['Python Developer']);
     assert.match(again.text(), /Language: Python/);
-    assert.equal(searchBox(again).value ?? searchBox(again).getAttribute('value'), 'dev');
+    assert.equal(inputOf(again, 'search').value, 'dev');
     await again.click('Clear all');
     assert.equal(again.cards().length, 3, 'still the picked country');
   } finally {
