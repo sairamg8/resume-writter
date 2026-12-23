@@ -110,13 +110,13 @@ for (const kind of ['none', 'nosuchats', 'aggregator', 'workday']) {
   });
 }
 
-test('build-db: aggregator entries, Workday boards, and companies without a board are kept with 0 open roles and cost no failure', () => {
+test('build-db: Workday boards and companies without a board are kept with 0 open roles, a feed\'s company without a role is not, and none costs a failure', () => {
   const dir = buildDir({ companies: boards(3), discovered: [...idle(4, 'aggregator'), ...idle(2, 'none'), ...idle(2, 'nosuchats'), ...idle(2, 'workday')] });
   const r = run(dir, 'build-db.mjs');
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(r.stdout.startsWith('13 companies, 3 roles, 0 boards failed, 0 boards gone'), r.stdout);
+  assert.ok(r.stdout.startsWith('9 companies, 3 roles, 0 boards failed, 0 boards gone'), r.stdout);
   const db = JSON.parse(readFileSync(path.join(dir, 'db.json'), 'utf8'));
-  assert.deepEqual(db.companies.filter((c) => c.name.startsWith('Idle')).map((c) => c.open), Array(10).fill(0));
+  assert.deepEqual(db.companies.filter((c) => c.name.startsWith('Idle')).map((c) => c.open), Array(6).fill(0));
 });
 
 test('build-db: job-API rows are added after the boards and their companies counted', () => {

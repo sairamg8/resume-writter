@@ -202,6 +202,17 @@ test('a company only a feed names is listed as an aggregator company, a listed o
   assert.equal(companyOf(build({ agg: [feedRow('Stored')] }).db, 'Stored').ats, 'aggregator', 'one that comes from the stored rows too');
 });
 
+test('a company known from a feed alone goes with its last role there, unless its careers page is known', () => {
+  const known = (name) => ({ name, tier: 0, category: 'startup', hq: 'de', src: 'arbeitnow', ats: 'aggregator' });
+  const { db, stdout } = build({
+    discovered: [known('Hiring'), known('Quiet'), known('Portal'), co('Boardless', null)],
+    careers: [{ name: 'Portal', careersUrl: 'https://portal.example/careers' }],
+    feeds: { [ARBEITNOW]: { data: [listing('Hiring', 1)] } },
+  });
+  assert.deepEqual(db.companies.map((c) => [c.name, c.open]), [['Hiring', 1], ['Portal', 0], ['Boardless', 0]], 'before: Quiet too, with nothing to show');
+  assert.ok(stdout.startsWith('3 companies, 1 roles'), stdout);
+});
+
 test('fresh feed roles of a company whose board was read are left out', () => {
   const { db } = build({ companies: [co('Acme', 'acme')], boards: { acme: [role(1)] }, feeds: { [ARBEITNOW]: { data: [listing(' ACME '), listing('Newie', 2)] } } });
   assert.deepEqual(db.jobs.map((j) => j.company), ['Acme', 'Newie']);

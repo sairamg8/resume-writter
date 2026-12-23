@@ -102,6 +102,8 @@ for (const a of feeds.rows) {
   c.open += 1;
   jobs.push({ ...a, company: c.name }); // the feed may spell it "ACME": build-data.mjs finds a role's company by its listed name
 }
+// A company known from a feed alone goes with its last role there: it has no board and no careers page, so there is nothing of it to show.
+for (const [k, c] of companies) if (c.ats === 'aggregator' && !c.open && !c.careers) companies.delete(k);
 console.log(`${companies.size} companies, ${jobs.length} roles, ${failed.length} boards failed, ${gone} boards gone${gated ? `, ${gated} boards bot-gated` : ''} (workday: ${workdayOk} read, ${workdaySkipped} gated/skipped)`);
 console.log(`job APIs: ${fresh.length} roles read${Object.entries(feeds.carried).map(([src, c]) => `, ${src} gave ${c.found} (kept ${c.previous - (c.expired ?? 0)} of its ${c.previous} stored)`).join('')}`);
 const nameless = plain.filter((b) => b.open && !b.employer).length; // they go to the first company listed with them (employers.mjs)
