@@ -92,6 +92,15 @@ test('day: epoch seconds and ISO texts, anything else is no date', () => {
   for (const v of [null, undefined, '', 'yesterday', '2026-13-45', 0, {}]) assert.equal(day(v), '', String(v));
 });
 
+test('day: one still to come is no date, but for tomorrow, which is today further east', () => {
+  const ahead = (days) => new Date(Date.now() + days * 864e5);
+  for (const days of [2, 40, 400]) {
+    assert.equal(day(ahead(days).toISOString()), '', `${days} days ahead`);
+    assert.equal(day(Math.round(ahead(days) / 1000)), '', `${days} days ahead, in seconds`);
+  }
+  for (const days of [1, 0, -3]) assert.equal(day(ahead(days).toISOString()), ahead(days).toISOString().slice(0, 10), `${days} days ahead`);
+});
+
 /** A role as an earlier version stored it: ", Germany" on every place, no `seen` day. */
 const old = (location, extra = {}) => ({ company: 'Nordlicht', fn: 'other', track: 'other-eng', how: '-', level: 'unspecified', title: 'Senior Java Developer', location, url: 'https://a.example/1', country: 'DE', src: 'arbeitnow', ...extra });
 

@@ -9,11 +9,14 @@ import { classify, countryOf } from './lib.mjs';
 const strip = (h = '') => String(h ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]+>/g, ' ');
 const pages = (n, url) => Array.from({ length: n }, (_, i) => url(i));
 
-/** A feed's date as 'YYYY-MM-DD': epoch seconds, or an ISO text whose own day is kept (no time-zone shift). Anything else is ''. */
+/**
+ * A feed's date as 'YYYY-MM-DD': epoch seconds, or an ISO text whose own day is kept (no time-zone shift). Anything else is '', and so is a
+ * day still to come, which the page would call "today" (one day ahead can be another time zone's today).
+ */
 export function day(v) {
-  if (/^\d{9,10}$/.test(String(v ?? '').trim())) return new Date(Number(v) * 1000).toISOString().slice(0, 10);
-  const iso = /^(\d{4}-\d{2}-\d{2})(?!\d)/.exec(String(v ?? '').trim())?.[1] ?? '';
-  return iso && !Number.isNaN(Date.parse(iso)) ? iso : '';
+  const text = String(v ?? '').trim();
+  const iso = /^\d{9,10}$/.test(text) ? new Date(Number(text) * 1000).toISOString().slice(0, 10) : /^(\d{4}-\d{2}-\d{2})(?!\d)/.exec(text)?.[1];
+  return Date.parse(iso) <= Date.now() + 864e5 ? iso : '';
 }
 
 export const FEEDS = [
