@@ -1,4 +1,5 @@
 // Shared by crawl.mjs (batch) and jobs.mjs (single company / preset).
+export { countryOf, isoOf, EUROPE } from './places.mjs';
 /** decodeURIComponent that leaves the text alone when it has a stray "%" (a job URL like ".../100%-remote" must not stop the build). */
 export const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 export const REGIONS = {
@@ -111,92 +112,109 @@ const TAG_SKILLS = [
   ['Analytics / BI', /\b(power\s*bi|tableau|looker|business intelligence|data analyst)\b/i],
 ];
 
-/** Extracts normalized skill and language tags from title, URL slug, team and description. */
-export function extractTags(j, slug = safeDecode(j.url ?? '').replace(/[-_+]+/g, ' ')) {
-  const hay = `${j.title ?? ''} ${slug} ${j.team ?? ''} ${j.desc ?? ''}`;
+// Job boards that put the employer's own board name first in the path: "greenhouse.io/databricks/jobs/1".
+const BOARD_HOST = /(?:^|\.)(?:greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com)$/i;
+const WORKDAY_HOST = /(?:^|\.)myworkdayjobs\.com$/i;
+
+/**
+ * The words of a posting's address that describe the role: its path, decoded, with spaces for separators. The host, the
+ * query and the parts that name the employer (a job board's first part, the one after "companies", all but the last on
+ * Workday) are left out: read whole, a ".ai" site made every role a data role. '' for no address. The Job Map page reads
+ * an address by the same rule (roleWords in src/utils/jobMapData.js), which this tool cannot import.
+ */
+export function roleWords(url) {
+  let address;
+  try { address = new URL(String(url ?? '').trim()); } catch { return ''; }
+  let parts = address.pathname.split('/').filter(Boolean);
+  if (WORKDAY_HOST.test(address.hostname)) parts = parts.slice(-1);
+  else {
+    if (BOARD_HOST.test(address.hostname)) parts = parts.slice(1);
+    const at = parts.indexOf('companies');
+    if (at >= 0) parts.splice(at + 1, 1);
+  }
+  return parts.map(safeDecode).join(' ').replace(/[-_/+\s]+/g, ' ').trim();
+}
+
+/** The description without the employer's own name: "At Databricks, we ..." does not make Databricks a skill of the job. */
+function descOf({ desc, employer }) {
+  if (!desc || !employer) return desc ?? '';
+  return desc.replace(new RegExp(`(?<!\\w)${employer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\w)`, 'gi'), ' ');
+}
+
+/** Extracts normalized skill and language tags from the title, the role's words in the address, the team and the description. */
+export function extractTags(j, slug = roleWords(j.url)) {
+  const hay = `${j.title ?? ''} ${slug} ${j.team ?? ''} ${descOf(j)}`;
   const skills = TAG_SKILLS.filter(([, rx]) => rx.test(hay)).map(([label]) => label);
   const langs = TAG_LANGS.filter(([, rx]) => rx.test(hay)).map(([label]) => label);
   return { skills, langs };
 }
 const ENG = /\b(engineer|developer|sde|programmer|architect|software|swe)\b/i;
 const NOISE = /\b(intern|recruit|sales|marketing|designer|analyst|support|qa\b|sdet|data scientist|devops|sre|ios|android|manager of|director|vp\b)/i;
-const level = (t) => /\b(intern|internship|stagiaire|apprenti|apprentice|werkstudent|trainee|vie\b|graduate programme)\b/i.test(t) ? 'intern' : /\b(staff|principal|architect)\b/i.test(t) ? 'staff+' : /\b(sr|senior|lead)\b/i.test(t) ? 'senior' : /\b(sde[- ]?1|junior|associate|graduate|fresher|entry)\b/i.test(t) ? 'junior' : /\b(sde[- ]?(2|ii)|engineer ii|developer ii)\b/i.test(t) ? 'mid' : 'unspecified';
 
+// First match wins. A stem needs its ending (`\w*`): with the closing `\b` alone "recruit" never matched "Recruiter".
 const FUNCTIONS = [
-  ['compliance', /\b(aml|kyc|kyb|cft|ctf|anti[- ]?money|financial crime|fin(ancial)? crime|sanctions?|compliance|mlro|know your|conformit|due diligence)\b/i],
+  // a recruiter is HR whatever they hire for: "Engineering Recruiter", "Recruiter, Machine Learning"
+  ['hr', /\b(recruiters?|talent acquisition|talent (partner|sourcer|scout)|sourcer|recruit(ing|ment) (coordinator|manager|partner|lead|specialist|operations))\b/i],
+  ['compliance', /\b(aml|kyc|kyb|cft|ctf|anti[- ]?money|financial crime|fin(ancial)? crime|sanctions?|compliance|mlro|know your|conformit\w*|due diligence)\b/i],
   ['legal', /\b(legal|counsel|attorney|lawyer|paralegal|juriste|regulatory affairs|company secretary)\b/i],
-  ['data', /\b(data (scientist|analyst|engineer|science|architect|steward|governance)|analytics|machine learning|\bml\b|\bai\b|\bbi\b|quant|statistic|business intelligence)\b/i],
-  ['engineering', /\b(engineer|developer|sde|software|devops|sre|architect|programmer|qa\b|sdet|ios|android|full[- ]?stack|front[- ]?end|back[- ]?end|cyber|infosec|security analyst|sysadmin|network admin|dba|technical lead|tech lead)\b/i],
-  ['design', /\b(designer|ux|ui\/ux|creative director|illustrator|art director|brand design)\b/i],
+  ['data', /\b(data (scientist|analyst|engineer(ing)?|science|architect|steward|governance)|(machine learning|ml) (engineer(ing)?|scientist|researcher|ops)|(analytics|bi) (engineer|developer|analyst)|quant(s|itative)?|\w*statisti\w*|business intelligence)\b/i],
+  ['engineering', /\b(engineer|developer|sde|software|devops|sre|architect|programmer|qa\b|sdet|ios|android|full[- ]?stack|front[- ]?end|back[- ]?end|cyber|infosec|security analyst|sysadmin|network admin|dba|technical lead|tech lead|engineering (manager|lead|leader|director|intern)|(head|director|vp|vice president|manager) ?(of|,)? (\w+ )?engineering|(systems?|network|database|linux|cloud|it|salesforce)[ -]administrator)\b/i],
+  ['design', /\b(designer|product design|ux|ui\/ux|creative director|illustrator|art director|brand design)\b/i],
   ['product', /\b(product (manager|owner|lead|analyst)|program(me)? manager|project manager|project coordinator|scrum|business analyst|delivery manager|pmo|transformation)\b/i],
-  ['risk', /\b(risk|credit (analyst|officer|manager)|audit|auditor|internal control|controls?|fraud|assurance|underwrit|actuar|claims)\b/i],
-  ['finance', /\b(financ|account(ant|ing| payable| receivable)|treasury|controller|tax|payroll|fp&a|billing|bookkeep|investor relations|equity research|analyst.*(bank|invest)|investment|trader|trading|portfolio|asset manage|wealth)\b/i],
-  ['hr', /\b(recruit|talent|human resources|\bhr\b|people (partner|operations|business)|learning and development|l&d|compensation|benefits|onboarding|employer brand)\b/i],
-  ['sales', /\b(sales|account (executive|manager)|business development|relationship manager|customer success|partnership|bd\b|client (partner|advisor|manager)|pre-?sales|solutions consultant|banker)\b/i],
-  ['marketing', /\b(marketing|brand|content|seo|communications?|\bpr\b|social media|community manager|growth|copywriter|campaign)\b/i],
-  ['support', /\b(support|service desk|customer (service|care|experience)|helpdesk|help desk|contact cent|call cent|agent)\b/i],
-  ['ops', /\b(operations?|logistics|supply chain|procurement|facilities|administrat|assistant|coordinator|warehouse|driver|technician|office manager|executive assistant|back office|middle office|settlement|processing)\b/i],
+  ['risk', /\b(risk|credit (analyst|officer|manager)|audit|auditor|internal control|controls?|fraud|assurance|underwrit\w*|actuar\w*|claims)\b/i],
+  ['finance', /\b(financ(?!ial services)\w*|account(ant|ing)|accounts? (payable|receivable)|treasury|controller|tax|payroll|fp&a|billing|bookkeep\w*|investor relations|equity research|analyst.*(bank|invest)|investment|trader|trading|portfolio|asset manage\w*|wealth)\b/i],
+  ['hr', /\b(recruit\w*|talent|human resources|\bhr\b|people (partner|operations|business)|learning and development|l&d|compensation|benefits|onboarding|employer brand)\b/i],
+  ['sales', /\b(sales|account (executive|manager|director)|business development|relationship manager|customer success|partnerships?|bd\b|client (partner|advisor|manager)|pre-?sales|solutions consultant|banker)\b/i],
+  ['marketing', /\b(market(ing|er|eer)|brand|content|seo|communications?|\bpr\b|social media|community manager|growth|copywriter|campaign)\b/i],
+  ['support', /\b(support|service desk|customer (service|care|experience)|helpdesk|help desk|contact cent(er|re)|call cent(er|re)|agent)\b/i],
+  ['ops', /\b(operations?|logistics|supply chain|procurement|facilities|administrat\w*|assistant|coordinator|warehouse|driver|technician|office manager|executive assistant|back office|middle office|settlement|processing)\b/i],
+  // a word on its own says what the role works on, not what it is ("Account Executive, AI"), so these come last
+  ['engineering', /\bengineering\b/i],
+  ['data', /\b(analytics|machine learning|ml|ai|bi)\b/i],
 ];
 export const FUNCTION_LABELS = { compliance: 'Compliance / AML / KYC', legal: 'Legal', data: 'Data & analytics', engineering: 'Engineering', design: 'Design', product: 'Product & projects', risk: 'Risk, audit & insurance', finance: 'Finance & banking', hr: 'HR & recruiting', sales: 'Sales & business development', marketing: 'Marketing & comms', support: 'Customer support', ops: 'Operations & admin', other: 'Other' };
 const functionOf = (t) => FUNCTIONS.find(([, rx]) => rx.test(t))?.[0] ?? 'other';
+
+// First match wins, so "Associate Director" is a director and "Senior Associate" a senior.
+const INTERN = /\b(interns?|internship|stagiaire|apprenti|apprentice|apprenticeship|working student|werkstudent\w*|\w*praktik(um|a|ant\w*)|(berufs)?ausbildung|trainee|vie|graduate programme)\b|^\W*stage\b/i;
+const DIRECTOR = /\b(director|[aers]?vp|vice[- ]president|head of|general counsel|chief( [\w&,]+){1,4} officer)\b/i;
+const NOT_THE_JOB = /\b(assistant to|office of|chief of staff)\b.*/i; // "Executive Assistant to the VP", "Engineer, Office of the VP"
+const STAFF_FN = new Set(['engineering', 'data', 'design', 'product']); // elsewhere "Staff Nurse" is a member of staff, not a rank
+const JUNIOR = /\b(sde[- ]?1|junior|jr|jnr|associates?|graduates?|new grads?|early career|fresher|entry)\b/i;
+// "Engineer II": upper case, after a word. A lone I or V must end its phrase: "I" and "V" are also Slavic words ("PRODEJE V PRODEJNE").
+const NUMERAL = / (?:(II|III|IV)(?=$|[\s,)/:-])|(I|V)(?= ?(?:$|[,)/:(-])))/;
+const BY_NUMERAL = { I: 'junior', II: 'mid', III: 'senior', IV: 'senior', V: 'senior' };
+
+/** The level a title states; `fn` is the role's function. */
+function level(t, fn) {
+  if (INTERN.test(t)) return 'intern';
+  if (DIRECTOR.test(t.replace(NOT_THE_JOB, ''))) return 'director+';
+  if (/\b(principal|architect)\b/i.test(t)) return 'staff+';
+  if (STAFF_FN.has(fn) && /\bstaff\b/i.test(t.replace(/\b(chief of|member of technical) staff\b/gi, ''))) return 'staff+';
+  if (/\b(sr|senior|lead)\b(?! gen(eration)?\b)/i.test(t)) return 'senior';
+  const [, many, one] = NUMERAL.exec(t) ?? [];
+  if (many || one) return BY_NUMERAL[many || one];
+  if (JUNIOR.test(t)) return 'junior';
+  return /\b(sde[- ]?2|intermediate|mid[- ]level)\b/i.test(t) ? 'mid' : 'unspecified';
+}
 
 /** raw ATS job -> classified job (every role is kept; the region filter only applies when asked). */
 export function classify(j, region = 'any') {
   const loc = j.location ?? '';
   if (!(REGIONS[region].test(loc) || /^\d+ locations?$/i.test(loc) || !loc)) return null;
-  const slug = safeDecode(j.url ?? '').replace(/[-_]+/g, ' ');
+  const slug = roleWords(j.url);
   const fn = functionOf(j.title) !== 'other' ? functionOf(j.title) : functionOf(slug);
   const byTitle = TRACKS.find(([, rx]) => rx.test(j.title)) ?? TRACKS.find(([, rx]) => rx.test(slug));
   const byDesc = !byTitle && fn === 'engineering' && DESC_TRACKS.map(([t, rx]) => [t, (j.desc ?? '').match(rx)?.length ?? 0]).sort((a, b) => b[1] - a[1])[0];
   const track = byTitle ? byTitle[0] : byDesc && byDesc[1] >= 2 ? byDesc[0] : 'other-eng';
   const { skills, langs } = extractTags(j, slug);
   const { desc, ...rest } = j;
-  return { fn, track, how: byTitle ? 'title' : track === 'other-eng' ? '-' : 'jd', level: level(j.title), skills, langs, ...rest };
+  return { fn, track, how: byTitle ? 'title' : track === 'other-eng' ? '-' : 'jd', level: level(j.title ?? '', fn), skills, langs, ...rest };
 }
 
-// ISO-2 country detection from a free-text job location. Order matters (specific before generic).
-const C2 = (code, rx) => [code, new RegExp(rx, 'i')];
-const COUNTRIES = [
-  C2('IN', 'india|bengaluru|bangalore|hyderabad|pune|mumbai|gurgaon|gurugram|noida|delhi|chennai|kolkata|ahmedabad|kochi|coimbatore|lucknow|jaipur|indore|chandigarh|thiruvananthapuram'),
-  C2('CA', 'canada|toronto|vancouver|montreal|montréal|ottawa|calgary|waterloo|edmonton|, ?(ON|BC|AB|QC)\\b'),
-  C2('DE', 'germany|deutschland|berlin|munich|münchen|hamburg|frankfurt|cologne|köln|stuttgart|düsseldorf|leipzig|nuremberg'),
-  C2('GB', 'united kingdom|\\buk\\b|england|scotland|wales|london|manchester|edinburgh|glasgow|birmingham|bristol|leeds|cambridge, uk|belfast|cardiff'),
-  C2('FR', 'france|paris|lyon|marseille|toulouse|lille|nantes|bordeaux|sophia antipolis|île-de-france|ile-de-france'),
-  C2('NL', 'netherlands|nederland|amsterdam|rotterdam|utrecht|eindhoven|the hague|den haag'),
-  C2('IE', 'ireland|dublin|cork|galway|limerick'),
-  C2('ES', 'spain|españa|madrid|barcelona|valencia|seville|malaga|bilbao'),
-  C2('IT', 'italy|italia|milan|milano|rome|roma|turin|torino|bologna'),
-  C2('PT', 'portugal|lisbon|lisboa|porto'),
-  C2('PL', 'poland|polska|warsaw|krakow|kraków|wroclaw|wrocław|gdansk|poznan'),
-  C2('SE', 'sweden|stockholm|gothenburg|göteborg|malmö|malmo'),
-  C2('DK', 'denmark|copenhagen|københavn|aarhus'),
-  C2('NO', 'norway|oslo|bergen'),
-  C2('FI', 'finland|helsinki|espoo|tampere'),
-  C2('CH', 'switzerland|schweiz|suisse|zurich|zürich|geneva|genève|basel|lausanne|zug'),
-  C2('AT', 'austria|österreich|vienna|wien|graz'),
-  C2('BE', 'belgium|belgique|brussels|bruxelles|antwerp|ghent'),
-  C2('LU', 'luxembourg'),
-  C2('EE', 'estonia|tallinn'), C2('LT', 'lithuania|vilnius'), C2('LV', 'latvia|riga'),
-  C2('CZ', 'czech|prague|praha|brno'), C2('RO', 'romania|bucharest|cluj'), C2('HU', 'hungary|budapest'), C2('GR', 'greece|athens'), C2('BG', 'bulgaria|sofia'), C2('UA', 'ukraine|kyiv|kiev'), C2('RS', 'serbia|belgrade'), C2('HR', 'croatia|zagreb'),
-  C2('TR', 'turkey|türkiye|istanbul|ankara'),
-  C2('AE', 'united arab emirates|\\buae\\b|dubai|abu dhabi'), C2('SA', 'saudi|riyadh|jeddah'), C2('QA', 'qatar|doha'), C2('IL', 'israel|tel aviv|jerusalem|haifa'), C2('EG', 'egypt|cairo'),
-  C2('SG', 'singapore'), C2('MY', 'malaysia|kuala lumpur'), C2('ID', 'indonesia|jakarta'), C2('PH', 'philippines|manila|cebu'), C2('TH', 'thailand|bangkok'), C2('VN', 'vietnam|hanoi|ho chi minh'),
-  C2('JP', 'japan|tokyo|osaka'), C2('KR', 'korea|seoul'), C2('CN', 'china|beijing|shanghai|shenzhen|hong kong|guangzhou'), C2('TW', 'taiwan|taipei'),
-  C2('AU', 'australia|sydney|melbourne|brisbane|perth|canberra'), C2('NZ', 'new zealand|auckland|wellington'),
-  C2('BR', 'brazil|brasil|são paulo|sao paulo|rio de janeiro'), C2('MX', 'mexico|méxico|mexico city|guadalajara|monterrey'), C2('AR', 'argentina|buenos aires'), C2('CO', 'colombia|bogot'), C2('CL', 'chile|santiago'),
-  C2('ZA', 'south africa|johannesburg|cape town'), C2('NG', 'nigeria|lagos'), C2('KE', 'kenya|nairobi'),
-  C2('PK', 'pakistan|karachi|lahore|islamabad'), C2('BD', 'bangladesh|dhaka'), C2('LK', 'sri lanka|colombo'),
-  C2('US', '\\b(usa?|united states)\\b|, ?(AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)\\b|san francisco|new york|nyc|seattle|austin|boston|chicago|los angeles|denver|atlanta|bay area|mountain view|palo alto|sunnyvale|san jose|dallas|houston|miami|washington|philadelphia|phoenix|portland|san diego|remote.*(us|united states)'),
-];
-export const EUROPE = new Set(['GB', 'FR', 'NL', 'IE', 'ES', 'IT', 'PT', 'PL', 'SE', 'DK', 'NO', 'FI', 'CH', 'AT', 'BE', 'LU', 'EE', 'LT', 'LV', 'CZ', 'RO', 'HU', 'GR', 'BG', 'UA', 'RS', 'HR', 'DE']);
-export const countryOf = (loc = '') => {
-  if (/\b(europe|emea)\b/i.test(loc) && !COUNTRIES.some(([, rx]) => rx.test(loc))) return 'EUROPE';
-  return COUNTRIES.find(([, rx]) => rx.test(loc))?.[0] ?? (/remote|anywhere|worldwide/i.test(loc) ? 'REMOTE' : 'OTHER');
-};
-
-/** Position (what an engineering job is) from the title plus the URL slug, which on Workday often carries the real title. */
+/** Position (what an engineering job is) from the title plus the role's words in the address, which on Workday often carry the real title. */
 export function position(j) {
-  const t = `${j.title} ${safeDecode(j.url ?? '').replace(/[-_]+/g, ' ')}`;
+  const t = `${j.title} ${roleWords(j.url)}`;
   if (/full[- ]?stack/i.test(t)) return 'fullstack';
   if (/front[- ]?end|\bui\b|\bux\b|web (developer|engineer)|\breact|angular|\bvue\b|design systems?/i.test(t)) return 'frontend';
   if (/back[- ]?end|server[- ]?side|\bapi\b|\bjava\b|spring|node|golang|\bgo\b|distributed|platform|infrastructure|payments?|services?/i.test(t)) return 'backend';
