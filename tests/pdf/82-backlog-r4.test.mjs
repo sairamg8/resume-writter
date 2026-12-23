@@ -120,8 +120,8 @@ describe('R4-BRD-04: typing a year into a date field', () => {
       /** What the field shows (its controlled value). */
       shown: (label) => dom.reactProps(input(view, label)).value,
       /** One keystroke as Chrome reports it: the field's whole value so far. */
-      type: (label, value) => view.act(() => dom.reactProps(input(view, label)).onChange(harness.ev({ target: { value } }))),
-      blur: (label) => view.act(() => dom.reactProps(input(view, label)).onBlur?.(harness.ev())),
+      type: (label, value, target = {}) => view.act(() => dom.reactProps(input(view, label)).onChange(harness.ev({ target: { value, ...target } }))),
+      blur: (label, target) => view.act(() => dom.reactProps(input(view, label)).onBlur?.(harness.ev({ target }))),
     };
   }
   /** Chrome's reports while "2026" is typed into the year of 09/26. */
@@ -168,6 +168,23 @@ describe('R4-BRD-04: typing a year into a date field', () => {
       d.type('Due date', '');
       assert.equal(issueNow('i1').due, '');
       assert.equal(d.shown('Due date'), '');
+    } finally { await d.view.unmount(); }
+  });
+
+  it('a Backspace in a saved day clears nothing, and leaving the field puts the day back; emptied part by part, it clears', async () => {
+    open([project({ issues: [issue('i1', 1, 'Fix the tap', 'c1', { due: '2026-10-01' })] })]);
+    const d = details();
+    // One part taken out: the browser reports '' and says there is still text in the field.
+    const part = { value: '', validity: { badInput: true } };
+    try {
+      d.type('Due date', '', part);
+      assert.equal(issueNow('i1').due, '2026-10-01', 'before: gone at the first Backspace');
+      d.blur('Due date', part);
+      assert.equal(issueNow('i1').due, '2026-10-01');
+      assert.equal(d.shown('Due date'), '2026-10-01');
+      d.type('Due date', '', part);
+      d.blur('Due date', { value: '', validity: { badInput: false } });
+      assert.equal(issueNow('i1').due, '');
     } finally { await d.view.unmount(); }
   });
 

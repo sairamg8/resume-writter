@@ -174,7 +174,8 @@ const isWholeDay = (v) => v === '' || (isLocalISO(v) && Number(v.slice(0, 4)) >=
  * typed, Chrome and Edge report every keystroke as a day ('0002-09-26' after the first digit).
  * Handed on, the store refused it, or cleared the day already set, and the field, held to the
  * store's value, lost every segment. So what is typed stays here until it is a whole day, and
- * leaving the field with half a year typed puts the saved day back.
+ * leaving the field with half a year typed puts the saved day back. So does leaving it with a part
+ * blank: one Backspace makes it read as '', with badInput set, and that cleared the saved day.
  */
 export function DateInput({ value, onChange, label, className }) {
   const [draft, setDraft] = useState(null);
@@ -189,9 +190,13 @@ export function DateInput({ value, onChange, label, className }) {
       onChange={(e) => {
         const v = e.target.value;
         setDraft(v);
-        if (isWholeDay(v)) onChange(v);
+        if (isWholeDay(v) && !e.target.validity?.badInput) onChange(v);
       }}
-      onBlur={() => setDraft(null)}
+      onBlur={(e) => {
+        // Emptied part by part, the last parts send no change: only the field as it is left tells that from half a day.
+        if (!dropUnreadable(e) && draft === '' && value) onChange('');
+        setDraft(null);
+      }}
       className={cx(
         // 16 px on touch screens: iOS Safari zooms the page into any smaller field it focuses (R4-DPH-11).
         'h-8 w-full min-w-0 rounded-cv-control border border-transparent bg-transparent px-2 text-sm text-cv-ink transition-colors hover:bg-cv-sunken focus:border-cv-brand focus:bg-cv-surface focus:outline-none pointer-coarse:text-base',
