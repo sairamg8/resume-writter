@@ -41,3 +41,42 @@ test('function: a recruiter is HR whatever they hire for, and a look-alike word 
     other: ['Nurse', 'Chef de Partie'],
   });
 });
+
+// ---- level ------------------------------------------------------------------------------------------------------
+
+test('level: directors, vice presidents, heads and officers are above staff, whatever stands before the word', () => {
+  check('level', {
+    'director+': ['Associate Director, Global Partnerships', 'Senior Director of Engineering', 'Vice President, Sales', 'SVP Marketing', 'Head of Design', 'Associate General Counsel', 'Managing Director', 'Chief Financial Officer', 'Chief Information Security Officer'],
+    unspecified: ['Executive Assistant to the VP', 'Engineer, Office of the VP', 'Chief of Staff', 'Chief of Staff to the General Counsel'],
+  });
+});
+
+test('level: "staff" is a rank only in engineering, data, design and product', () => {
+  check('level', {
+    'staff+': ['Staff Software Engineer', 'Senior Staff Data Scientist', 'Staff Product Designer', 'Staff Product Manager', 'Principal Recruiter', 'Solutions Architect'],
+    unspecified: ['Staff Nurse', 'Staff Psychiatrist', 'Staff Accountant', 'Member of Technical Staff (Software Engineer)', 'Production Staff'],
+    senior: ['Senior Member of Technical Staff'],
+  });
+});
+
+test('level: students and first jobs', () => {
+  check('level', {
+    intern: ['Working Student - Marketing', 'Werkstudent (m/w/d) IT', 'Praktikum Maschinenbau', 'Praktikantin Marketing', 'Pflichtpraktikum HR', 'Berufsausbildung Kaufmann (m/w/d)', 'Stage - Account Manager', 'Software Engineer Intern'],
+    junior: ['Jr. Developer', 'Analista de Compras Jr', 'Software Engineer, New Grad', 'Graduate Analyst', 'Engineer, Early Career', 'Sales Associate'],
+    senior: ['Senior Associate, Audit', 'Early Stage Lead Engineer'],
+    unspecified: ['Internal Auditor', 'Early Stage Histopathology Manager'],
+  });
+});
+
+test('level: a roman numeral after the job is its grade', () => {
+  check('level', {
+    junior: ['Software Engineer I', 'Engineer I, Field Service', 'Analyst I (Microbiology)', 'Scientist I/II'],
+    mid: ['Software Engineer II', 'Clinical Research Associate II', 'Product Manager II, Payments', 'Backend Engineer (Mid-Level)'],
+    senior: ['Software Engineer III', 'Equipment Technician IV', 'Senior Engineer II'],
+    unspecified: ['Marketing Executive A&I Mexico', 'ASISTENT PRODEJE V PRODEJNE', 'Account Executive, Mid-Market'],
+  });
+});
+
+test('level: finding leads is not leading', () => {
+  check('level', { unspecified: ['Marketing Specialist, Lead Generation', 'Lead Gen Specialist'], senior: ['Lead Engineer', 'Team Lead, Support'] });
+});

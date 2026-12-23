@@ -121,7 +121,6 @@ export function extractTags(j, slug = safeDecode(j.url ?? '').replace(/[-_+]+/g,
 }
 const ENG = /\b(engineer|developer|sde|programmer|architect|software|swe)\b/i;
 const NOISE = /\b(intern|recruit|sales|marketing|designer|analyst|support|qa\b|sdet|data scientist|devops|sre|ios|android|manager of|director|vp\b)/i;
-const level = (t) => /\b(intern|internship|stagiaire|apprenti|apprentice|werkstudent|trainee|vie\b|graduate programme)\b/i.test(t) ? 'intern' : /\b(staff|principal|architect)\b/i.test(t) ? 'staff+' : /\b(sr|senior|lead)\b/i.test(t) ? 'senior' : /\b(sde[- ]?1|junior|associate|graduate|fresher|entry)\b/i.test(t) ? 'junior' : /\b(sde[- ]?(2|ii)|engineer ii|developer ii)\b/i.test(t) ? 'mid' : 'unspecified';
 
 // First match wins. A stem needs its ending (`\w*`): with the closing `\b` alone "recruit" never matched "Recruiter".
 const FUNCTIONS = [
@@ -147,6 +146,29 @@ const FUNCTIONS = [
 export const FUNCTION_LABELS = { compliance: 'Compliance / AML / KYC', legal: 'Legal', data: 'Data & analytics', engineering: 'Engineering', design: 'Design', product: 'Product & projects', risk: 'Risk, audit & insurance', finance: 'Finance & banking', hr: 'HR & recruiting', sales: 'Sales & business development', marketing: 'Marketing & comms', support: 'Customer support', ops: 'Operations & admin', other: 'Other' };
 const functionOf = (t) => FUNCTIONS.find(([, rx]) => rx.test(t))?.[0] ?? 'other';
 
+// First match wins, so "Associate Director" is a director and "Senior Associate" a senior.
+const INTERN = /\b(interns?|internship|stagiaire|apprenti|apprentice|apprenticeship|working student|werkstudent\w*|\w*praktik(um|a|ant\w*)|(berufs)?ausbildung|trainee|vie|graduate programme)\b|^\W*stage\b/i;
+const DIRECTOR = /\b(director|[aers]?vp|vice[- ]president|head of|general counsel|chief( [\w&,]+){1,4} officer)\b/i;
+const NOT_THE_JOB = /\b(assistant to|office of|chief of staff)\b.*/i; // "Executive Assistant to the VP", "Engineer, Office of the VP"
+const STAFF_FN = new Set(['engineering', 'data', 'design', 'product']); // elsewhere "Staff Nurse" is a member of staff, not a rank
+const JUNIOR = /\b(sde[- ]?1|junior|jr|jnr|associates?|graduates?|new grads?|early career|fresher|entry)\b/i;
+// "Engineer II": upper case, after a word. A lone I or V must end its phrase: "I" and "V" are also Slavic words ("PRODEJE V PRODEJNE").
+const NUMERAL = / (?:(II|III|IV)(?=$|[\s,)/:-])|(I|V)(?= ?(?:$|[,)/:(-])))/;
+const BY_NUMERAL = { I: 'junior', II: 'mid', III: 'senior', IV: 'senior', V: 'senior' };
+
+/** The level a title states; `fn` is the role's function. */
+function level(t, fn) {
+  if (INTERN.test(t)) return 'intern';
+  if (DIRECTOR.test(t.replace(NOT_THE_JOB, ''))) return 'director+';
+  if (/\b(principal|architect)\b/i.test(t)) return 'staff+';
+  if (STAFF_FN.has(fn) && /\bstaff\b/i.test(t.replace(/\b(chief of|member of technical) staff\b/gi, ''))) return 'staff+';
+  if (/\b(sr|senior|lead)\b(?! gen(eration)?\b)/i.test(t)) return 'senior';
+  const [, many, one] = NUMERAL.exec(t) ?? [];
+  if (many || one) return BY_NUMERAL[many || one];
+  if (JUNIOR.test(t)) return 'junior';
+  return /\b(sde[- ]?2|intermediate|mid[- ]level)\b/i.test(t) ? 'mid' : 'unspecified';
+}
+
 /** raw ATS job -> classified job (every role is kept; the region filter only applies when asked). */
 export function classify(j, region = 'any') {
   const loc = j.location ?? '';
@@ -158,7 +180,7 @@ export function classify(j, region = 'any') {
   const track = byTitle ? byTitle[0] : byDesc && byDesc[1] >= 2 ? byDesc[0] : 'other-eng';
   const { skills, langs } = extractTags(j, slug);
   const { desc, ...rest } = j;
-  return { fn, track, how: byTitle ? 'title' : track === 'other-eng' ? '-' : 'jd', level: level(j.title), skills, langs, ...rest };
+  return { fn, track, how: byTitle ? 'title' : track === 'other-eng' ? '-' : 'jd', level: level(j.title ?? '', fn), skills, langs, ...rest };
 }
 
 /** Position (what an engineering job is) from the title plus the URL slug, which on Workday often carries the real title. */
