@@ -16,6 +16,9 @@
 - CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green, 18 of 18 jobs, on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). It is green again, 18 of 18, on `a83917a3`, which holds the last code commit ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)). The merge `fb02dd5b` is green as well, 18 of 18 ([51338454758](https://github.com/sairamg8/resume-writter/actions/runs/51338454758)).
 
 - `03d18f9c` ticks **Workday format (beta)** by default in Export → ATS Professional (owner, 2026-12-24). It can still be unticked for the standard copy. The change is live when `master` holds that commit: `git fetch && git branch -r --contains 03d18f9c`. The master before it is kept as `backup/master-2026-12-24-fb02dd5b`. Its CI runs are the newest of `gh run list --workflow ci.yml --branch feat/ats-live-parsing --limit 3`: a fail-first check of the commit, then the full gate.
+- `1faae577` fixes the certificate re-import: in "Cloud Foundations — Data Track — Northwind Academy" the last field is the issuer, and the name keeps its dash. Before, the issuer was "Data Track" and the real one went to Additional Information. Still open: the Sidebar's own PDF prints the issuer on a line under the name, and there a dash in the name is still read as "name — issuer".
+- `53d8f6e7` names every résumé download `Firstname_Lastname_Designation_resume` (owner, 2026-12-24), application copies and public links too: `buildResumeFilename` in [exportFilename.js](../../src/utils/exportFilename.js). The cover letter's files and the backup JSON keep their names, and a middle name stays in.
+- Both are live when `master` holds `53d8f6e7`: `git fetch && git branch -r --contains 53d8f6e7`. Their fail-first check and full gate are the newest runs of the list above.
 
 ### Next action
 
