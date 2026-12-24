@@ -19,12 +19,12 @@
 - `1faae577` fixes the certificate re-import: in "Cloud Foundations — Data Track — Northwind Academy" the last field is the issuer, and the name keeps its dash. Before, the issuer was "Data Track" and the real one went to Additional Information. Still open: the Sidebar's own PDF prints the issuer on a line under the name, and there a dash in the name is still read as "name — issuer".
 - `53d8f6e7` names every résumé download `Firstname_Lastname_Designation_resume` (owner, 2026-12-24), application copies and public links too: `buildResumeFilename` in [exportFilename.js](../../src/utils/exportFilename.js). The cover letter's files and the backup JSON keep their names, and a middle name stays in.
 - Both are live when `master` holds `53d8f6e7`: `git fetch && git branch -r --contains 53d8f6e7`. Their fail-first check and full gate are the newest runs of the list above.
+- `7e0b2a85` fixes the blank page after a deploy, seen twice on 2026-12-23: the new `index.html` was served while the new main script still answered with the site's HTML fallback (`not_found_handling` in `wrangler.jsonc`). [start-retry.js](../../public/start-retry.js) now reloads the page until the files are there, for a minute at most. The CI fail-first input undoes only `src/`, so its browser test was run on the old code from a throwaway branch. A stylesheet that is late is not covered: such a page would start without its styles. Live when `master` holds the commit; the first deploy that carries the script cannot use it yet.
 
 ### Next action
 
-1. A page opened in the first minute after a deploy can stay blank until it is reloaded. Seen twice on 2026-12-23, at 13:21 UTC: the new `index.html` was served while the new main script still answered with the site's HTML fallback (`not_found_handling` in `wrangler.jsonc`), so the app never started. The files were right within a minute, and the service worker never keeps such an answer, so nobody stays stuck. Not fixed yet.
-2. On the next fresh Workday application, look at the phone. Its form refused a number typed with `+91` and took the ten digits with the country chosen. If the upload fills in the refused form, change the phone in the Workday copy.
-3. Not tested yet: Oracle Recruiting, SAP SuccessFactors, the MyGreenhouse autofill and iCIMS. The first three need the owner's sign-in. Career sites on `icims.com` do not open on the owner's network, whose name server returns no address for them.
+1. On the next fresh Workday application, look at the phone. Its form refused a number typed with `+91` and took the ten digits with the country chosen. If the upload fills in the refused form, change the phone in the Workday copy.
+2. Not tested yet: Oracle Recruiting, SAP SuccessFactors, the MyGreenhouse autofill and iCIMS. The first three need the owner's sign-in. Career sites on `icims.com` do not open on the owner's network, whose name server returns no address for them.
 
 ### Rules a cold start needs
 
