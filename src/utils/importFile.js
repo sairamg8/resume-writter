@@ -602,14 +602,18 @@ function isTwoColumns(rows, at) {
 
 /**
  * Two columns by their section headings: one at the left edge of each side ("CERTIFICATIONS" beside "PROFESSIONAL
- * EXPERIENCE"), not on one line, as two cells of a grid are. For a page too short for isTwoColumns: the Sidebar with
- * one job and one bullet was read across, its certificate's heading and the job's bullet as one line.
+ * EXPERIENCE"), not on one line, as two cells of a grid are. In capitals, as the designs print them: "Skills" or
+ * "Experience" may be any words of a page. For a page too short for isTwoColumns: the Sidebar with one job and one
+ * bullet was read across, its certificate's heading and the job's bullet as one line.
  */
 function headedColumns(rows, at) {
   const edge = (items) => items.reduce((m, it) => Math.min(m, it.x), Infinity);
   const headings = (side) => {
     const left = edge(rows.flatMap(side));
-    return rows.filter((r) => edge(side(r)) - left < 2 && headingType(side(r).map((it) => it.str).join(' ').trim()));
+    return rows.filter((r) => {
+      const text = side(r).map((it) => it.str).join(' ').trim();
+      return edge(side(r)) - left < 2 && !/\p{Ll}/u.test(text) && headingType(text);
+    });
   };
   const [l, r] = [headings((row) => row.items.filter((it) => it.x < at)), headings((row) => row.items.filter((it) => it.x >= at))];
   return l.length > 0 && r.some((row) => !l.includes(row));
