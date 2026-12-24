@@ -1031,11 +1031,26 @@ const fieldsOf = (text) => text.split(/\s+[—–]\s+|\s+-\s+/).map((s) => s.tri
  * parts it from ("PMP – Project Management Institute"); it was the issuer, and the name lost its level.
  */
 const CERT_LEVEL = /^(?:associate|professional|specialty|speciality|foundational|foundation|practitioner|expert|advanced|intermediate|fundamentals?|essentials?|entry[- ]level)$/i;
-/** `fieldsOf`, for a certification's line: a level after the name stays with it. */
+/** What may follow a certification's issuer after another dash: its number ("Credential 1234567"), a named field or its address. */
+const certTail = (p) => /\d{3}/.test(p) || WEB.test(p) || ADDRESS.test(p) || Boolean(metaOf(p));
+/**
+ * `fieldsOf`, for a certification's line: a level after the name stays with it, and so does any other dash
+ * of the name. The exports print "Name — Issuer", so of three fields or more the last is the issuer:
+ * "Cloud Foundations — Data Track — Northwind Academy" gave the issuer "Data Track", and the real one went
+ * to "Additional Information".
+ */
 function certFields(text) {
   const f = fieldsOf(text);
-  if (f.length < 2 || !CERT_LEVEL.test(f[1])) return f;
-  return [text.slice(0, text.indexOf(f[1], f[0].length) + f[1].length), ...f.slice(2)];
+  let named = f.length > 1 && CERT_LEVEL.test(f[1]) ? 2 : 1;
+  if (named === 1) {
+    let last = f.length - 1;
+    while (last > 1 && certTail(f[last])) last -= 1;
+    if (last > 1) named = CERT_LEVEL.test(f[last]) ? last + 1 : last;
+  }
+  if (named === 1) return f;
+  // The name as written, its own dashes in it.
+  const end = f.slice(0, named).reduce((at, p) => text.indexOf(p, at) + p.length, 0);
+  return [text.slice(0, end), ...f.slice(named)];
 }
 
 /** "GPA: 3.8", "ID: X", "Link: …", "Technologies: …", "Expires: …": a field an export prints by name. */
