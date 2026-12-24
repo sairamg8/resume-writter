@@ -48,7 +48,8 @@ before(async () => {
   // Everything the browser runs before the first paint: the entry and its static imports.
   const startup = closure([...chunks.values()].filter((c) => c.isEntry).map((c) => c.fileName));
   const page = typeof html.source === 'string' ? html.source : new TextDecoder().decode(html.source);
-  const loaded = [...page.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="\/?([^"]+\.js)"/g)].map((m) => m[1]);
+  // start-retry.js is a file of public/, not a chunk of the build (tests/playwright/start-retry.spec.mjs).
+  const loaded = [...page.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="\/?([^"]+\.js)"/g)].map((m) => m[1]).filter((name) => name !== 'start-retry.js');
   out = { chunks, closure, startup, loaded };
 }, { timeout: 240_000 });
 
