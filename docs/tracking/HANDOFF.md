@@ -15,12 +15,13 @@
 - Live, with the Workday format: seven files of one history in five wordings read word for word on Workday's own careers site (five PDF, two Word), and two on SmartRecruiters (one PDF, one Word). Lever and Ashby fill the contact fields. Greenhouse attaches the file and fills nothing from it.
 - CI: fail-first is green for each code commit, the last one in [51329420933](https://github.com/sairamg8/resume-writter/actions/runs/51329420933). The full gate is green, 18 of 18 jobs, on `85c527f7` ([51320503447](https://github.com/sairamg8/resume-writter/actions/runs/51320503447)). It is green again, 18 of 18, on `a83917a3`, which holds the last code commit ([51329443439](https://github.com/sairamg8/resume-writter/actions/runs/51329443439)). The merge `fb02dd5b` is green as well, 18 of 18 ([51338454758](https://github.com/sairamg8/resume-writter/actions/runs/51338454758)).
 
+- `03d18f9c` ticks **Workday format (beta)** by default in Export → ATS Professional (owner, 2026-12-24). It can still be unticked for the standard copy. The change is live when `master` holds that commit: `git fetch && git branch -r --contains 03d18f9c`. The master before it is kept as `backup/master-2026-12-24-fb02dd5b`. Its CI runs are the newest of `gh run list --workflow ci.yml --branch feat/ats-live-parsing --limit 3`: a fail-first check of the commit, then the full gate.
+
 ### Next action
 
 1. A page opened in the first minute after a deploy can stay blank until it is reloaded. Seen twice on 2026-12-23, at 13:21 UTC: the new `index.html` was served while the new main script still answered with the site's HTML fallback (`not_found_handling` in `wrangler.jsonc`), so the app never started. The files were right within a minute, and the service worker never keeps such an answer, so nobody stays stuck. Not fixed yet.
-2. Ask the owner for one decision: make the labelled Workday format the default of ATS Professional. It is the only copy that Workday and SmartRecruiters read whole.
-3. On the next fresh Workday application, look at the phone. Its form refused a number typed with `+91` and took the ten digits with the country chosen. If the upload fills in the refused form, change the phone in the Workday copy.
-4. Not tested yet: Oracle Recruiting, SAP SuccessFactors, the MyGreenhouse autofill and iCIMS. The first three need the owner's sign-in. Career sites on `icims.com` do not open on the owner's network, whose name server returns no address for them.
+2. On the next fresh Workday application, look at the phone. Its form refused a number typed with `+91` and took the ten digits with the country chosen. If the upload fills in the refused form, change the phone in the Workday copy.
+3. Not tested yet: Oracle Recruiting, SAP SuccessFactors, the MyGreenhouse autofill and iCIMS. The first three need the owner's sign-in. Career sites on `icims.com` do not open on the owner's network, whose name server returns no address for them.
 
 ### Rules a cold start needs
 
