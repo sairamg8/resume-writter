@@ -13,7 +13,10 @@ let site;
 test.beforeAll(async () => { site = await serveDist(); });
 test.afterAll(async () => { await site.close(); });
 
-/** The site's answer for a file that is not there yet, for the first `times` requests of `file`; counts them. */
+/**
+ * The site's answer for a file that is not there yet, for the first `times` requests of `file`; counts them. With
+ * its nosniff header (public/_headers): without it Chromium calls such a stylesheet loaded, and fires no error.
+ */
 async function lateFile(page, file, times) {
   const seen = { asked: 0 };
   await page.route(file, (route) => {
