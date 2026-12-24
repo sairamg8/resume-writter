@@ -13,7 +13,7 @@ resume-writter/
 ├── docs/
 │   ├── knowledge/             # how the app works (this folder)
 │   └── tracking/              # every tracker, plan, audit and session log — see its README
-├── public/                    # favicon, icons
+├── public/                    # favicon, icons, sw.js (offline shell), start-retry.js (reloads a page whose files are late after a deploy)
 ├── src/
 │   ├── main.jsx               # StrictMode + createHashRouter (a data router) + RouterProvider
 │   ├── App.jsx                # the app's state: store, account, sync, demo restore
