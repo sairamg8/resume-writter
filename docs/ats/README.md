@@ -10,7 +10,7 @@ The CI checks in [ats-professional.test.mjs](../../tests/pdf/ats-professional.te
 
 ### Workday format (beta)
 
-Use it for Workday and SmartRecruiters: in the [live trials](live-portal-results.md) it was the only layout that kept all six jobs whole on both. In **Export → ATS Professional**, check **Workday format (beta)** before choosing PDF, Word or Text. Leave it unchecked for the standard application copy. The beta download has a `_Workday` filename suffix. Neither option uploads a file or edits the saved résumé.
+Use it for Workday and SmartRecruiters: in the [live trials](live-portal-results.md) it was the only layout that kept all six jobs whole on both. In **Export → ATS Professional**, **Workday format (beta)** is ticked by default, for PDF, Word and Text. Untick it for the standard application copy, without the labels. The beta download has a `_Workday` filename suffix. Neither option uploads a file or edits the saved résumé.
 
 - Both application PDF variants try to keep a short job on one page. Long descriptions can continue onto another page. Word requests that short description paragraphs stay together. Its final pagination depends on the reader.
 - Both copies print the summary under the heading Summary, and the PDF has no page header. When the last job ends in a list such as `Tech: React, Node.js`, the skills below it get the heading Technical Skills.

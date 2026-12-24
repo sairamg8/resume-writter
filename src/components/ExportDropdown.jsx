@@ -18,7 +18,8 @@ import { useOutsideClose } from '@/hooks/useOutsideClose';
  */
 export function ExportDropdown({ exporting, importing = false, keeps = false, letter = false, onApplicationExport, onExportPDF, onExportWord, onExportJSON, onExportMarkdown, onExportAtsText, onExportJsonResume, onExportLetterText, onImportJSON, onImportFile, onImportError, onShare }) {
   const [open, setOpen] = useState(false);
-  const [workday, setWorkday] = useState(false);
+  // On by default (owner, 2026-12-24): the only copy Workday and SmartRecruiters read whole (docs/ats/live-portal-results.md).
+  const [workday, setWorkday] = useState(true);
   const ref = useRef(null);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);

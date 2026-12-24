@@ -60,7 +60,7 @@ describe('the Export menu names what each item exports (R2-131)', () => {
     assert.deepEqual(await menuLabels({ letter: true, onApplicationExport: noop }), await menuLabels({ letter: true }));
   });
 
-  it('opts into Workday formatting only for the selected application downloads', async () => {
+  it('exports application copies in the Workday format until it is unticked', async () => {
     const { ExportDropdown } = await loadModule('/src/components/ExportDropdown.jsx');
     const { mount, elements, reactProps } = await import('./fake-dom.mjs');
     const picked = [];
@@ -72,10 +72,10 @@ describe('the Export menu names what each item exports (R2-131)', () => {
       click('PDF');
       click('Export');
       const option = find(el => el.tagName === 'INPUT' && reactProps(el).type === 'checkbox');
-      assert.equal(reactProps(option).checked, false);
-      view.act(() => reactProps(option).onChange({ target: { checked: true } }));
+      assert.equal(reactProps(option).checked, true);
+      view.act(() => reactProps(option).onChange({ target: { checked: false } }));
       click('Word');
-      assert.deepEqual(picked, [['pdf', false], ['word', true]]);
+      assert.deepEqual(picked, [['pdf', true], ['word', false]]);
     } finally {
       await view.unmount();
     }
