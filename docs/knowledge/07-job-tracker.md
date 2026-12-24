@@ -73,4 +73,3 @@ Open roles read weekly from company job boards (`tools/job-map`, its README has 
 
 - Calendar/deadline reminders  
 - Attach cover letter snapshot per application  
-- Browser extension for “Save job from LinkedIn”
