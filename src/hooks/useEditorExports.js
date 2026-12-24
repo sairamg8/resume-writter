@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { downloadBlob } from '@/utils/download';
 import { applicationCopy } from '@/utils/applicationCopy';
-import { buildExportFilename } from '@/utils/exportFilename';
+import { buildExportFilename, buildResumeFilename } from '@/utils/exportFilename';
 import { isDemoAccount } from '@/utils/demoSeed';
 import { DEMO_ACCOUNTS } from '@/utils/demoAccounts';
 import { generateAtsPlainText } from '@/utils/atsChecker';
@@ -63,7 +63,7 @@ export function useEditorExports({ resume, letterTab: letterOpen, activeTab, aut
   }
 
   function handleApplicationExport(kind, workday = false) {
-    const base = buildExportFilename(resume) + (workday ? '_Workday' : '_ATS_Professional');
+    const base = buildResumeFilename(resume);
     return runExport(kind, 'ATS Professional export', async () => {
       const copy = applicationCopy(resume, { workday });
       if (kind === 'pdf') {
@@ -79,26 +79,24 @@ export function useEditorExports({ resume, letterTab: letterOpen, activeTab, aut
   }
 
   function handleExportPDF() {
-    const filename = buildExportFilename(resume);
     return runExport('pdf', 'PDF export', async () => {
       // Built where the preview is built (pdfBuild.js): the same file, off the main thread.
       const { exportResumePdf, exportCoverLetterPdf } = await import('@/utils/pdfBuild');
       if (letterTab) {
-        await exportCoverLetterPdf(resume, `${filename}_cover_letter.pdf`);
+        await exportCoverLetterPdf(resume, `${buildExportFilename(resume)}_cover_letter.pdf`);
       } else {
-        await exportResumePdf(resume, `${filename}.pdf`);
+        await exportResumePdf(resume, `${buildResumeFilename(resume)}.pdf`);
       }
     });
   }
 
   function handleExportWord() {
-    const filename = buildExportFilename(resume);
     return runExport('word', 'Word export', async () => {
       const { exportToWord, exportCoverLetterToWord } = await import('@/utils/wordExport');
       if (letterTab) {
-        await exportCoverLetterToWord(resume, `${filename}_cover_letter.docx`);
+        await exportCoverLetterToWord(resume, `${buildExportFilename(resume)}_cover_letter.docx`);
       } else {
-        await exportToWord(resume, `${filename}.docx`);
+        await exportToWord(resume, `${buildResumeFilename(resume)}.docx`);
       }
     });
   }
@@ -111,7 +109,7 @@ export function useEditorExports({ resume, letterTab: letterOpen, activeTab, aut
   }
 
   function handleExportMarkdown() {
-    const filename = buildExportFilename(resume);
+    const filename = buildResumeFilename(resume);
     return runExport('markdown', 'Markdown export', async () => {
       const md = generateMarkdownResume(resume);
       downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `${filename}.md`);
@@ -128,18 +126,18 @@ export function useEditorExports({ resume, letterTab: letterOpen, activeTab, aut
   }
 
   function handleExportAtsText() {
-    const filename = buildExportFilename(resume);
+    const filename = buildResumeFilename(resume);
     return runExport('atstext', 'ATS text export', async () => {
       const text = generateAtsPlainText(resume);
-      downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), `${filename}_ATS.txt`);
+      downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), `${filename}.txt`);
     });
   }
 
   function handleExportJsonResume() {
-    const filename = buildExportFilename(resume);
+    const filename = buildResumeFilename(resume);
     return runExport('jsonresume', 'JSON Resume export', async () => {
       const schemaObj = cpwtResumeToJsonResume(resume);
-      downloadBlob(new Blob([JSON.stringify(schemaObj, null, 2)], { type: 'application/json' }), `${filename}_resume.json`);
+      downloadBlob(new Blob([JSON.stringify(schemaObj, null, 2)], { type: 'application/json' }), `${filename}.json`);
     });
   }
 

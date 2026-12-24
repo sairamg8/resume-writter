@@ -19,7 +19,7 @@ import { templateLabel } from '@/constants/templates';
 import { skillGroup } from '@/utils/skills';
 import { copyText } from '@/utils/clipboard';
 import { downloadBlob } from '@/utils/download';
-import { buildExportFilename } from '@/utils/exportFilename';
+import { buildResumeFilename } from '@/utils/exportFilename';
 import { newId } from '@/utils/ids';
 import { AtsParserView } from '@/components/AtsParserView';
 import { useSessionState } from '@/hooks/useSessionState';
@@ -278,11 +278,11 @@ function AtsCheck({ resume, store, getLatest }) {
     });
   }
 
-  /** The .txt, named as Export → ATS text names the same file: `<Name>_<Title>_ATS.txt`. */
+  /** The .txt, named as Export → ATS text names the same file: `<Name>_<Title>_resume.txt`. */
   function handleDownloadPlainText() {
     const now = current();
     const text = generateAtsPlainText(now);
-    downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), `${buildExportFilename(now)}_ATS.txt`);
+    downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), `${buildResumeFilename(now)}.txt`);
   }
 
   /** "+" on a missing keyword: into the first skill group that prints (keywordSkillTarget, R2-024). */

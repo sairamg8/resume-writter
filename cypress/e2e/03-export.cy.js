@@ -25,7 +25,7 @@ describe('export — PDF per template', () => {
     it(`${template}: an A4 PDF with every section, named after the person`, () => {
       cy.visitEditor(template);
       cy.exportPdf().then((pdf) => {
-        expect(basename(pdf.file)).to.eq('Alex_Johnson_Full_Stack_Engineer.pdf');
+        expect(basename(pdf.file)).to.eq('Alex_Johnson_Full_Stack_Engineer_resume.pdf');
         expect(pdf.width).to.be.closeTo(A4.width, 0.5);
         expect(pdf.height).to.be.closeTo(A4.height, 0.5);
         const text = pdfText(pdf);
@@ -55,7 +55,7 @@ describe('export — PDF per template', () => {
     cy.contains('label', 'Full Name').parent().next('input').clear().type('Priya Raman');
     cy.preview().should('contain.text', 'Priya Raman');
     cy.exportPdf().then((pdf) => {
-      expect(basename(pdf.file)).to.eq('Priya_Raman_Full_Stack_Engineer.pdf');
+      expect(basename(pdf.file)).to.eq('Priya_Raman_Full_Stack_Engineer_resume.pdf');
       // name + title as the header prints them ('alexjohnson' alone also matches alexjohnson.dev)
       expect(pdfText(pdf)).to.contain('priyaramanfullstackengineer').and.not.contain('alexjohnsonfullstackengineer');
     });
@@ -78,7 +78,7 @@ describe('export — Word and JSON', () => {
 
   it('Export Word downloads a .docx carrying the resume content', () => {
     cy.exportDocx().then((docx) => {
-      expect(basename(docx.file)).to.eq('Alex_Johnson_Full_Stack_Engineer.docx');
+      expect(basename(docx.file)).to.eq('Alex_Johnson_Full_Stack_Engineer_resume.docx');
       expect(docx.bytes).to.be.greaterThan(2_000);
       const text = squash(docx.paragraphs.join(' '));
       CONTENT.forEach((needle) => expect(text, needle).to.contain(squash(needle)));

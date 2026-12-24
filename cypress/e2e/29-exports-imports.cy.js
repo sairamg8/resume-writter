@@ -15,7 +15,7 @@ describe('résumé exports: Markdown and JSON Resume', () => {
 
   it('Export Markdown (.md) downloads the résumé as Markdown, named after the person', () => {
     cy.exportFile('Export Markdown (.md)', '.md').then((file) => {
-      expect(basename(file)).to.eq('Alex_Johnson_Full_Stack_Engineer.md');
+      expect(basename(file)).to.eq('Alex_Johnson_Full_Stack_Engineer_resume.md');
       cy.task('readTextFile', file).then((md) => {
         const lines = md.split('\n');
         expect(lines[0]).to.eq('# Alex Johnson');

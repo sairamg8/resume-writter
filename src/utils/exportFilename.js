@@ -28,8 +28,7 @@ function filePart(value) {
  * device name, DEVICE, with "_resume" after it). It
  * follows the résumé, never the signed-in account (AUD-30): a demo account, or anyone keeping a CV
  * for someone else, exports each résumé under the name printed on it. 'resume' when it has none.
- * Every file the editor saves takes its name from here — the Export menu's (useEditorExports) and
- * the ATS Check tab's own .txt download, which named the same text file another way.
+ * The cover letter's files and the backup JSON take their name from here, a résumé's from buildResumeFilename.
  */
 export function buildExportFilename(resume) {
   const name = filePart(resume?.personal?.name) || 'resume';
@@ -37,4 +36,14 @@ export function buildExportFilename(resume) {
   const base = title ? `${name}_${title}` : name;
   // A device name ("Con", "NUL", "COM1") saves as "Con_resume": the name is still there, and Windows takes it.
   return base.replace(DEVICE, '$&_resume');
+}
+
+/**
+ * A résumé file's name, without its suffix: `Firstname_Lastname_Designation_resume` (owner, 2026-12-24) — the
+ * PDF, Word, text, Markdown and JSON Resume, both application copies and a public link's PDF. A blank name
+ * or title is left out: 'resume' when it has neither.
+ */
+export function buildResumeFilename(resume) {
+  const { name, title } = resume?.personal ?? {};
+  return [filePart(name), filePart(title), 'resume'].filter(Boolean).join('_').replace(DEVICE, '$&_resume');
 }

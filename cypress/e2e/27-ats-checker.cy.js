@@ -82,9 +82,9 @@ describe('ATS dock', () => {
   });
 
   // One text file, two ways to save it: the tab's own button and the Export menu. Both are named as
-  // the Export menu names every file (buildExportFilename: <Name>_<Title>), and hold the same text.
+  // the Export menu names every file (buildResumeFilename: <Name>_<Title>_resume), and hold the same text.
   it('Export → Export ATS Text (.txt) saves what the tab\'s download saves, under the same name', () => {
-    const NAME = 'Alex_Johnson_Full_Stack_Engineer_ATS.txt';
+    const NAME = 'Alex_Johnson_Full_Stack_Engineer_resume.txt';
     cy.task('clearDownloads');
     cy.get('button[title="Download .txt"]').click();
     cy.task('waitForDownload', { ext: '.txt' }).then((tabFile) => {

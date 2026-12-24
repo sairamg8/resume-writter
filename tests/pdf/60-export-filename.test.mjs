@@ -55,8 +55,8 @@ async function editorExports(r) {
     downloads,
     tab: (name) => view.update({ resume: r, tab: name }),
     /** Run one export handler to the end and check it did not fail. */
-    async run(name) {
-      await state.hook[name]();
+    async run(name, ...args) {
+      await state.hook[name](...args);
       await flush();
       assert.equal(state.hook.exportError, null, `${name} failed: ${state.hook.exportError}`);
     },
@@ -65,6 +65,19 @@ async function editorExports(r) {
 }
 
 const RESUME_EXPORTS = ['handleExportPDF', 'handleExportWord', 'handleExportJSON', 'handleExportMarkdown', 'handleExportAtsText', 'handleExportJsonResume'];
+
+it('every résumé download is Firstname_Lastname_Designation_resume, the application copies too', async () => {
+  const editor = await editorExports(resume({ personal: { name: 'Alex Developer', title: 'Data Engineer' } }));
+  try {
+    for (const kind of ['pdf', 'word', 'atstext']) {
+      for (const workday of [true, false]) await editor.run('handleApplicationExport', kind, workday);
+    }
+    const base = 'Alex_Developer_Data_Engineer_resume';
+    assert.deepEqual(editor.downloads, ['pdf', 'pdf', 'docx', 'docx', 'txt', 'txt'].map((ext) => `${base}.${ext}`));
+  } finally {
+    await editor.unmount();
+  }
+});
 
 describe('AUD-30: export file names follow the résumé, not the signed-in account', () => {
   it('all eight Export-menu files carry the résumé\'s name and title', async () => {
@@ -77,11 +90,11 @@ describe('AUD-30: export file names follow the résumé, not the signed-in accou
 
       const base = 'Alex_Developer_Data_Engineer';
       assert.deepEqual(editor.downloads, [
-        `${base}.pdf`,
-        `${base}.docx`,
+        `${base}_resume.pdf`,
+        `${base}_resume.docx`,
         `${base}.json`,
-        `${base}.md`,
-        `${base}_ATS.txt`,
+        `${base}_resume.md`,
+        `${base}_resume.txt`,
         `${base}_resume.json`,
         `${base}_cover_letter.pdf`,
         `${base}_cover_letter.docx`,
@@ -99,9 +112,9 @@ describe('AUD-30: export file names follow the résumé, not the signed-in accou
         for (const name of ['handleExportJSON', 'handleExportMarkdown', 'handleExportAtsText', 'handleExportJsonResume']) await editor.run(name);
         assert.deepEqual(editor.downloads, [
           'resume_Data_Engineer.json',
-          'resume_Data_Engineer.md',
-          'resume_Data_Engineer_ATS.txt',
-          'resume_Data_Engineer_resume.json',
+          'Data_Engineer_resume.md',
+          'Data_Engineer_resume.txt',
+          'Data_Engineer_resume.json',
         ], `name ${JSON.stringify(blank)}`);
       } finally {
         await editor.unmount();

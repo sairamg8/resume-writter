@@ -4,7 +4,7 @@ import { Download } from 'lucide-react';
 import { PdfPreview } from '@/components/PdfPreview';
 import { firebasePublicIo } from '@/utils/firebasePublicIo';
 import { normalizeResume } from '@/utils/normalizeResume';
-import { buildExportFilename } from '@/utils/exportFilename';
+import { buildResumeFilename } from '@/utils/exportFilename';
 
 // Module-level so its identity is stable: PdfPreview re-renders when `render` changes.
 const renderResumePreview = (resume) =>
@@ -60,7 +60,7 @@ export function PublicResume({ io = firebasePublicIo }) {
     setExportError(null);
     try {
       const { exportResumePdf } = await import('@/utils/pdfBuild');
-      await exportResumePdf(resume, `${buildExportFilename(resume)}.pdf`);
+      await exportResumePdf(resume, `${buildResumeFilename(resume)}.pdf`);
     } catch (e) {
       console.error('PDF download failed:', e);
       setExportError({ shareId: id, message: 'The PDF could not be made. Check your connection and try again.' });
