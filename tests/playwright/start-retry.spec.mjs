@@ -19,7 +19,7 @@ async function lateFile(page, file, times) {
   await page.route(file, (route) => {
     seen.asked += 1;
     return seen.asked <= times
-      ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>CPWT-CV</title><div id="root"></div>' })
+      ? route.fulfill({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff' }, body: '<!doctype html><title>CPWT-CV</title><div id="root"></div>' })
       : route.continue();
   });
   return seen;
@@ -46,7 +46,7 @@ test('the stylesheet is late: the page gets its look by itself', async ({ page }
   await expect.poll(() => seen.asked, { timeout: 10_000 }).toBeGreaterThan(1);
   await page.waitForSelector(CARD, { timeout: 20_000 });
   expect(await page.evaluate(() => [...document.styleSheets].some((s) => s.href?.includes('/assets/index-') && s.cssRules.length > 0))).toBe(true);
-  expect(await page.evaluate((key) => sessionStorage.getItem(key), KEY)).toBeNull();
+  await expect.poll(() => page.evaluate((key) => sessionStorage.getItem(key), KEY)).toBeNull();
 });
 
 test('a file that never comes: the reloads stop, and the page says what to do', async ({ page }) => {

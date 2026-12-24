@@ -28,7 +28,7 @@ it('keeps the name and the issuer of a certificate with a dash in its name', asy
       const certs = sections.filter((s) => s.type === 'certifications').flatMap((s) => s.items);
       assert.deepEqual(certs.map((c) => [c.name, c.issuer]), [
         ['Cloud Foundations — Data Track', 'Northwind Academy'], ['Network Basics', 'Harbor Institute'],
-      ], `${kind}, ${format}`);
+      ], `${kind}, ${format}: ${JSON.stringify(lines)}`);
       assert.ok(!sections.some((s) => s.title === 'Additional Information'), `${kind}, ${format}`);
     }
   }

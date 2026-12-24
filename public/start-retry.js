@@ -42,21 +42,32 @@
 
   function onError(event) {
     var el = event.target;
-    var script = !!el && el.tagName === 'SCRIPT';
-    var url = script ? el.src : el && el.tagName === 'LINK' && el.rel === 'stylesheet' ? el.href : '';
     // The build's own files only: on the dev server a mistake in the code is no late file.
-    if (url.indexOf('/assets/') < 0) return;
-    if (!failed) {
-      failed = true;
-      retry();
+    if (failed || !el || el.tagName !== 'SCRIPT' || el.src.indexOf('/assets/') < 0) return;
+    failed = true;
+    retry();
+    say(over ? 'The page could not load. Check your connection, then reload the page.' : 'Loading the latest version…');
+  }
+
+  /** Did a stylesheet of the build come without a rule in it? Chromium calls one answered with a page loaded, not failed. */
+  function unstyled() {
+    var links = document.querySelectorAll('link[rel="stylesheet"][href^="/assets/"]');
+    for (var i = 0; i < links.length; i += 1) {
+      try {
+        if (!links[i].sheet || !links[i].sheet.cssRules.length) return true;
+      } catch (e) { /* rules this browser will not show: taken as there */ }
     }
-    if (script) say(over ? 'The page could not load. Check your connection, then reload the page.' : 'Loading the latest version…');
+    return false;
   }
 
   // A script's error event does not bubble: heard on its way down.
   addEventListener('error', onError, true);
   addEventListener('load', function () {
     removeEventListener('error', onError, true); // started, or failed for good: later files are lazyPage.js's
+    if (!failed && unstyled()) {
+      failed = true;
+      retry();
+    }
     if (failed) return;
     try { sessionStorage.removeItem(KEY); } catch (e) { /* no storage: nothing to clear */ }
   });
