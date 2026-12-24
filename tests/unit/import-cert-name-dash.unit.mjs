@@ -29,6 +29,17 @@ test('a dash in the name stays in the name, and the last field is the issuer', (
   assert.equal(read('Cloud Foundations — Data Track — Northwind Academy · ID: NW-1042\t2023').credentialId, 'NW-1042');
 });
 
+test('name, issuer and date a line each (the Sidebar): the dash is the name\'s, the issuer is the line under it', () => {
+  for (const [lines, id] of [['Cloud Foundations — Data Track\nNorthwind Academy\nJun 2022', ''],
+    ['Cloud Foundations — Data Track\nNorthwind Academy\nJun 2022 – Jun 2025\nID: NW-1042', 'NW-1042']]) {
+    const c = read(lines);
+    assert.deepEqual([c.name, c.issuer, c.date, c.credentialId, c.aside], ['Cloud Foundations — Data Track', 'Northwind Academy', 'Jun 2022', id, ''], lines);
+  }
+  // A dated line keeps its own reading: the issuer after its dash.
+  const c = read('PMP – Project Management Institute, 2021');
+  assert.deepEqual([c.name, c.issuer], ['PMP', 'Project Management Institute']);
+});
+
 test('a level that ends the name is no issuer', () => {
   const c = read('Cloud Foundations — Data Track — Associate\t2023');
   assert.deepEqual([c.name, c.issuer, c.aside], ['Cloud Foundations — Data Track — Associate', '', '']);

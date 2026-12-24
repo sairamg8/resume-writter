@@ -21,7 +21,7 @@ it('keeps the name and the issuer of a certificate with a dash in its name', asy
       { name: 'Network Basics', issuer: 'Harbor Institute', date: 'Mar 2021' },
     ]),
   ] });
-  for (const [kind, doc] of [['as designed', cv], ['application copy', applicationCopy(cv)], ['Workday copy', applicationCopy(cv, { workday: true })]]) {
+  for (const [kind, doc] of [['as designed', cv], ['in the Sidebar\'s column', { ...cv, template: 'sidebar' }], ['application copy', applicationCopy(cv)], ['Workday copy', applicationCopy(cv, { workday: true })]]) {
     const word = new Uint8Array(await (await renderResumeDocx(doc)).arrayBuffer());
     for (const [format, lines] of [['PDF', await pdfLines(await render(doc), pdfjs)], ['Word', await docxLines(word)], ['Text', generateAtsPlainText(doc)]]) {
       const { sections } = resumeFromText(lines);

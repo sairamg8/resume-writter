@@ -1053,6 +1053,17 @@ function certFields(text) {
   return [text.slice(0, end), ...f.slice(named)];
 }
 
+/**
+ * Is `header` a certification with its name, its issuer and its date a line each, as the Sidebar prints it?
+ * A dash in the name is then the name's own: the line under it is the issuer.
+ */
+const stackedCert = (header) => {
+  const text = header.slice(0, 3).map((l) => l.text.trim());
+  const date = (t) => readDateRange(t) || trailingDate(t)?.rest === '';
+  return text.length === 3 && Boolean(date(text[2])) && text.slice(0, 2).every((t, i) => pieces(t).length === 1
+    && !dated(header[i]) && !metaOf(t) && !WEB.test(t) && !ADDRESS.test(t));
+};
+
 /** "GPA: 3.8", "ID: X", "Link: …", "Technologies: …", "Expires: …": a field an export prints by name. */
 const META = /^(gpa|cgpa|grade|id|credential id|credential|license|link|url|website|technologies|tech stack|tech|stack|tools|built with|expires|expiry|expiration|valid until|location)\s*:?\s+(.+)$/i;
 const META_KEYS = { cgpa: 'gpa', grade: 'gpa', 'credential id': 'id', credential: 'id', license: 'id', url: 'link', website: 'link', 'tech stack': 'technologies', tech: 'technologies', stack: 'technologies', tools: 'technologies', 'built with': 'technologies', expiry: 'expires', expiration: 'expires', 'valid until': 'expires' };
@@ -1233,6 +1244,7 @@ function readHeader(type, header) {
   // The text fields the line above gave: two when it held the role and the company ("Role ⇥ Company",
   // "Role — Company", a job's "Role, Company"); one a line when they are stacked (the Sidebar's school).
   let above = 0;
+  const stacked = type === 'certifications' && stackedCert(header);
   header.forEach((line, k) => {
     const ps = pieces(line.text);
     // A Markdown heading's own fields (headingFields), kept whole where its text is still theirs.
@@ -1266,7 +1278,7 @@ function readHeader(type, header) {
         out.parts.push(p);
         return;
       }
-      out.parts.push(...(p === whole ? line.fields : type === 'certifications' ? certFields(p) : fieldsOf(p)));
+      out.parts.push(...(p === whole ? line.fields : stacked && k < 2 ? [p] : type === 'certifications' ? certFields(p) : fieldsOf(p)));
     });
     const gave = out.parts.slice(titled);
     above = (JOB.has(type) ? inlinePair(gave) : gave).length;
