@@ -1,7 +1,7 @@
 // Import from a PDF, a Word file (.docx), Markdown or plain text (R2-148): the file's text as lines,
 // read by importText.js into a new résumé. JSON stays with the importers it always had (the
 // Dashboard's and the editor's); importDocument.js loads this on demand, and pdf.js only for a PDF.
-import { linkText, markdownLines, readDateRange, resumeFromText } from './importText.js';
+import { headingType, linkText, markdownLines, readDateRange, resumeFromText } from './importText.js';
 import { MAX_IMPORT_BYTES, TOO_BIG } from './importDocument.js';
 
 const NO_TEXT = 'No text could be read from that file. A scanned PDF holds pictures of its pages, not text: export it again as text, or import a Word, text or JSON file.';
@@ -573,6 +573,8 @@ function rowsOf(items) {
 /** The narrowest empty band, in pt, a gutter between two columns leaves; the narrowest column. */
 const GUTTER = 10;
 const MIN_COLUMN = 60;
+/** The most lines of a page whose section headings alone may say it has two columns (headedColumns). */
+const SHORT_PAGE = 40;
 
 /**
  * A run of rows read as two columns at the gutter `at` when they are two: most of its lines have
@@ -596,6 +598,21 @@ function isTwoColumns(rows, at) {
     most[side] = Math.max(most[side], streak[side]);
   }
   return most.left >= 3 && most.right >= 3 && alone.left + alone.right >= rows.length / 2;
+}
+
+/**
+ * Two columns by their section headings: one at the left edge of each side ("CERTIFICATIONS" beside "PROFESSIONAL
+ * EXPERIENCE"), not on one line, as two cells of a grid are. For a page too short for isTwoColumns: the Sidebar with
+ * one job and one bullet was read across, its certificate's heading and the job's bullet as one line.
+ */
+function headedColumns(rows, at) {
+  const edge = (items) => items.reduce((m, it) => Math.min(m, it.x), Infinity);
+  const headings = (side) => {
+    const left = edge(rows.flatMap(side));
+    return rows.filter((r) => edge(side(r)) - left < 2 && headingType(side(r).map((it) => it.str).join(' ').trim()));
+  };
+  const [l, r] = [headings((row) => row.items.filter((it) => it.x < at)), headings((row) => row.items.filter((it) => it.x >= at))];
+  return l.length > 0 && r.some((row) => !l.includes(row));
 }
 
 /**
@@ -628,11 +645,12 @@ export function pdfPageBlocks(items) {
   const crosses = (row) => row.items.some((it) => it.x < at && it.x + (it.w || 0) > at + 0.5 - GUTTER);
 
   // Runs of rows no line crosses, between the rows that cross the gutter.
+  const rows = rowsOf(texts);
   const blocks = [];
   let whole = [];
   let run = [];
   const endRun = () => {
-    if (run.length && isTwoColumns(run, at)) {
+    if (run.length && (isTwoColumns(run, at) || (rows.length <= SHORT_PAGE && run.length === rows.length && headedColumns(run, at)))) {
       const atTop = !blocks.length && !whole.length; // nothing above this run: the columns start the page
       if (whole.length) blocks.push({ items: whole, column: false });
       whole = [];
@@ -651,7 +669,7 @@ export function pdfPageBlocks(items) {
     } else for (const r of run) for (const it of r.items) whole.push(it);
     run = [];
   };
-  for (const row of rowsOf(texts)) {
+  for (const row of rows) {
     if (crosses(row)) { endRun(); for (const it of row.items) whole.push(it); } else run.push(row);
   }
   endRun();

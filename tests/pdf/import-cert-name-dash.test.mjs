@@ -21,7 +21,7 @@ it('keeps the name and the issuer of a certificate with a dash in its name', asy
       { name: 'Network Basics', issuer: 'Harbor Institute', date: 'Mar 2021' },
     ]),
   ] });
-  for (const [kind, doc] of [['as designed', cv], ['application copy', applicationCopy(cv)], ['Workday copy', applicationCopy(cv, { workday: true })]]) {
+  for (const [kind, doc] of [['as designed', cv], ['in the Sidebar design', { ...cv, template: 'sidebar' }], ['application copy', applicationCopy(cv)], ['Workday copy', applicationCopy(cv, { workday: true })]]) {
     const word = new Uint8Array(await (await renderResumeDocx(doc)).arrayBuffer());
     for (const [format, lines] of [['PDF', await pdfLines(await render(doc), pdfjs)], ['Word', await docxLines(word)], ['Text', generateAtsPlainText(doc)]]) {
       const { sections } = resumeFromText(lines);
@@ -34,8 +34,8 @@ it('keeps the name and the issuer of a certificate with a dash in its name', asy
   }
 });
 
-// The Sidebar prints the name, the issuer and the date a line each in its side column. A résumé of a usual
-// length: the reader takes a page with only a few lines for one column.
+// The Sidebar prints the name, the issuer and the date a line each in its side column. A résumé of a usual length;
+// the short one is above.
 for (const template of ['sidebar', 'compact']) {
   it(`keeps them from the ${template} design's own PDF`, async () => {
     const { pdfjs } = await setup();
