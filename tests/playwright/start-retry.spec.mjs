@@ -40,6 +40,15 @@ for (const [what, file] of [['the main script', /\/assets\/index-[^/]+\.js$/], [
   });
 }
 
+test('the stylesheet is late: the page gets its look by itself', async ({ page }) => {
+  const seen = await lateFile(page, /\/assets\/index-[^/]+\.css$/, 1);
+  await page.goto(`${site.url}/#/`);
+  await expect.poll(() => seen.asked, { timeout: 10_000 }).toBeGreaterThan(1);
+  await page.waitForSelector(CARD, { timeout: 20_000 });
+  expect(await page.evaluate(() => [...document.styleSheets].some((s) => s.href?.includes('/assets/index-') && s.cssRules.length > 0))).toBe(true);
+  expect(await page.evaluate((key) => sessionStorage.getItem(key), KEY)).toBeNull();
+});
+
 test('a file that never comes: the reloads stop, and the page says what to do', async ({ page }) => {
   await lateFile(page, /\/assets\/index-[^/]+\.js$/, Infinity);
   await page.addInitScript((key) => sessionStorage.setItem(key, '12'), KEY); // the minute of reloads is over
